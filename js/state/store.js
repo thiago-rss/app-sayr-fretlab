@@ -3,20 +3,23 @@
  */
 import { DB } from '../core/database.js';
 import { setReferenceA4 } from '../core/theory24.js';
-import { VALID_THEME_IDS } from '../core/themes.js';
+import { VALID_ARCHITECTURE_IDS, VALID_THEME_IDS, resolveThemeId } from '../core/themes.js';
 import { generateVoicings } from '../core/voicingEngine.js';
 import { generateEtude } from '../core/etudeGenerator.js';
 import { VAMP_PRESETS } from '../core/vampEngine.js';
 import { getDefaultPackForCount } from '../core/tensionEngine.js';
 import { loadCustomTunings, saveCustomTunings } from '../core/customTunings.js';
 import { decodeSessionHash, loadSnapshots, saveSnapshots } from '../core/sessionCodec.js';
+import { safeParseUntrustedJson } from '../core/securityGuard.js';
+import { normalizeLang } from '../core/i18nLocales.js';
 
-const STORAGE_KEY = 'string_atlas_prefs_v82';
+const STORAGE_KEY = 'sayr_fretlab_prefs_v90';
 
 function loadSavedPrefs() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('string_atlas_prefs_v81') || localStorage.getItem('string_atlas_prefs_v8') || localStorage.getItem('string_atlas_prefs_v78') || localStorage.getItem('string_atlas_prefs_v7') || localStorage.getItem('string_atlas_prefs_v6') || localStorage.getItem('string_atlas_prefs_v5') || localStorage.getItem('string_atlas_prefs_v4');
-    return raw ? JSON.parse(raw) : {};
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('string_atlas_prefs_v82') || localStorage.getItem('string_atlas_prefs_v81') || localStorage.getItem('string_atlas_prefs_v8') || localStorage.getItem('string_atlas_prefs_v78') || localStorage.getItem('string_atlas_prefs_v7') || localStorage.getItem('string_atlas_prefs_v6') || localStorage.getItem('string_atlas_prefs_v5') || localStorage.getItem('string_atlas_prefs_v4');
+    const parsed = safeParseUntrustedJson(raw, { fallback: {} });
+    return parsed && typeof parsed === 'object' ? parsed : {};
   } catch {
     return {};
   }
@@ -34,7 +37,8 @@ function savePrefs(state) {
         refA4Hz: state.refA4Hz,
         completedLessons: state.completedLessons,
         earStats: state.earStats,
-        leftHanded: state.leftHanded
+        leftHanded: state.leftHanded,
+        architectureShape: state.architectureShape
       })
     );
   } catch {
@@ -67,8 +71,8 @@ export function getEffectiveFretZoom(st = state) {
 }
 
 const saved = loadSavedPrefs();
-const initialRefA4 = setReferenceA4(saved.refA4Hz || 440);
 const hashPayload = typeof window !== 'undefined' ? decodeSessionHash(window.location.hash) : null;
+const initialRefA4 = setReferenceA4(hashPayload?.a4 || saved.refA4Hz || 440);
 const resolvedDisplayMode = hashPayload
   ? (hashPayload.fw ? 'position' : 'octave')
   : 'clean';
@@ -98,10 +102,9 @@ const initialVamp = VAMP_PRESETS.find((v) => v.id === resolvedVampId) || VAMP_PR
 const initialGaugePack = getDefaultPackForCount(initialTuning.stringsQ.length, initialTuning.id);
 
 const state = {
-  lang: saved.lang === 'en' ? 'en' : 'pt',
-  theme: (hashPayload && VALID_THEME_IDS.has(hashPayload.th))
-    ? hashPayload.th
-    : (VALID_THEME_IDS.has(saved.theme) ? saved.theme : 'layl'),
+  lang: normalizeLang(saved.lang),
+  theme: resolveThemeId((hashPayload && VALID_THEME_IDS.has(hashPayload.th)) ? hashPayload.th : saved.theme),
+  architectureShape: VALID_ARCHITECTURE_IDS.has(saved.architectureShape) ? saved.architectureShape : null,
   headerMenuOpen: false,
   pwaInstallable: false,
   themeDrawerOpen: false,

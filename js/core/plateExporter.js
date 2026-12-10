@@ -74,7 +74,7 @@ export function buildEditorialPlateSvg({
   <text x="${padX + 4}" y="52" fill="${accentRoot}" font-family="${fontDisplay}" font-size="24" font-weight="700">${escapeXml(title)}</text>
   <text x="${padX + 4}" y="74" fill="${textSecondary}" font-family="${fontMono}" font-size="13">${escapeXml(formula)}  ·  ${escapeXml(tuningLabel)}</text>
 
-  <text x="${plateW - padX - 4}" y="50" text-anchor="end" fill="${textPrimary}" font-family="${fontDisplay}" font-size="14" font-weight="700" opacity="0.9">STRING ATLAS · 24-TET</text>
+  <text x="${plateW - padX - 4}" y="50" text-anchor="end" fill="${textPrimary}" font-family="${fontDisplay}" font-size="14" font-weight="700" opacity="0.9">SAYR FRETLAB · 24-TET</text>
   <text x="${plateW - padX - 4}" y="70" text-anchor="end" fill="${textSecondary}" font-family="${fontMono}" font-size="11">${escapeXml(themeName)}</text>
   <line x1="${padX}" y1="84" x2="${plateW - padX}" y2="84" stroke="${borderStrong}" stroke-opacity="0.45" stroke-width="1"/>
 
@@ -97,7 +97,7 @@ export function buildEditorialPlateSvg({
     <polygon points="432,-10 438,-4 432,2 426,-4" fill="${accentMicro}"/>
     <text x="444" y="0">Quarter-Tone (24-TET)</text>
 
-    <text x="${fbW - 8}" y="0" text-anchor="end" opacity="0.72">String Atlas — Modal Guitar Lab</text>
+    <text x="${fbW - 8}" y="0" text-anchor="end" opacity="0.72">Sayr FretLab — Modal Guitar Lab</text>
   </g>
 </svg>`;
 }

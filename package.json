@@ -1,11 +1,14 @@
 {
-  "name": "string-atlas",
-  "version": "8.10.0",
+  "name": "sayr-fretlab",
+  "version": "10.1.0",
   "private": true,
   "type": "module",
-  "description": "String Atlas — Modal Guitar Lab (v8.9.0: Focused First-Screen UX, On-Demand Controls Drawer, 4-Mode Fretboard Clarity Switcher & 3-Tier Visual Note Hierarchy)",
+  "description": "Sayr FretLab — Atelier Edition (v10.1.0: 16 Sculptural Guitar Headstock/Body Forms × 16 Luthier Themes, Pure Gallery Backdrop & Smoke-and-Mirrors UI)",
   "scripts": {
     "check": "node scripts/check.mjs",
+    "test:integrity": "node scripts/check.mjs",
+    "test:smoke": "node scripts/smoke-browser.mjs",
+    "test:all": "node scripts/check.mjs && node scripts/smoke-browser.mjs",
     "serve": "python3 -m http.server 8080"
   }
 }

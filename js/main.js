@@ -25,13 +25,23 @@ import {
 } from './views/fretboardView.js';
 import { renderNotationPanel, highlightNotationStep } from './views/notationView.js';
 import { renderRadarView } from './views/radarView.js';
+import { renderPolarAstrolabeSection, stopAstrolabeAudio } from './views/polarAstrolabeView.js';
+import { renderEdoLabSection } from './views/edoLabView.js';
+import { initZahfaExpression, refreshZahfaUi, stopZahfaExpression } from './audio/zahfaExpression.js';
+import { applyLanguageToDocument } from './core/i18n.js';
+import { refreshListenAndSeeUi, stopListenAndSee } from './core/listenAndSee.js';
+import { renderStudyHistoryCard } from './core/studyProgressLog.js';
+import { initBluetoothPedalListener, renderStageSetlistDrawer } from './views/stageSetlistView.js';
 import { renderScalaView } from './views/scalaView.js';
 import { initMobilePwaInstall, renderMobileBottomNav } from './views/mobileNavView.js';
 import { renderVampView, toggleVampPlayback, updateVampBadge } from './views/vampView.js';
 import { renderEarLabView } from './views/earLabView.js';
-import { renderSnapshotsDrawer, renderZenBar } from './views/snapshotsView.js';
+import { applySnapshotPayload, renderSnapshotsDrawer, renderZenBar } from './views/snapshotsView.js';
+import { decodeSessionHash } from './core/sessionCodec.js';
+import { guardDeepLinkHash } from './core/securityGuard.js';
 import { renderThemeDrawer, cycleNextTheme, updateThemeHeaderButton } from './views/themeDrawerView.js';
 import { renderHeaderMenuDrawer } from './views/headerMenuView.js';
+import { renderAtelierChrome } from './views/atelierChromeView.js';
 import { renderStudyGuideView } from './views/studyGuideView.js';
 import { renderGlossaryView, refreshGlossaryListInPlace } from './views/glossaryView.js';
 import {
@@ -307,11 +317,13 @@ function renderAll(state, patch = null) {
     if (keys.length === 1 && keys[0] === 'refA4Hz') {
       if (document.activeElement?.id !== 'rngRefA4') {
         renderDeckPanel(state);
+        renderAtelierChrome(state);
       }
       renderLiveStageHud(state);
       renderLineModeView(state);
       renderTensionView(state);
       renderScalaView(state);
+      renderEdoLabSection(state);
       renderInspector(state);
       return;
     }
@@ -329,6 +341,7 @@ function renderAll(state, patch = null) {
     }
     if (keys.every((k) => ['lineHudMode', 'lineTrailOn', 'lineClampToWindow', 'lineShowOnNeck', 'lineChannel', 'audioInputDevices'].includes(k))) {
       renderDeckPanel(state);
+      renderAtelierChrome(state);
       renderLiveStageHud(state);
       renderLineModeView(state);
       return;
@@ -348,17 +361,26 @@ function renderAll(state, patch = null) {
       renderInspector(state);
       renderNotationPanel(state);
       renderDeckPanel(state);
+      renderAtelierChrome(state);
       return;
     }
     if (keys.length === 1 && keys[0] === 'playingPcQ') {
       renderFretboard(state);
+      initZahfaExpression();
+      refreshZahfaUi();
+      refreshListenAndSeeUi();
+      applyLanguageToDocument(getState().lang);
+      initBluetoothPedalListener();
   renderLiveStageHud(state);
       return;
     }
     if (keys.every((k) => k === 'deckCompartment' || k === 'headerMenuOpen' || k === 'themeDrawerOpen' || k === 'snapshotsOpen')) {
       updateTopbarActionButtons(state);
       renderDeckPanel(state);
+      renderAtelierChrome(state);
       renderHeaderMenuDrawer(state);
+      renderAtelierChrome(state);
+      renderStageSetlistDrawer(state);
       renderThemeDrawer(state);
       renderSnapshotsDrawer(state);
       renderMobileBottomNav(state);
@@ -366,6 +388,7 @@ function renderAll(state, patch = null) {
     }
     if (keys.length === 1 && keys[0] === 'notationOpen') {
       renderDeckPanel(state);
+      renderAtelierChrome(state);
       renderNotationPanel(state);
       return;
     }
@@ -395,24 +418,39 @@ function renderAll(state, patch = null) {
     }
     if (keys.length === 1 && keys[0] === 'pwaInstallable') {
       renderHeaderMenuDrawer(state);
+      renderAtelierChrome(state);
+      renderStageSetlistDrawer(state);
       return;
     }
     if (keys.every((k) => ['fretWindowOn', 'fretWindowStart', 'fretWindowSpan', 'leftHanded', 'fretZoomOverride', 'fretOrientationMode', 'viewportTick'].includes(k))) {
       renderFretboard(state);
+      initZahfaExpression();
+      refreshZahfaUi();
+      refreshListenAndSeeUi();
+      applyLanguageToDocument(getState().lang);
+      initBluetoothPedalListener();
   renderLiveStageHud(state);
       renderDeckPanel(state);
+      renderAtelierChrome(state);
       renderZenBar(state);
       renderMobileBottomNav(state);
       return;
     }
-    if (keys.every((k) => ['theme', 'themeDrawerOpen', 'headerMenuOpen', 'snapshotsOpen'].includes(k))) {
+    if (keys.every((k) => ['theme', 'architectureShape', 'themeDrawerOpen', 'headerMenuOpen', 'snapshotsOpen'].includes(k))) {
       document.documentElement.setAttribute('data-theme', state.theme);
       renderHeaderMenuDrawer(state);
+      renderAtelierChrome(state);
+      renderStageSetlistDrawer(state);
       renderThemeDrawer(state);
       renderSnapshotsDrawer(state);
       renderMobileBottomNav(state);
       if ('theme' in patch) {
         renderFretboard(state);
+        initZahfaExpression();
+        refreshZahfaUi();
+        refreshListenAndSeeUi();
+        applyLanguageToDocument(getState().lang);
+        initBluetoothPedalListener();
   renderLiveStageHud(state);
       }
       return;
@@ -423,6 +461,7 @@ function renderAll(state, patch = null) {
     }
     if (keys.every((k) => ['studyLevelFilter', 'studyModuleFilter', 'studyStatusFilter', 'openDossierLessonId', 'completedLessons'].includes(k))) {
       renderStudyGuideView(state);
+      renderStudyHistoryCard(state);
   renderGlossaryView(state);
       return;
     }
@@ -436,13 +475,25 @@ function renderAll(state, patch = null) {
     }
     if (keys.every((k) => k.startsWith('scala'))) {
       renderScalaView(state);
+      renderEdoLabSection(state);
       renderFretboard(state);
+      initZahfaExpression();
+      refreshZahfaUi();
+      refreshListenAndSeeUi();
+      applyLanguageToDocument(getState().lang);
+      initBluetoothPedalListener();
   renderLiveStageHud(state);
       return;
     }
     if (keys.every((k) => ['radarPivotFilter', 'radarCompareScaleId', 'radarCompareRootQ', 'radarOverlayOnNeck'].includes(k))) {
       renderRadarView(state);
+      renderPolarAstrolabeSection(state);
       renderFretboard(state);
+      initZahfaExpression();
+      refreshZahfaUi();
+      refreshListenAndSeeUi();
+      applyLanguageToDocument(getState().lang);
+      initBluetoothPedalListener();
   renderLiveStageHud(state);
       return;
     }
@@ -451,19 +502,30 @@ function renderAll(state, patch = null) {
   applyStaticI18nAndTheme(state);
   updateTopbarActionButtons(state);
   renderHeaderMenuDrawer(state);
+  renderAtelierChrome(state);
+  renderStageSetlistDrawer(state);
   renderThemeDrawer(state);
   renderSnapshotsDrawer(state);
   renderZenBar(state);
   renderDeckPanel(state);
+  renderAtelierChrome(state);
   renderFretboard(state);
+  initZahfaExpression();
+  refreshZahfaUi();
+  refreshListenAndSeeUi();
+  applyLanguageToDocument(getState().lang);
+  initBluetoothPedalListener();
   renderLiveStageHud(state);
   renderNotationPanel(state);
   renderLabTabs(state);
   renderRadarView(state);
+  renderPolarAstrolabeSection(state);
   renderScalaView(state);
+  renderEdoLabSection(state);
   renderVampView(state);
   renderEarLabView(state);
   renderStudyGuideView(state);
+  renderStudyHistoryCard(state);
   renderGlossaryView(state);
   renderLineModeView(state);
   renderHarmonyView(state);
@@ -566,6 +628,7 @@ function bindGlobalControls() {
 
   if (!window.__saClickOutsideBound) {
     window.__saClickOutsideBound = true;
+    const SAFE_DRAWER_SELECTOR = '#atelierCommandBar, #deckShell, #deckPanel, #headerMenuDrawer, #themeDrawer, #snapshotsDrawer, #setlistDrawer, #btnTopControls, #btnStageScalePicker, #btnHeaderMenu, #btnTopTheme, #btnTopZen, [data-mob-nav]';
     document.addEventListener('click', (ev) => {
       const st = getState();
       const hasOpenDrawer = Boolean(
@@ -574,10 +637,11 @@ function bindGlobalControls() {
       if (!hasOpenDrawer) return;
       const target = ev.target;
       if (!(target instanceof Element)) return;
-      const insideDrawerOrTrigger = target.closest(
-        '#deckShell, #headerMenuDrawer, #themeDrawer, #snapshotsDrawer, #btnTopControls, #btnStageScalePicker, #btnHeaderMenu, [data-mob-nav]'
-      );
-      if (insideDrawerOrTrigger) return;
+      // Se o clique já disparou um re-render que desconectou o botão do DOM, o clique FOI dentro de um controle ativo
+      if (!target.isConnected) return;
+      const path = typeof ev.composedPath === 'function' ? ev.composedPath() : [];
+      const inSafePath = path.some((node) => node instanceof Element && typeof node.matches === 'function' && node.matches(SAFE_DRAWER_SELECTOR));
+      if (inSafePath || target.closest(SAFE_DRAWER_SELECTOR)) return;
       setState({
         deckCompartment: null,
         headerMenuOpen: false,
@@ -695,3 +759,24 @@ function boot() {
 }
 
 boot();
+
+// SAYR_FRETLAB_LIFECYCLE_GUARD_V9
+if (typeof window !== 'undefined') {
+  if (window.location.hash && !guardDeepLinkHash(window.location.hash).ok) {
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
+  }
+  window.addEventListener('hashchange', () => {
+    const h = window.location.hash;
+    if (!h) return;
+    if (!guardDeepLinkHash(h).ok) {
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
+      return;
+    }
+    const decoded = decodeSessionHash(h);
+    if (decoded) applySnapshotPayload(decoded);
+  });
+  window.addEventListener('pagehide', () => {
+    try { stopAllAudioEngines(); } catch {}
+    try { stopZahfaExpression(); stopAstrolabeAudio(); stopListenAndSee(); } catch {}
+  });
+}

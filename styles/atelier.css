@@ -1,0 +1,618 @@
+/* =========================================================================
+ * Sayr FretLab v10.0 — Atelier Edition (Oud Visualizer Architectural Language)
+ * Palco aberto sem caixas externas · Cabeçalho editorial · Cápsula 4 segmentos · Dock 2 níveis
+ * ========================================================================= */
+
+.theme-stage-backdrop,
+.theme-ornament-bar,
+.stage-crown-crest,
+.panel-corners,
+.footer-ornament-bar,
+.corner-finial {
+  pointer-events: none !important;
+}
+
+.theme-ornament-bar,
+.stage-crown-crest,
+.panel-corners,
+.footer-ornament-bar {
+  display: none !important;
+}
+
+body {
+  background: var(--bg-grad, var(--bg-primary)) !important;
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.app-shell {
+  max-width: 1380px !important;
+  margin: 0 auto;
+  padding: 16px 24px 36px !important;
+  gap: 10px !important;
+}
+
+/* -------------------------------------------------------------------------
+ * 1. CABEÇALHO ABERTO (Zero caixa em volta — padrão Oud Visualizer)
+ * ------------------------------------------------------------------------- */
+.topbar {
+  position: relative;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 4px 10px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-medallion {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #17120f;
+  border: 1.5px solid color-mix(in srgb, var(--accent-gold) 72%, #c99a49);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+  flex-shrink: 0;
+}
+
+.brand-kicker {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  line-height: 1.1;
+  margin-bottom: 2px;
+}
+
+.brand-title {
+  margin: 0 !important;
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-size: 1.78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.02 !important;
+  color: var(--text-primary);
+}
+
+.brand-subtitle {
+  display: none !important;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#btnTopPlay {
+  height: 38px;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-gold) 88%, #b25224), color-mix(in srgb, var(--accent-gold) 65%, #7c2d12)) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  font-weight: 700 !important;
+  font-size: 0.84rem !important;
+  box-shadow: 0 6px 18px rgba(130, 52, 18, 0.28);
+}
+
+#btnTopPlay:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.atelier-icon-btn {
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--bg-elevated) 86%, transparent) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+  font-size: 0.96rem !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.atelier-icon-btn:hover,
+.atelier-icon-btn.is-open,
+.atelier-icon-btn.is-active {
+  border-color: var(--accent-gold) !important;
+  color: var(--accent-gold) !important;
+  background: color-mix(in srgb, var(--accent-gold) 12%, var(--bg-elevated)) !important;
+}
+
+#btnTopControls {
+  display: none !important;
+}
+
+/* -------------------------------------------------------------------------
+ * 2. BARRA DE COMANDO FLUTUANTE EM CÁPSULA (4 SEGMENTOS)
+ * ------------------------------------------------------------------------- */
+.atelier-cmd-wrap {
+  position: relative;
+  z-index: 55;
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 6px;
+  width: 100%;
+}
+
+.atelier-cmd-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  width: min(880px, 100%);
+  padding: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px) saturate(1.15);
+}
+
+.atelier-cmd-seg {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.atelier-cmd-seg:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: var(--border-subtle);
+  pointer-events: none;
+}
+
+.atelier-cmd-seg:hover {
+  background: color-mix(in srgb, var(--accent-gold) 8%, transparent);
+}
+
+.atelier-cmd-seg.is-active {
+  background: color-mix(in srgb, var(--accent-gold) 12%, var(--bg-panel));
+  border-color: var(--accent-gold);
+}
+
+.atelier-cmd-seg.is-active::after {
+  opacity: 0;
+}
+
+.atelier-cmd-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.atelier-cmd-kicker {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.atelier-cmd-val {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.atelier-cmd-caret {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+@media (max-width: 820px) {
+  .atelier-cmd-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 18px;
+    gap: 4px;
+  }
+  .atelier-cmd-seg {
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
+  .atelier-cmd-seg::after {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * 3. POPOVER / GAVETA DE CONTROLES LIMPA (Sem caixas aninhadas)
+ * ------------------------------------------------------------------------- */
+.deck-shell {
+  position: relative;
+  z-index: 50;
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto 8px;
+}
+
+.deck-panel {
+  border-radius: 18px !important;
+  padding: 16px 20px !important;
+  background: color-mix(in srgb, var(--bg-elevated) 95%, transparent) !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28) !important;
+  backdrop-filter: blur(20px);
+}
+
+.header-menu-drawer,
+.theme-drawer,
+.snapshots-drawer {
+  position: relative;
+  z-index: 70;
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto 8px;
+}
+
+/* -------------------------------------------------------------------------
+ * 4. PALCO ABERTO (ZERO CAIXA EXTERNA — Braço flutua direto na tela!)
+ * ------------------------------------------------------------------------- */
+.fretboard-panel {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 0 6px !important;
+  backdrop-filter: none !important;
+}
+
+/* Esconde a antiga faixa de título encaixotada — a cápsula de 4 segmentos já exibe tudo! */
+.fretboard-header {
+  display: none !important;
+}
+
+/* Chaves de Posição Clicáveis acima do braço (I · 0–5 | II · 5–10 | III · 10–15) */
+.atelier-pos-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 4px auto 6px;
+}
+
+.atelier-pos-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.atelier-pos-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.atelier-pos-pill.is-active {
+  color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  background: color-mix(in srgb, var(--accent-gold) 13%, var(--bg-elevated));
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+}
+
+.atelier-pos-play {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--accent-gold);
+  color: #16100a;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.fretboard-scroll {
+  overflow-x: auto;
+  padding: 4px 0;
+}
+
+.fretboard-svg {
+  display: block;
+  width: 100%;
+  max-width: 1260px;
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.22));
+}
+
+.stage-footer-bar {
+  margin-top: 4px !important;
+  padding: 4px 8px !important;
+  border-top: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.inspector-strip {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* -------------------------------------------------------------------------
+ * 5. DOCK INFERIOR FLUTUANTE EM 2 NÍVEIS (Espelhando o Oud Visualizer)
+ * ------------------------------------------------------------------------- */
+.atelier-bottom-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 6px auto 12px;
+  width: 100%;
+}
+
+.atelier-dock-primary {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(14px);
+}
+
+.atelier-dock-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.atelier-dock-tab:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-control) 65%, transparent);
+}
+
+.atelier-dock-tab.is-active {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--accent-gold) 14%, var(--bg-panel));
+  border-color: var(--border-strong);
+}
+
+.atelier-dock-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  color: var(--text-muted);
+}
+
+.atelier-dock-summary {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--text-muted);
+  padding: 0 10px;
+  border-inline-start: 1px solid var(--border-subtle);
+}
+
+.atelier-dock-expand {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.atelier-dock-clarity {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-panel) 72%, transparent);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.74rem;
+}
+
+.atelier-clarity-label {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-inline-end: 4px;
+}
+
+.atelier-clarity-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.atelier-clarity-chip:hover {
+  color: var(--text-primary);
+}
+
+.atelier-clarity-chip.is-active {
+  color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  background: color-mix(in srgb, var(--accent-gold) 14%, transparent);
+}
+
+.atelier-clarity-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--border-subtle);
+  margin: 0 3px;
+}
+
+/* Esconde as abas antigas até o usuário expandir o estúdio (ou quando já estiverem abertas) */
+.workspace-compartments {
+  margin-top: 4px;
+}
+
+/* Rodapé discreto editorial */
+.app-footer {
+  border-top: 0 !important;
+  opacity: 0.62;
+  font-size: 0.72rem;
+}
+
+/* 4 Arquiteturas (mantém cápsula fluida no modo fluid, limpa no monolith/faceted/editorial) */
+:root[data-shape="monolith"] .atelier-cmd-bar,
+:root[data-shape="monolith"] .atelier-cmd-seg,
+:root[data-shape="monolith"] .atelier-dock-primary,
+:root[data-shape="monolith"] .atelier-dock-clarity {
+  border-radius: 4px;
+}
+
+:root[data-shape="faceted"] .atelier-cmd-bar,
+:root[data-shape="faceted"] .atelier-cmd-seg,
+:root[data-shape="faceted"] .atelier-dock-primary,
+:root[data-shape="faceted"] .atelier-dock-clarity {
+  border-radius: 8px;
+}
+
+/* === SAYR_PURE_GALLERY_BACKDROP_V101 === */
+/* ZERO grafismos, marcas d'água ou ruído competindo no fundo (fiel ao atelier-organic.css do Oud Visualizer) */
+#themeStageBackdrop,
+.theme-stage-backdrop,
+body::before {
+  display: none !important;
+  content: none !important;
+  background-image: none !important;
+}
+
+/* Luz pura de ateliê: fundo limpo do tema + foco radial suave sob o instrumento + vinheta periférica */
+:root[data-color-scheme="dark"] body {
+  background-color: var(--bg-primary) !important;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 50% 48%, color-mix(in srgb, var(--accent-gold) 18%, transparent) 0%, color-mix(in srgb, var(--accent-gold) 6%, transparent) 38%, transparent 74%),
+    radial-gradient(ellipse 100% 82% at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.36) 100%) !important;
+  background-attachment: fixed;
+}
+
+:root[data-color-scheme="light"] body {
+  background-color: var(--bg-primary) !important;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 50% 48%, color-mix(in srgb, var(--accent-gold) 14%, transparent) 0%, color-mix(in srgb, var(--accent-gold) 5%, transparent) 38%, transparent 74%),
+    radial-gradient(ellipse 100% 82% at 50% 50%, transparent 52%, rgba(92, 62, 28, 0.11) 100%) !important;
+  background-attachment: fixed;
+}
+
+/* Sombra flutuante de galeria diretamente no SVG da guitarra (100% livre de caixas!) */
+.fretboard-scroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 6px 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-color-scheme="dark"] .fretboard-svg {
+  filter: drop-shadow(0 26px 38px rgba(0, 0, 0, 0.50)) drop-shadow(0 5px 12px rgba(0, 0, 0, 0.28));
+}
+
+:root[data-color-scheme="light"] .fretboard-svg {
+  filter: drop-shadow(0 22px 32px rgba(72, 46, 18, 0.22)) drop-shadow(0 5px 12px rgba(72, 46, 18, 0.11));
+}
+
+.guitar-peg-node:hover,
+.guitar-acoustic-focal:hover {
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--accent-gold) 58%, transparent));
+}
+
+/* Smoke & Mirrors: vidro fumê transparente nas ilhas de controle (Command Bar, botões do topo & Dock) */
+:root[data-color-scheme="dark"] .atelier-cmd-bar,
+:root[data-color-scheme="dark"] .atelier-dock-primary,
+:root[data-color-scheme="dark"] .atelier-dock-clarity,
+:root[data-color-scheme="dark"] .atelier-icon-btn {
+  background: linear-gradient(180deg, rgba(16, 14, 20, 0.30) 0%, rgba(7, 6, 10, 0.46) 100%) !important;
+  backdrop-filter: blur(20px) saturate(125%);
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+:root[data-color-scheme="light"] .atelier-cmd-bar,
+:root[data-color-scheme="light"] .atelier-dock-primary,
+:root[data-color-scheme="light"] .atelier-dock-clarity,
+:root[data-color-scheme="light"] .atelier-icon-btn {
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.46) 0%, rgba(235, 224, 206, 0.34) 100%) !important;
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  border: 1px solid rgba(62, 44, 24, 0.14) !important;
+  box-shadow: 0 16px 36px -18px rgba(54, 36, 16, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.62) !important;
+}

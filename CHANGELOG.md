@@ -1,3 +1,13 @@
+## [9.3.0] — Sayr FretLab (Sayr Audio Labs)
+
+### Adicionado & Refatorado (v9.0.0 → v9.3.0)
+- **v9.3.0 — Global, Palco & Release:** suporte a **6 idiomas (`PT / EN / ES / FR / AR-RTL / TR`)** com blindagem `dir="ltr"` no braço/pauta/estrobo; Simulador **Ouvir & Ver** no palco; **Histórico de Evolução de Estudo** (sparkline SVG); **Setlist de Palco** com alerta de troca física de afinação e pedal Bluetooth (`PageDown`/`PageUp`).
+- **v9.2.0 — Óptica, Xenharmonia & Expressão:** **Astrolábio Microtonal 360°** com anel comparativo 53-TET/Scala e **Modo Bicorde**; **Laboratório Experimental EDO & Razões → `.scl`**; **Medidor de Batimento Acústico (Hz)** + razão justa no HUD; **Zahfa Magnético + Hazza (LFO)** contínuos no braço SVG.
+- **v9.1.0 — Estética Abstrata Sayr:** migração definitiva dos temas realistas para **16 Temas Abstratos WCAG AA/AAA (8 Escuros + 8 Claros) × 16 Formas Artísticas SVG × 4 Arquiteturas (`data-shape`)** com braço arquitetônico abstrato.
+- **v9.0.0 — Identidade Sayr FretLab & Segurança:** renomeação completa para **Sayr FretLab** (com migração transparente de `localStorage`), CSP estrita, `securityGuard.js`, pacotes portáteis **`.sayrpack` (`sayrpack/v1`)**, links **`#s=...`** (retrocompatíveis com `#sa=...`), pontes para *Sayr Melograph* e *Oud Visualizer*, e suíte **Chrome Headless E2E (`scripts/smoke-browser.mjs`)**.
+
+---
+
 # Changelog — String Atlas (Modal Guitar Lab)
 
 Todas as entregas estruturais do projeto, da fundação 24-TET ao lançamento PWA de produção (`v8.4.0`).

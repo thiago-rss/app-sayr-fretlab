@@ -1,4 +1,4 @@
-name: Validate & Deploy String Atlas PWA
+name: Validate & Deploy Sayr FretLab PWA
 
 on:
   push:
@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run String Atlas Integrity Validator
+      - name: Run Sayr FretLab Integrity Validator
         run: node scripts/check.mjs
 
       - name: Configure GitHub Pages

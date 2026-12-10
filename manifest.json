@@ -1,9 +1,9 @@
 {
   "id": "./",
   "scope": "./",
-  "name": "String Atlas — Modal Guitar Lab",
-  "short_name": "String Atlas",
-  "description": "Laboratório PWA offline-first de experimentação modal, microtonal (24-TET + Scala .scl), 6/7/8 cordas, scordatura, tensão física, harmonia não-tercial, MIDI/MusicXML, etudes procedurais e ritmos polimétricos para guitarra elétrica.",
+  "name": "Sayr FretLab — Modal Guitar Lab (Sayr Audio Labs)",
+  "short_name": "Sayr FretLab",
+  "description": "Laboratório PWA offline-first da Sayr Audio Labs para guitarra elétrica 6/7/8 cordas: experimentação modal, microtonal (24-TET & Scala .scl), scordatura, tensão física, harmonia não-tercial, MIDI/MusicXML, .sayrpack e escuta ao vivo YIN.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",

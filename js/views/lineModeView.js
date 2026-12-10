@@ -6,6 +6,7 @@
  * - Multi-channel USB Interface routing (L+R, Ch 1, Ch 2) + automatic hot-plug device detection.
  */
 import { intervalQToLabel, mod24, qToFreq, qToNoteName } from '../core/theory24.js';
+import { analyzeHarmonicBeating } from '../core/acousticBeatEngine.js';
 import { t } from '../core/i18n.js';
 import { getActiveScale, getState, setState } from '../state/store.js';
 import { pitchDetector } from '../audio/pitchDetector.js';
@@ -71,6 +72,7 @@ export function renderLiveStageHud(state) {
         <div class="stage-strobe-bands" id="stageStrobeBands"></div>
         <div class="stage-strobe-center-mark"></div>
         <span class="stage-strobe-status" id="stageStrobeStatus">${t(state.lang, 'strobeIdle')}</span>
+        <span class="sayr-beat-pill" id="stageBeatPill" dir="ltr" hidden>—</span>
       </div>
     `;
   } else if (isTuner) {
@@ -371,6 +373,20 @@ export function renderLineModeView(state) {
       if (!next) {
         clearFretboardLiveTrail();
         highlightFretboardLivePitch(null, { ...st, lineShowOnNeck: false });
+    const beatPill = document.getElementById('stageBeatPill');
+    if (beatPill) {
+      const curSt = getState();
+      const hzVal = Number((null, { ...st, lineShowOnNeck: false })?.freq || (null, { ...st, lineShowOnNeck: false })?.freqHz || 0);
+      const rootHz = qToFreq(96 + mod24(curSt.rootQ || 0));
+      const b = hzVal > 20 ? analyzeHarmonicBeating(hzVal, rootHz) : null;
+      if (b) {
+        beatPill.hidden = false;
+        beatPill.dataset.consonance = b.consonance;
+        beatPill.textContent = b.consonance === 'PURE' ? (b.ratioLabel + ' · PURO') : (b.ratioLabel + ' · ' + b.beatHz.toFixed(1) + 'Hz');
+      } else {
+        beatPill.hidden = true;
+      }
+    }
       }
       setState({ lineShowOnNeck: next });
     } else if (act === 'toggleTrail') {

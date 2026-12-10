@@ -1,4 +1,4 @@
-const CACHE_NAME = 'string-atlas-v8.10.3';
+const CACHE_NAME = 'sayr-fretlab-v10.1.0';
 
 const CORE_ASSETS = [
   './',
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   './styles/main.css',
   './styles/themes.css',
   './styles/mobile.css',
+  './styles/atelier.css',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -30,6 +31,18 @@ const CORE_ASSETS = [
   './js/core/plateExporter.js',
   './js/core/scalaEngine.js',
   './js/core/sessionCodec.js',
+  './js/core/securityGuard.js',
+  './js/core/sayrPack.js',
+  './js/core/acousticBeatEngine.js',
+  './js/audio/zahfaExpression.js',
+  './js/views/polarAstrolabeView.js',
+  './js/views/edoLabView.js',
+  './js/core/i18nLocales.js',
+  './js/core/studyProgressLog.js',
+  './js/core/listenAndSee.js',
+  './js/views/stageSetlistView.js',
+  './js/views/atelierChromeView.js',
+  './js/views/guitarFormRenderer.js',
   './js/core/studyGuide.js',
   './js/core/studyDossiers.js',
   './js/core/glossary.js',

@@ -8,7 +8,7 @@ import { execSync } from 'node:child_process';
 import { A4_Q, getReferenceA4, qToFreq, setReferenceA4 } from '../js/core/theory24.js';
 import { DB } from '../js/core/database.js';
 import { getState as getStoreState } from '../js/state/store.js';
-import { THEMES } from '../js/core/themes.js';
+import { ARCHITECTURES, THEMES, resolveThemeId } from '../js/core/themes.js';
 import { getThemeBackdropWatermarkSvg, getThemeBrandMedallionSvg, getThemeCornerFiligreeSvg, getThemeFooterOrnamentSvg, getThemeHeaderBannerSvg, getThemePanelCrownSvg } from '../js/core/themeGraphics.js';
 import { calculateSetTension, classifyTrussRodDelta, compareTensionSetups, getDefaultPackForCount, recommendBalancedGauges } from '../js/core/tensionEngine.js';
 import { createCustomTuning, sanitizeCustomTuning } from '../js/core/customTunings.js';
@@ -25,7 +25,16 @@ import {
 } from '../js/core/exportEngine.js';
 import { buildEditorialPlateSvg, resolveCssVarsInSvg } from '../js/core/plateExporter.js';
 import { SCALA_PRESETS, exportToSclText, mapScalaToFretboard, parseSclText } from '../js/core/scalaEngine.js';
-import { decodeSessionHash, encodeSessionHash } from '../js/core/sessionCodec.js';
+import { buildMelographHubUrl, buildOudHubUrl, decodeSessionHash, encodeSessionHash } from '../js/core/sessionCodec.js';
+import { escapeHtml, guardDeepLinkHash, safeExternalHref, safeParseUntrustedJson, sanitizeCsvCell, sanitizeSclText } from '../js/core/securityGuard.js';
+import { SAYRPACK_SCHEMA, buildSayrPack, parseSayrPack } from '../js/core/sayrPack.js';
+import { analyzeHarmonicBeating, analyzeIntervalPair, applyZahfaMagneticSnap, findNearestJustRatio, generateEdoScl, generateRatiosScl } from '../js/core/acousticBeatEngine.js';
+import { centsToPolarAngle, computeAstrolabeNodes } from '../js/views/polarAstrolabeView.js';
+import { CORE_LOCALES, isRtlLang, normalizeLang, SUPPORTED_LANGS } from '../js/core/i18nLocales.js';
+import { t as i18nT } from '../js/core/i18n.js';
+import { buildEvolutionSparklineSvg } from '../js/core/studyProgressLog.js';
+import { detectTuningChangeAlert } from '../js/views/stageSetlistView.js';
+import { GUITAR_ARTISTIC_FORMS } from '../js/views/guitarFormRenderer.js';
 import { STUDY_LESSONS, STUDY_LEVELS, STUDY_MODULES } from '../js/core/studyGuide.js';
 import { GLOSSARY_CATEGORIES, GLOSSARY_TERMS } from '../js/core/glossary.js';
 import { STUDY_DOSSIERS } from '../js/core/studyDossiers.js';
@@ -66,6 +75,18 @@ const jsFiles = [
   'js/core/plateExporter.js',
   'js/core/scalaEngine.js',
   'js/core/sessionCodec.js',
+  'js/core/securityGuard.js',
+  'js/core/sayrPack.js',
+  'js/core/acousticBeatEngine.js',
+  'js/audio/zahfaExpression.js',
+  'js/views/polarAstrolabeView.js',
+  'js/views/edoLabView.js',
+  'js/core/i18nLocales.js',
+  'js/core/studyProgressLog.js',
+  'js/core/listenAndSee.js',
+  'js/views/stageSetlistView.js',
+  'js/views/atelierChromeView.js',
+  'js/views/guitarFormRenderer.js',
   'js/core/studyGuide.js',
   'js/core/studyDossiers.js',
   'js/core/glossary.js',
@@ -243,9 +264,23 @@ for (const th of THEMES) {
     fail(`Theme ${th.id} missing luthier fretboard skin definition`);
   }
 }
-if (THEMES.length < 10) fail(`Expected at least 10 curated visual themes, got ${THEMES.length}`);
-for (const reqTh of ['shoegaze', 'kintsugi', 'bluenote']) {
-  if (!THEMES.some((th) => th.id === reqTh)) fail(`Missing v8.7 theme: ${reqTh}`);
+if (THEMES.length !== 16) fail(`Expected 16 abstract WCAG AA/AAA themes, got ${THEMES.length}`);
+if (ARCHITECTURES.length !== 4) fail(`Expected 4 shape architectures, got ${ARCHITECTURES.length}`);
+if (new Set(THEMES.map((t) => t.motifId)).size !== 16) fail('Expected 16 unique abstract motifs');
+if (resolveThemeId('layl') !== 'damascus_oud' || resolveThemeId('nahar') !== 'fez_ivory') fail('Legacy theme migration map failed');
+const relLum = (hex) => {
+  const h = String(hex || '#000000').replace(/^#/, '');
+  const rgb = [0, 2, 4].map((i) => {
+    const c = parseInt(h.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+};
+const crRatio = (a, b) => (Math.max(relLum(a), relLum(b)) + 0.05) / (Math.min(relLum(a), relLum(b)) + 0.05);
+for (const th of THEMES) {
+  if (crRatio(th.textPrimary, th.bgPrimary) < 7.0 || crRatio(th.textMuted, th.bgPanel) < 4.5 || crRatio(th.accentGold, th.bgPanel) < 4.5) {
+    fail(`WCAG AA/AAA contrast audit failed for ${th.id}`);
+  }
 }
 ok(`Validated ${THEMES.length} curated musical-aesthetic designs in themes.js & styles/themes.css`);
 
@@ -309,7 +344,7 @@ const plateOut = buildEditorialPlateSvg({
   themeName: 'Doom Ritual',
   palette: {}
 });
-if (!plateOut.includes('D Maqam Bayati') || !plateOut.includes('STRING ATLAS')) {
+if (!plateOut.includes('D Maqam Bayati') || !plateOut.includes('SAYR FRETLAB')) {
   fail('buildEditorialPlateSvg output incomplete');
 }
 ok('Unit-tested Editorial Plate SVG Exporter & CSS var resolver');
@@ -508,6 +543,108 @@ if (!(cal8.lowestHz < 60 && cal8.rmsGate < 0.012 && cal8.inputGain > 1.0)) {
 }
 ok(`Unit-tested v8.10.3 Tuning Input Calibration (8c low ${cal8.lowestHz}Hz -> gain=${cal8.inputGain}x, gate=${cal8.rmsGate})`);
 
+// 5m. Unit-test Sayr FretLab v9.0 Identity, Security Guard, .sayrpack, Cross-App #s=... & CSP
+const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const manifestJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+if (pkgJson.name !== 'sayr-fretlab' || !manifestJson.name.includes('Sayr FretLab')) {
+  fail('Sayr FretLab branding mismatch in package.json or manifest.json');
+}
+if (!idxHtml.includes('Content-Security-Policy') || !idxHtml.includes('name="referrer" content="no-referrer"') || !idxHtml.includes('<title>Sayr FretLab')) {
+  fail('index.html missing Sayr FretLab title, strict CSP or no-referrer meta');
+}
+// Prototype pollution & JSON bomb guards
+const polluted = safeParseUntrustedJson('{"__proto__":{"pwned":true},"ok":1}');
+if (!polluted || polluted.ok !== 1 || ({}).pwned === true || Object.prototype.hasOwnProperty.call(polluted, '__proto__')) {
+  fail('securityGuard failed prototype pollution stripping');
+}
+if (safeParseUntrustedJson('x'.repeat(140000)) !== null) fail('securityGuard did not block >128KB JSON bomb');
+if (sanitizeSclText('! bad\u0000file').ok) fail('securityGuard did not reject null-byte .scl');
+if (guardDeepLinkHash('#s=<script>alert(1)</script>').ok) fail('securityGuard accepted hostile hash');
+if (sanitizeCsvCell('=CMD()') !== "'=CMD()") fail('sanitizeCsvCell failed formula neutralization');
+if (safeExternalHref('javascript:alert(1)') !== null || !safeExternalHref('https://thiago-rss.github.io/app-sayr-melograph/')) {
+  fail('safeExternalHref validation mismatch');
+}
+if (escapeHtml('<b>"x"</b>') !== '&lt;b&gt;&quot;x&quot;&lt;/b&gt;') fail('escapeHtml mismatch');
+// Cross-app #s= + legacy #sa= + Hub URLs
+const v9Hash = encodeSessionHash({ scaleId: 'maqam_bayati', rootQ: 4, tuningId: '8_drop_e', refA4Hz: 432, microMode: 'bend', labelMode: 'note', chordId: 'quartal_3', voicingOverlayOn: false, harmonicsOn: false, rhythmId: 'iqa_maqsum', etudePatternId: 'linear_oud', vampPresetId: 'vamp_sayr_bayati', fretWindowOn: false, fretWindowStart: 0, fretWindowSpan: 5 });
+if (!v9Hash.startsWith('#s=')) fail('encodeSessionHash must emit #s= prefix');
+const legacySaHash = '#sa=' + v9Hash.slice(3);
+if (decodeSessionHash(legacySaHash)?.t !== '8_drop_e') fail('Legacy #sa= backward compatibility failed');
+const meloPayload = Buffer.from(JSON.stringify({ v: 1, m: 'MAQAM', e: 'maqam_hijaz', r: 4, a: 432 })).toString('base64url');
+const decFromMelo = decodeSessionHash('#s=' + meloPayload);
+if (!decFromMelo || decFromMelo.s !== 'maqam_hijaz' || decFromMelo.a4 !== 432) fail('Cross-app Melograph #s= decoding failed');
+if (!buildMelographHubUrl({ scaleId: 'maqam_bayati', rootQ: 4, refA4Hz: 440 })?.includes('#s=') || !buildOudHubUrl({ scaleId: 'maqam_bayati', rootQ: 4, refA4Hz: 440 })?.includes('#s=')) {
+  fail('Hub deep-link URL builders failed');
+}
+// .sayrpack round-trip
+const packObj = buildSayrPack({ scaleId: 'maqam_bayati', rootQ: 4, tuningId: 'standard', refA4Hz: 440, snapshots: [], customTunings: [], completedLessons: ['l1'], earStats: { correct: 3, total: 4, streak: 2, bestStreak: 3 } });
+const parsedPack = parseSayrPack(JSON.stringify(packObj));
+if (!parsedPack.ok || parsedPack.schema !== SAYRPACK_SCHEMA || parsedPack.patch.completedLessons?.[0] !== 'l1') {
+  fail('.sayrpack round-trip validation failed');
+}
+ok('Unit-tested Sayr FretLab v9.0 (Branding, CSP, SecurityGuard, .sayrpack, #s=/#sa= & Hub Bridges)');
+
+// 5n. Unit-test Phase 3 v9.2 (Acoustic Beat Hz, Zahfa Magnetic Snap, EDO/Ratios -> .scl & 360° Astrolabe)
+const beatPure = analyzeHarmonicBeating(330.0, 220.0, 330.0);
+if (!beatPure || beatPure.ratioLabel !== '3/2' || beatPure.consonance !== 'PURE' || beatPure.beatHz > 0.1) {
+  fail('Acoustic beating check failed on pure 3/2 fifth');
+}
+const beatDetuned = analyzeHarmonicBeating(332.0, 220.0, 330.0);
+if (!beatDetuned || beatDetuned.beatHz < 3.5 || beatDetuned.consonance !== 'FAST') {
+  fail('Acoustic beating check failed on detuned fifth');
+}
+if (findNearestJustRatio(348).ratio.label !== '11/9') fail('findNearestJustRatio failed for 11/9 Zalzal');
+const dyadRes = analyzeIntervalPair({ label: 'D', cents: 0, freqHz: 293.66 }, { label: 'A', cents: 700, freqHz: 440.0 });
+if (!dyadRes || dyadRes.ratioLabel !== '3/2') fail('analyzeIntervalPair failed on D-A fifth');
+const snapIn = applyZahfaMagneticSnap(358, [0, 200, 350, 500, 700]);
+const snapOut = applyZahfaMagneticSnap(410, [0, 200, 350, 500, 700]);
+if (!(snapIn.snappedCents < 358 && snapIn.snappedCents > 350 && snapOut.deltaCents === 0)) {
+  fail('applyZahfaMagneticSnap smoothstep validation failed');
+}
+for (const edoN of [19, 31, 53]) {
+  const sclTxt = generateEdoScl(edoN);
+  const pEdo = parseSclText(sclTxt);
+  if (!pEdo.ok || pEdo.noteCount !== edoN) fail(`generateEdoScl(${edoN}) failed round-trip`);
+}
+const ratiosOut = generateRatiosScl('12/11, 9/8, 11/9, 4/3, 3/2, 7/4, 2/1');
+if (!ratiosOut.ok || !parseSclText(ratiosOut.scl).ok) fail('generateRatiosScl failed .scl generation');
+if (Math.abs(centsToPolarAngle(0) - (-Math.PI / 2)) > 1e-6 || Math.abs(centsToPolarAngle(600) - (Math.PI / 2)) > 1e-6) {
+  fail('Astrolabe polar angle geometry mismatch');
+}
+const astroNodes = computeAstrolabeNodes({ intervalsQ: [0, 4, 7, 10, 14, 18, 21], rootQ: 0, compareMode: '53tet' });
+const rast3 = astroNodes.find((n) => n.relQ === 7);
+if (!rast3 || !rast3.hasCompare || Math.abs(rast3.deltaCents) < 25) fail('Astrolabe 53-TET comparative ring delta missing');
+ok('Unit-tested Phase 3 v9.2 (Acoustic Beat Hz, Zahfa Smoothstep, 19/31/53-EDO & Ratios -> .scl, 360° Astrolabe)');
+
+// 5o. Unit-test Phase 4 v9.3 (6 Languages 100% Parity & RTL, Evolution Sparkline & Stage Setlist Alert)
+if (SUPPORTED_LANGS.length !== 6) fail(`Expected 6 supported languages, got ${SUPPORTED_LANGS.length}`);
+const baseKeys = Object.keys(CORE_LOCALES.pt).sort();
+for (const lc of SUPPORTED_LANGS) {
+  const keys = Object.keys(CORE_LOCALES[lc] || {}).sort();
+  if (JSON.stringify(keys) !== JSON.stringify(baseKeys)) fail(`i18n parity mismatch in locale: ${lc}`);
+}
+if (!isRtlLang('ar') || isRtlLang('pt') || normalizeLang('tr-TR') !== 'tr') fail('RTL/normalizeLang check failed');
+if (!i18nT('ar', 'headerMenuBtn') || !i18nT('tr', 'setlistTitle') || !i18nT('es', 'listenSeeBtn') || !i18nT('fr', 'historyTitle')) {
+  fail('i18n t() lookup failed across 6 languages');
+}
+const sparkSvg = buildEvolutionSparklineSvg([{ scorePct: 70, scaleName: 'Bayati' }, { scorePct: 92, scaleName: 'Rast' }]);
+if (!sparkSvg.includes('<polyline') || !sparkSvg.includes('dir="ltr"')) fail('Evolution sparkline SVG failed');
+const retuneYes = detectTuningChangeAlert('standard', { tuningId: '8_drop_e', tuningShort: '8c Drop E' });
+const retuneNo = detectTuningChangeAlert('standard', { tuningId: 'standard', tuningShort: 'E Std' });
+if (!retuneYes.needed || retuneNo.needed) fail('Stage Setlist tuning-change detector mismatch');
+ok(`Unit-tested Phase 4 v9.3 (6 Languages × ${baseKeys.length} core keys parity, Arabic RTL, Evolution Sparkline & Stage Setlist)`);
+
+// 5p. Unit-test v10.1 16 Unique Sculptural Guitar Forms & Per-Theme Luthier Palettes
+if (GUITAR_ARTISTIC_FORMS.length !== 16) fail(`Expected 16 guitar artistic forms, got ${GUITAR_ARTISTIC_FORMS.length}`);
+const formSet = new Set(THEMES.map((t) => t.artisticForm));
+if (formSet.size !== 16) fail(`Expected 16 unique artisticForm IDs across THEMES, got ${formSet.size}`);
+for (const th of THEMES) {
+  if (!th.luthier?.palette?.ebony || !th.luthier?.palette?.soundboard || !th.luthier?.pegbox?.woodMid) {
+    fail(`Theme ${th.id} missing luthier palette/pegbox definition`);
+  }
+}
+ok('Unit-tested v10.1 Sculptural Guitar Engine (16 unique headstock/body forms & 16 luthier palettes)');
+
 // 6. Validate sw.js CORE_ASSETS (including PNG icons) exist on disk
 const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const assetMatches = [...swSrc.matchAll(/'(\.\/[^']+)'/g)].map((m) => m[1]);
@@ -522,4 +659,4 @@ if (errors > 0) {
   console.error(`\nFailed with ${errors} error(s).`);
   process.exit(1);
 }
-console.log('\nAll String Atlas v8.10 integrity checks passed.');
+console.log('\nAll Sayr FretLab v10.1 Sculptural Atelier integrity checks passed.');

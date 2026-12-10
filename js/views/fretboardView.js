@@ -7,6 +7,7 @@
  */
 import { DB } from '../core/database.js';
 import { getThemeById } from '../core/themes.js';
+import { buildGuitarSculpturalDefs, renderGuitarBodySculpture, renderGuitarHeadstockSculpture, renderGuitarNeckDress } from './guitarFormRenderer.js';
 import { getScalaPresetById, mapScalaToFretboard, parseSclText } from '../core/scalaEngine.js';
 import { computeNoteGeometry, getNoteVisualTier, resolveFretDisplayPatch } from '../core/fretClarity.js';
 import {
@@ -29,16 +30,16 @@ import {
 } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 
-const SVG_H_W = 1240;
-const NUT_X_H = 86;
-const RIGHT_PAD_H = 24;
-const TOP_Y_H = 44;
-const STRING_GAP_H = 42;
+const SVG_H_W = 1360;
+const NUT_X_H = 168;
+const RIGHT_PAD_H = 152;
+const TOP_Y_H = 66;
+const STRING_GAP_H = 40;
 
-const NUT_Y_V = 68;
-const BOTTOM_PAD_V = 28;
-const LEFT_PAD_V = 46;
-const RIGHT_PAD_V = 32;
+const NUT_Y_V = 148;
+const BOTTOM_PAD_V = 142;
+const LEFT_PAD_V = 58;
+const RIGHT_PAD_V = 44;
 
 const INLAY_FRETS = [3, 5, 7, 9, 12, 15, 17, 19, 21];
 const INLAY_SET = new Set(INLAY_FRETS);
@@ -139,7 +140,7 @@ function getBoardLayout(state, numStrings) {
 
   // Horizontal layout
   const svgW = SVG_H_W;
-  const svgH = TOP_Y_H + (numStrings - 1) * STRING_GAP_H + 54;
+  const svgH = TOP_Y_H + (numStrings - 1) * STRING_GAP_H + 80;
   const fretArr = maxFrets === 12 ? FRET_XS_H12 : FRET_XS_H22;
   const boardTop = TOP_Y_H - 16;
   const boardH = STRING_GAP_H * (numStrings - 1) + 32;
@@ -256,112 +257,20 @@ function renderFreePlayedMarker({ x, y, q, isMicro = false }) {
   `;
 }
 
-function buildFretboardDefs(fbSkin, isVertical) {
-  const [w0, w1, w2] = fbSkin.woodStops;
-  const [n0, n1, n2] = fbSkin.nutStops;
-  const [f0, f1, f2] = fbSkin.fretStops;
-
-  // Wood radius curvature runs perpendicular to the strings
-  const woodCoords = isVertical ? 'x1="0" y1="0" x2="1" y2="0"' : 'x1="0" y1="0" x2="0" y2="1"';
-  const nutCoords = isVertical ? 'x1="0" y1="0" x2="0" y2="1"' : 'x1="0" y1="0" x2="1" y2="0"';
-  const vigCoords = isVertical ? 'x1="0" y1="0" x2="1" y2="0"' : 'x1="0" y1="0" x2="0" y2="1"';
-
-  let surfacePattern = '';
-  if (fbSkin.grainStyle === 'carbon') {
-    surfacePattern = `
-      <pattern id="saBoardTexture" width="12" height="12" patternUnits="userSpaceOnUse">
-        <rect width="6" height="6" fill="${fbSkin.grainColor}"/>
-        <rect x="6" y="6" width="6" height="6" fill="${fbSkin.grainColor}"/>
-        <path d="M0 12 L12 0 M-3 3 L3 -3 M9 15 L15 9" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
-      </pattern>
-    `;
-  } else if (fbSkin.grainStyle === 'kintsugi') {
-    surfacePattern = isVertical
-      ? `
-        <pattern id="saBoardTexture" width="44" height="190" patternUnits="userSpaceOnUse">
-          <path d="M8 0 Q 4 50, 9 95 T 7 190" fill="none" stroke="${fbSkin.grainColor}" stroke-width="1.3"/>
-          <path d="M22 0 Q 26 60, 21 125 T 23 190" fill="none" stroke="${fbSkin.grainColor}" stroke-width="1.1"/>
-          <path d="M36 0 Q 33 45, 37 100 T 35 190" fill="none" stroke="${fbSkin.grainColor}" stroke-width="1.2"/>
-          <path d="M0 38 L14 56 L11 82 L28 106 L44 128" fill="none" stroke="rgba(248,208,108,0.42)" stroke-width="1.35" stroke-linejoin="round"/>
-          <path d="M11 82 L2 110" fill="none" stroke="rgba(248,208,108,0.3)" stroke-width="0.9"/>
-        </pattern>
-      `
-      : `
-        <pattern id="saBoardTexture" width="190" height="44" patternUnits="userSpaceOnUse">
-          <path d="M0 8 Q 50 4, 95 9 T 190 7" fill="none" stroke="${fbSkin.grainColor}" stroke-width="1.3"/>
-          <path d="M0 22 Q 60 26, 125 21 T 190 23" fill="none" stroke="${fbSkin.grainColor}" stroke-width="1.1"/>
-          <path d="M0 36 Q 45 33, 100 37 T 190 35" fill="none" stroke="${fbSkin.grainColor}" stroke-width="1.2"/>
-          <path d="M38 0 L56 14 L82 11 L106 28 L128 44" fill="none" stroke="rgba(248,208,108,0.42)" stroke-width="1.35" stroke-linejoin="round"/>
-          <path d="M82 11 L110 2" fill="none" stroke="rgba(248,208,108,0.3)" stroke-width="0.9"/>
-        </pattern>
-      `;
-  } else if (fbSkin.grainStyle === 'matte') {
-    surfacePattern = `
-      <pattern id="saBoardTexture" width="24" height="24" patternUnits="userSpaceOnUse">
-        <circle cx="12" cy="12" r="0.8" fill="${fbSkin.grainColor}"/>
-        <line x1="0" y1="0" x2="24" y2="0" stroke="rgba(255,255,255,0.025)" stroke-width="0.6"/>
-      </pattern>
-    `;
-  } else if (isVertical) {
-    surfacePattern = `
-      <pattern id="saBoardTexture" width="36" height="180" patternUnits="userSpaceOnUse">
-        <path d="M6 0 Q 2 45, 7 90 T 6 180" fill="none" stroke="${fbSkin.grainColor}" stroke-width="1.6"/>
-        <path d="M15 0 Q 19 60, 14 120 T 16 180" fill="none" stroke="${fbSkin.grainColor}" stroke-width="1.1"/>
-        <path d="M24 0 Q 21 40, 26 95 T 23 180" fill="none" stroke="${fbSkin.grainColor}" stroke-width="1.8"/>
-        <path d="M32 0 Q 35 55, 31 130 T 33 180" fill="none" stroke="${fbSkin.grainColor}" stroke-width="0.9"/>
-      </pattern>
-    `;
-  } else {
-    surfacePattern = `
-      <pattern id="saBoardTexture" width="180" height="36" patternUnits="userSpaceOnUse">
-        <path d="M0 6 Q 45 2, 90 7 T 180 6" fill="none" stroke="${fbSkin.grainColor}" stroke-width="1.6"/>
-        <path d="M0 15 Q 60 19, 120 14 T 180 16" fill="none" stroke="${fbSkin.grainColor}" stroke-width="1.1"/>
-        <path d="M0 24 Q 40 21, 95 26 T 180 23" fill="none" stroke="${fbSkin.grainColor}" stroke-width="1.8"/>
-        <path d="M0 32 Q 55 35, 130 31 T 180 33" fill="none" stroke="${fbSkin.grainColor}" stroke-width="0.9"/>
-      </pattern>
-    `;
-  }
-
-  return `
-    <defs>
-      <linearGradient id="saWoodGrad" ${woodCoords}>
-        <stop offset="0%" stop-color="${w0}"/>
-        <stop offset="48%" stop-color="${w1}"/>
-        <stop offset="100%" stop-color="${w2}"/>
-      </linearGradient>
-
-      <linearGradient id="saNutGrad" ${nutCoords}>
-        <stop offset="0%" stop-color="${n0}"/>
-        <stop offset="45%" stop-color="${n1}"/>
-        <stop offset="100%" stop-color="${n2}"/>
-      </linearGradient>
-
-      <linearGradient id="saFretGrad" ${nutCoords}>
-        <stop offset="0%" stop-color="${f0}"/>
-        <stop offset="50%" stop-color="${f1}"/>
-        <stop offset="100%" stop-color="${f2}"/>
-      </linearGradient>
-
-      <radialGradient id="saPearlGrad" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-        <stop offset="65%" stop-color="${fbSkin.inlayFill === 'none' ? '#ffffff' : fbSkin.inlayFill}" stop-opacity="0.88"/>
-        <stop offset="100%" stop-color="${fbSkin.inlayFill === 'none' ? '#cccccc' : fbSkin.inlayFill}" stop-opacity="0.58"/>
-      </radialGradient>
-
-      <linearGradient id="saNeckSheen" x1="0" y1="0" x2="1" y2="0.85">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.06"/>
-        <stop offset="32%" stop-color="#ffffff" stop-opacity="0.0"/>
-        <stop offset="52%" stop-color="#ffffff" stop-opacity="0.075"/>
-        <stop offset="72%" stop-color="#000000" stop-opacity="0.04"/>
-        <stop offset="100%" stop-color="#000000" stop-opacity="0.16"/>
-      </linearGradient>
-
-      <linearGradient id="saNeckVignette" ${vigCoords}>
-        <stop offset="0%" stop-color="#000000" stop-opacity="0.34"/>
-        <stop offset="14%" stop-color="#000000" stop-opacity="0"/>
-        <stop offset="86%" stop-color="#000000" stop-opacity="0"/>
-        <stop offset="100%" stop-color="#000000" stop-opacity="0.38"/>
-      </linearGradient>
+function buildFretboardDefs(fbSkin, isVertical, themeObj, layout) {
+  const luthier = themeObj?.luthier || {
+    palette: { soundboard: '#bd8d57', soundboardEdge: '#744c26', ebony: '#17120f', ebonyLight: '#29201b', ebonyDark: '#0b0807', rosetteRing: '#d4a64e', inlayStripe: '#ece2cf', sadaf: '#efe5d4', bassString: '#cf9342', trebleString: '#dde5ef' },
+    pegbox: { woodLight: '#573924', woodMid: '#2e1c11', woodDark: '#140b06', chamberTop: '#080503', trim: '#d8ac54', collar: '#e1b760', eye: '#f5edde' }
+  };
+  const bodyEndAxis = isVertical ? (NUT_Y_V + (layout?.boardLen || 600)) : (SVG_H_W - RIGHT_PAD_H);
+  return `<defs>${buildGuitarSculpturalDefs({
+    luthier,
+    isVertical,
+    leftHanded: Boolean(layout?.leftHanded),
+    svgW: layout?.svgW || SVG_H_W,
+    svgH: layout?.svgH || 340,
+    boardEndAxis: bodyEndAxis
+  })}
 
       <radialGradient id="saJewelGloss" cx="32%" cy="26%" r="72%">
         <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52"/>
@@ -374,9 +283,8 @@ function buildFretboardDefs(fbSkin, isVertical) {
         <feDropShadow dx="0" dy="2.5" stdDeviation="2.6" flood-color="#000000" flood-opacity="0.62"/>
       </filter>
 
-      ${surfacePattern}
-    </defs>
-  `;
+      
+    </defs>`;
 }
 
 function renderInlayGlyph(style, fbSkin, cx, cy, spanSize, isDouble = false, isVertical = false, boardBounds = {}) {
@@ -981,194 +889,254 @@ export function renderFretboard(state) {
   const winMax = Math.min(maxFrets, state.fretWindowStart + state.fretWindowSpan);
 
   const parts = [];
-  parts.push(`<svg class="fretboard-svg ${isVertical ? 'is-vertical-svg' : ''}" data-orientation="${isVertical ? 'vertical' : 'horizontal'}" viewBox="0 0 ${layout.svgW} ${layout.svgH}" role="img" aria-label="${rootName} ${scaleName}">`);
-  parts.push(buildFretboardDefs(fbSkin, isVertical));
+  parts.push(`<svg class="fretboard-svg ${isVertical ? 'is-vertical-svg' : ''}" data-orientation="${isVertical ? 'vertical' : 'horizontal'}" data-artistic-form="${activeTheme.artisticForm || 'orbital'}" viewBox="0 0 ${layout.svgW} ${layout.svgH}" role="img" aria-label="${rootName} ${scaleName}">`);
+  parts.push(buildFretboardDefs(fbSkin, isVertical, activeTheme, layout));
 
   // -------------------------------------------------------------------------
-  // ARCHITECTURE: Headstock, Binding, Marquetry, Wood, Nut, Inlays, Frets & Strings
-  // -------------------------------------------------------------------------
+  // SAYR_SCULPTURAL_GUITAR_V101 — 16 Formas Escultóricas (Cabeçote, Corpo & Foco) + Braço Trastejado Nítido
+  const artFormId = activeTheme.artisticForm || 'orbital';
+  const luthier = activeTheme.luthier || {
+    palette: { soundboard: '#bd8d57', soundboardEdge: '#744c26', ebony: '#17120f', ebonyLight: '#29201b', ebonyDark: '#0b0807', rosetteRing: '#d4a64e', inlayStripe: '#ece2cf', sadaf: '#efe5d4', bassString: '#cf9342', trebleString: '#dde5ef' },
+    pegbox: { woodLight: '#573924', woodMid: '#2e1c11', woodDark: '#140b06', chamberTop: '#080503', trim: '#d8ac54', collar: '#e1b760', eye: '#f5edde' }
+  };
+  const pal = luthier.palette;
+
   if (isVertical) {
     const bL = layout.boardLeft;
     const bW = layout.boardW;
     const bLen = layout.boardLen;
     const nutY = NUT_Y_V;
-
-    // Engraved Headstock Plaque at Top
-    parts.push(`<rect x="${bL - 6}" y="8" width="${bW + 12}" height="${nutY - 16}" rx="7" fill="${fbSkin.headstockFill}" fill-opacity="0.92" stroke="${fbSkin.bindingColor}" stroke-opacity="0.35" stroke-width="1.2"/>`);
-    parts.push(`<rect x="${bL - 2}" y="12" width="${bW + 4}" height="${nutY - 24}" rx="5" fill="none" stroke="${fbSkin.bindingColor}" stroke-opacity="0.18" stroke-width="0.8" stroke-dasharray="3 3"/>`);
-
-    // Left & Right Neck Binding Strips + Marquetry Purfling
-    parts.push(`<rect x="${bL - 7}" y="${nutY - 10}" width="7" height="${bLen + 10}" rx="2" fill="${fbSkin.bindingColor}" stroke="${fbSkin.bindingStroke}" stroke-width="0.9"/>`);
-    parts.push(`<line x1="${bL - 1.5}" y1="${nutY}" x2="${bL - 1.5}" y2="${nutY + bLen}" stroke="${fbSkin.bindingStroke}" stroke-opacity="0.7" stroke-width="1" stroke-dasharray="4 3"/>`);
-    parts.push(`<rect x="${bL + bW}" y="${nutY - 10}" width="7" height="${bLen + 10}" rx="2" fill="${fbSkin.bindingColor}" stroke="${fbSkin.bindingStroke}" stroke-width="0.9"/>`);
-    parts.push(`<line x1="${bL + bW + 1.5}" y1="${nutY}" x2="${bL + bW + 1.5}" y2="${nutY + bLen}" stroke="${fbSkin.bindingStroke}" stroke-opacity="0.7" stroke-width="1" stroke-dasharray="4 3"/>`);
-
-    // Bottom Body Ornament (Soundhole Rosette Arc or Boutique Pickup Bezel)
     const botY = nutY + bLen;
-    if (['layl', 'nahar', 'brazilian', 'kintsugi'].includes(state.theme)) {
-      parts.push(`<path d="M${bL + 14} ${botY} A 96 68 0 0 1 ${bL + bW - 14} ${botY}" fill="none" stroke="${fbSkin.bindingColor}" stroke-opacity="0.52" stroke-width="2.2"/>`);
-      parts.push(`<path d="M${bL + 22} ${botY} A 84 60 0 0 1 ${bL + bW - 22} ${botY}" fill="none" stroke="var(--accent-root)" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="3 3"/>`);
-    } else {
-      parts.push(`<rect x="${bL + 6}" y="${botY + 3}" width="${bW - 12}" height="15" rx="3" fill="${fbSkin.headstockFill}" stroke="${fbSkin.bindingColor}" stroke-opacity="0.48" stroke-width="1"/>`);
-      for (let strIdx = 0; strIdx < numStrings; strIdx += 1) {
-        parts.push(`<circle cx="${layout.stringCoord(strIdx).toFixed(1)}" cy="${(botY + 10.5).toFixed(1)}" r="3.2" fill="url(#saFretGrad)" stroke="rgba(0,0,0,0.65)" stroke-width="0.8"/>`);
+    const midX = bL + bW / 2;
+
+    // 1. Corpo escultórico aberto na base (16 formas com fade suave)
+    parts.push(renderGuitarBodySculpture({
+      formId: artFormId,
+      luthier,
+      isVert: true,
+      dir: 1,
+      axisOrigin: botY,
+      farAxis: layout.svgH - 4,
+      centerPerp: midX,
+      neckHalfPerp: bW * 0.5,
+      maxHalfPerp: Math.min(bW * 0.86, layout.svgW * 0.46)
+    }));
+
+    // 2. Cabeçote escultórico aberto no topo + nós de afinação clicáveis
+    const vStringsInfo = [];
+    for (let strIdx = 0; strIdx < numStrings; strIdx += 1) {
+      const openQ = state.customStringsQ[strIdx];
+      vStringsInfo.push({
+        strIdx,
+        openQ,
+        openPerp: layout.stringCoord(strIdx),
+        guitarStrNum: numStrings - strIdx,
+        noteLabel: qToNoteName(openQ, false),
+        isWound: strIdx < numStrings - 3,
+        strokeW: 1.0 + (numStrings - 1 - strIdx) * 0.34
+      });
+    }
+    vStringsInfo.sort((a, b) => a.openPerp - b.openPerp);
+    parts.push(renderGuitarHeadstockSculpture({
+      formId: artFormId,
+      luthier,
+      isVert: true,
+      nutAxis: nutY,
+      openAxis: nutY - 24,
+      awayDir: -1,
+      availAxis: Math.max(82, nutY - 46),
+      centerPerp: midX,
+      nutHalfW: bW * 0.5,
+      stringsInfo: vStringsInfo
+    }));
+
+    // 3. Espelho trastejado na paleta do tema + filetes & dissolução suave
+    parts.push(`<rect x="${bL}" y="${nutY}" width="${bW}" height="${bLen}" rx="3" fill="url(#saWoodGrad)"/>`);
+    parts.push(`<rect x="${bL}" y="${nutY}" width="${bW}" height="${bLen}" rx="3" fill="url(#saBoardTexture)"/>`);
+    parts.push(`<rect x="${bL}" y="${nutY}" width="${bW}" height="${bLen}" rx="3" fill="url(#saEbonySheen)"/>`);
+    parts.push(`<rect x="${bL}" y="${nutY}" width="${bW}" height="${bLen}" rx="3" fill="none" stroke="url(#saGoldBezel)" stroke-opacity="0.72" stroke-width="1.35"/>`);
+    parts.push(renderGuitarNeckDress({ formId: artFormId, luthier, isVert: true, dir: 1, nutAxis: nutY, endAxis: botY, perpA: bL, perpB: bL + bW }));
+
+    // 4. Pestana em marfim 3D + sombra projetada
+    parts.push(`<rect x="${bL}" y="${nutY + 3}" width="${bW}" height="6" fill="#000000" fill-opacity="0.44"/>`);
+    parts.push(`<rect x="${bL - 2}" y="${nutY - 4.8}" width="${bW + 4}" height="9.4" rx="2.2" fill="url(#saNutGrad)" stroke="#6e512e" stroke-width="0.9"/>`);
+
+    // 5. Marcações tradicionais das casas (3, 5, 7, 9, 12 dupla, 15, 17, 19, 21)
+    for (const f of INLAY_FRETS) {
+      if (f > maxFrets) continue;
+      const cy = layout.fretCenter(f);
+      if (f === 12) {
+        parts.push(`<circle cx="${(midX - bW * 0.24).toFixed(1)}" cy="${cy.toFixed(1)}" r="4.0" fill="url(#saPearlGrad)" fill-opacity="0.78" stroke="${pal.rosetteRing}" stroke-width="0.8"/>`);
+        parts.push(`<circle cx="${(midX + bW * 0.24).toFixed(1)}" cy="${cy.toFixed(1)}" r="4.0" fill="url(#saPearlGrad)" fill-opacity="0.78" stroke="${pal.rosetteRing}" stroke-width="0.8"/>`);
+      } else {
+        parts.push(`<circle cx="${midX.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.8" fill="url(#saPearlGrad)" fill-opacity="0.62" stroke="${pal.rosetteRing}" stroke-opacity="0.70" stroke-width="0.75"/>`);
       }
     }
 
-    // Main Vertical Wood / Carbon Surface + Texture + Sheen + Radius Vignette
-    parts.push(`<rect x="${bL}" y="${nutY}" width="${bW}" height="${bLen}" fill="url(#saWoodGrad)"/>`);
-    parts.push(`<rect x="${bL}" y="${nutY}" width="${bW}" height="${bLen}" fill="url(#saBoardTexture)"/>`);
-    parts.push(`<rect x="${bL}" y="${nutY}" width="${bW}" height="${bLen}" fill="url(#saNeckSheen)"/>`);
-    parts.push(`<rect x="${bL}" y="${nutY}" width="${bW}" height="${bLen}" fill="url(#saNeckVignette)"/>`);
-
-    // Nut shadow + Realistic 3D Slotted Horizontal Nut
-    parts.push(`<rect x="${bL}" y="${nutY}" width="${bW}" height="6" fill="#000000" fill-opacity="0.28"/>`);
-    parts.push(`<rect x="${bL}" y="${nutY - 10}" width="${bW}" height="10" rx="1.5" fill="url(#saNutGrad)" stroke="rgba(0,0,0,0.5)" stroke-width="0.9"/>`);
-
-    // Thematic Inlays + Left Side Dots
-    parts.push(renderThematicInlays({ fbSkin, layout }));
-
-    // Closed Window Highlight Box (Vertical)
     if (state.fretWindowOn && winMin <= maxFrets) {
-      const wy1 = winMin === 0 ? nutY - 56 : fretArr[Math.max(0, winMin - 1)];
+      const wy1 = winMin === 0 ? nutY - 42 : fretArr[Math.max(0, winMin - 1)];
       const wy2 = fretArr[winMax];
-      parts.push(`<rect x="${bL}" y="${wy1.toFixed(1)}" width="${bW}" height="${Math.max(12, wy2 - wy1).toFixed(1)}" rx="3" fill="var(--accent-scale)" fill-opacity="0.13" stroke="var(--accent-scale)" stroke-width="1.6" stroke-dasharray="5 3"/>`);
+      parts.push(`<rect x="${bL - 4}" y="${wy1.toFixed(1)}" width="${bW + 8}" height="${Math.max(12, wy2 - wy1).toFixed(1)}" rx="10" fill="${pal.rosetteRing}" fill-opacity="0.12" stroke="${pal.rosetteRing}" stroke-width="1.35" stroke-opacity="0.75" stroke-dasharray="4 4"/>`);
     }
 
-    // 3D Metallic Horizontal Fret Wires & Left Gutter Fret Numbers
+    // 6. Trastes metálicos 3D nítidos + numeração lateral
     for (let f = 1; f <= maxFrets; f += 1) {
       const fy = fretArr[f];
-      parts.push(`<line x1="${bL}" y1="${(fy + 1.6).toFixed(1)}" x2="${bL + bW}" y2="${(fy + 1.6).toFixed(1)}" stroke="#000000" stroke-opacity="0.45" stroke-width="2"/>`);
-      parts.push(`<rect x="${bL}" y="${(fy - 1.3).toFixed(1)}" width="${bW}" height="2.6" rx="1" fill="url(#saFretGrad)"/>`);
+      const isOct = f === 12;
+      parts.push(`<line x1="${bL + 1}" y1="${(fy + 1.8).toFixed(1)}" x2="${bL + bW - 1}" y2="${(fy + 1.8).toFixed(1)}" stroke="#000000" stroke-opacity="0.54" stroke-width="2"/>`);
+      parts.push(`<rect x="${bL + 1}" y="${(fy - 1.35).toFixed(1)}" width="${bW - 2}" height="${isOct ? '3.1' : '2.5'}" rx="1" fill="url(#saFretGrad)"/>`);
 
       const isInlay = INLAY_SET.has(f);
-      parts.push(`<text x="14" y="${(layout.fretCenter(f) + 4).toFixed(1)}" text-anchor="middle" fill="${isInlay ? 'var(--accent-root)' : 'var(--text-muted)'}" font-size="${isInlay ? 11.8 : 10.5}" font-weight="${isInlay ? 700 : 500}" font-family="var(--font-mono, ui-monospace, monospace)">${f}</text>`);
+      parts.push(`<text x="16" y="${(layout.fretCenter(f) + 4).toFixed(1)}" text-anchor="middle" fill="${isInlay ? pal.rosetteRing : 'var(--text-muted)'}" font-size="${isInlay ? 11.4 : 10.2}" font-weight="${isInlay ? 700 : 500}" font-family="var(--font-mono, ui-monospace, monospace)">${f}</text>`);
 
       if (state.microMode === 'frets24') {
         const my = (fretArr[f - 1] + fretArr[f]) / 2;
-        parts.push(`<line x1="${bL + 2}" y1="${my.toFixed(1)}" x2="${bL + bW - 2}" y2="${my.toFixed(1)}" stroke="var(--fret-micro)" stroke-width="1.35" stroke-dasharray="4 4"/>`);
+        parts.push(`<line x1="${bL + 3}" y1="${my.toFixed(1)}" x2="${bL + bW - 3}" y2="${my.toFixed(1)}" stroke="#c49be0" stroke-opacity="0.55" stroke-width="1.15" stroke-dasharray="3 4"/>`);
       }
     }
 
-    // Realistic Vertical Guitar Strings (strIdx 0 = Bass -> strIdx N-1 = Treble)
+    // 7. Cordas (bordões + agudas na paleta do tema com fade sobre o corpo)
     for (let strIdx = 0; strIdx < numStrings; strIdx += 1) {
       const sx = layout.stringCoord(strIdx);
       const openQ = state.customStringsQ[strIdx];
-      const guitarStrNum = numStrings - strIdx; // 6..1
       const isWound = strIdx < numStrings - 3;
-      const strokeW = 1.15 + (numStrings - 1 - strIdx) * 0.44;
+      const strokeW = 1.05 + (numStrings - 1 - strIdx) * 0.36;
       const openInScale = allowedMap.has(mod24(openQ));
-      const strColor = openInScale ? 'var(--accent-open)' : (isWound ? fbSkin.stringWound : fbSkin.stringPlain);
+      const strColor = isWound ? pal.bassString : pal.trebleString;
 
-      // Nut slot notch & cast shadow
-      parts.push(`<line x1="${sx.toFixed(1)}" y1="${nutY - 10}" x2="${sx.toFixed(1)}" y2="${nutY}" stroke="rgba(0,0,0,0.55)" stroke-width="${(strokeW + 1).toFixed(1)}"/>`);
-      parts.push(`<line x1="${(sx + 2.4).toFixed(1)}" y1="${nutY}" x2="${(sx + 2.4).toFixed(1)}" y2="${botY}" stroke="#000000" stroke-opacity="0.45" stroke-width="${(strokeW + 0.6).toFixed(1)}"/>`);
-
-      parts.push(`<g class="sa-string-wire" data-str-idx="${strIdx}">`);
+      parts.push(`<line x1="${(sx + 1.8).toFixed(1)}" y1="${nutY}" x2="${(sx + 1.8).toFixed(1)}" y2="${layout.svgH - 4}" stroke="rgba(0,0,0,0.46)" stroke-width="${(strokeW + 0.4).toFixed(2)}" mask="url(#saBodyFadeMask)"/>`);
+      parts.push(`<g class="sa-string-wire" data-str-idx="${strIdx}" mask="url(#saBodyFadeMask)">`);
       if (openInScale) {
-        parts.push(`<line x1="${sx.toFixed(1)}" y1="${nutY - 10}" x2="${sx.toFixed(1)}" y2="${botY}" stroke="var(--accent-open)" stroke-opacity="0.22" stroke-width="${(strokeW + 4).toFixed(1)}"/>`);
+        parts.push(`<line x1="${sx.toFixed(1)}" y1="${nutY}" x2="${sx.toFixed(1)}" y2="${botY}" stroke="${pal.rosetteRing}" stroke-opacity="0.18" stroke-width="${(strokeW + 3.6).toFixed(1)}"/>`);
       }
-      parts.push(`<line x1="${sx.toFixed(1)}" y1="${nutY - 24}" x2="${sx.toFixed(1)}" y2="${botY}" stroke="${strColor}" stroke-width="${strokeW.toFixed(2)}" stroke-opacity="${openInScale ? '0.94' : '0.78'}"/>`);
-      if (isWound) {
-        parts.push(`<line x1="${(sx - 0.35).toFixed(2)}" y1="${nutY}" x2="${(sx - 0.35).toFixed(2)}" y2="${botY}" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.9" stroke-dasharray="2.2 2"/>`);
-      } else {
-        parts.push(`<line x1="${(sx - 0.35).toFixed(2)}" y1="${nutY}" x2="${(sx - 0.35).toFixed(2)}" y2="${botY}" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.65"/>`);
-      }
+      parts.push(`<line x1="${sx.toFixed(1)}" y1="${nutY}" x2="${sx.toFixed(1)}" y2="${layout.svgH - 4}" stroke="${strColor}" stroke-width="${strokeW.toFixed(2)}" stroke-opacity="${isWound ? '0.94' : '0.84'}"/>`);
+      parts.push(`<line x1="${(sx - 0.3).toFixed(1)}" y1="${nutY}" x2="${(sx - 0.3).toFixed(1)}" y2="${layout.svgH - 4}" stroke="rgba(255,255,255,0.44)" stroke-width="0.55" ${isWound ? 'stroke-dasharray="1.5 1.4"' : ''}/>`);
       parts.push('</g>');
-
-      // String number at top edge of headstock
-      parts.push(`<text x="${sx.toFixed(1)}" y="19" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="600" font-family="var(--font-mono, ui-monospace, monospace)">${guitarStrNum}</text>`);
     }
   } else {
-    // HORIZONTAL ARCHITECTURE
+    // HORIZONTAL — 16 FORMAS ESCULTÓRICAS DE CORPO & CABEÇOTE + BRAÇO TRASTEJADO NÍTIDO
     const { boardTop, boardH, boardW, tx, txRect, leftHanded } = layout;
-
-    parts.push(`<rect x="${txRect(8, NUT_X_H - 16)}" y="${boardTop - 6}" width="${NUT_X_H - 16}" height="${boardH + 12}" rx="6" fill="${fbSkin.headstockFill}" fill-opacity="0.92" stroke="${fbSkin.bindingColor}" stroke-opacity="0.35" stroke-width="1.2"/>`);
-    parts.push(`<rect x="${txRect(12, NUT_X_H - 24)}" y="${boardTop - 2}" width="${NUT_X_H - 24}" height="${boardH + 4}" rx="4" fill="none" stroke="${fbSkin.bindingColor}" stroke-opacity="0.18" stroke-width="0.8" stroke-dasharray="3 3"/>`);
-
-    const bindX = txRect(NUT_X_H - 10, boardW + 10);
     const boardX = txRect(NUT_X_H, boardW);
-    parts.push(`<rect x="${bindX}" y="${boardTop - 7}" width="${boardW + 10}" height="7" rx="2" fill="${fbSkin.bindingColor}" stroke="${fbSkin.bindingStroke}" stroke-width="0.9"/>`);
-    parts.push(`<line x1="${boardX}" y1="${boardTop - 1.5}" x2="${boardX + boardW}" y2="${boardTop - 1.5}" stroke="${fbSkin.bindingStroke}" stroke-opacity="0.7" stroke-width="1" stroke-dasharray="4 3"/>`);
-    parts.push(`<rect x="${bindX}" y="${boardTop + boardH}" width="${boardW + 10}" height="7" rx="2" fill="${fbSkin.bindingColor}" stroke="${fbSkin.bindingStroke}" stroke-width="0.9"/>`);
-    parts.push(`<line x1="${boardX}" y1="${boardTop + boardH + 1.5}" x2="${boardX + boardW}" y2="${boardTop + boardH + 1.5}" stroke="${fbSkin.bindingStroke}" stroke-opacity="0.7" stroke-width="1" stroke-dasharray="4 3"/>`);
+    const nutX = tx(NUT_X_H);
+    const endX = tx(SVG_H_W - RIGHT_PAD_H);
+    const midY = boardTop + boardH / 2;
+    const dir = leftHanded ? -1 : 1;
+    const awayDir = -dir;
+    const farBodyX = leftHanded ? 4 : (SVG_H_W - 4);
 
-    const bodyEndX = tx(SVG_H_W - RIGHT_PAD_H);
-    if (['layl', 'nahar', 'brazilian', 'kintsugi'].includes(state.theme)) {
-      const sweep = leftHanded ? 1 : 0;
-      parts.push(`<path d="M${bodyEndX} ${boardTop + 10} A 78 96 0 0 ${sweep} ${bodyEndX} ${boardTop + boardH - 10}" fill="none" stroke="${fbSkin.bindingColor}" stroke-opacity="0.52" stroke-width="2.2"/>`);
-      parts.push(`<path d="M${bodyEndX} ${boardTop + 18} A 70 88 0 0 ${sweep} ${bodyEndX} ${boardTop + boardH - 18}" fill="none" stroke="var(--accent-root)" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="3 3"/>`);
-    } else {
-      const puX = txRect(SVG_H_W - RIGHT_PAD_H + 2, 14);
-      parts.push(`<rect x="${puX}" y="${boardTop + 6}" width="14" height="${boardH - 12}" rx="3" fill="${fbSkin.headstockFill}" stroke="${fbSkin.bindingColor}" stroke-opacity="0.48" stroke-width="1"/>`);
-      for (let pi = 0; pi < numStrings; pi += 1) {
-        parts.push(`<circle cx="${puX + 7}" cy="${TOP_Y_H + pi * STRING_GAP_H}" r="3.1" fill="url(#saFretGrad)" stroke="rgba(0,0,0,0.65)" stroke-width="0.8"/>`);
+    // 1. Corpo escultórico aberto à direita (16 formas únicas + foco acústico clicável)
+    parts.push(renderGuitarBodySculpture({
+      formId: artFormId,
+      luthier,
+      isVert: false,
+      dir,
+      axisOrigin: endX,
+      farAxis: farBodyX,
+      centerPerp: midY,
+      neckHalfPerp: boardH * 0.5,
+      maxHalfPerp: Math.min(boardH * 0.72, midY - 12)
+    }));
+
+    // 2. Cabeçote escultórico aberto à esquerda (16 formas + 4 topologias + 6/7/8 nós clicáveis)
+    const hStringsInfo = [];
+    for (let strIdx = 0; strIdx < numStrings; strIdx += 1) {
+      const openQ = state.customStringsQ[strIdx];
+      hStringsInfo.push({
+        strIdx,
+        openQ,
+        openPerp: layout.stringCoord(strIdx),
+        guitarStrNum: numStrings - strIdx,
+        noteLabel: qToNoteName(openQ, false),
+        isWound: strIdx < numStrings - 3,
+        strokeW: 1.0 + ((numStrings - 1) - strIdx) * 0.34
+      });
+    }
+    hStringsInfo.sort((a, b) => a.openPerp - b.openPerp);
+    parts.push(renderGuitarHeadstockSculpture({
+      formId: artFormId,
+      luthier,
+      isVert: false,
+      nutAxis: nutX,
+      openAxis: nutX + awayDir * 30,
+      awayDir,
+      availAxis: Math.max(96, NUT_X_H - 54),
+      centerPerp: midY,
+      nutHalfW: boardH * 0.5,
+      stringsInfo: hStringsInfo
+    }));
+
+    // 3. Espelho trastejado na paleta luthier do tema + filetes & dissolução suave no corpo
+    parts.push(`<rect x="${boardX}" y="${boardTop}" width="${boardW}" height="${boardH}" rx="3" fill="url(#saWoodGrad)"/>`);
+    parts.push(`<rect x="${boardX}" y="${boardTop}" width="${boardW}" height="${boardH}" rx="3" fill="url(#saBoardTexture)"/>`);
+    parts.push(`<rect x="${boardX}" y="${boardTop}" width="${boardW}" height="${boardH}" rx="3" fill="url(#saEbonySheen)"/>`);
+    parts.push(`<rect x="${boardX}" y="${boardTop}" width="${boardW}" height="${boardH}" rx="3" fill="none" stroke="url(#saGoldBezel)" stroke-opacity="0.72" stroke-width="1.35"/>`);
+    parts.push(renderGuitarNeckDress({ formId: artFormId, luthier, isVert: false, dir, nutAxis: nutX, endAxis: endX, perpA: boardTop, perpB: boardTop + boardH }));
+
+    // 4. Pestana esculpida em Marfim 3D + sombra projetada
+    parts.push(`<rect x="${txRect(NUT_X_H + 2, 7)}" y="${boardTop}" width="7" height="${boardH}" fill="#000000" fill-opacity="0.46"/>`);
+    parts.push(`<rect x="${(nutX - 4.6).toFixed(1)}" y="${(boardTop - 2.5).toFixed(1)}" width="9.2" height="${(boardH + 5).toFixed(1)}" rx="2.2" fill="url(#saNutGrad)" stroke="#6e512e" stroke-width="0.9"/>`);
+    parts.push(`<line x1="${(nutX - 1.4).toFixed(1)}" y1="${boardTop}" x2="${(nutX - 1.4).toFixed(1)}" y2="${boardTop + boardH}" stroke="rgba(255,255,255,0.72)" stroke-width="1.1"/>`);
+
+    // 5. Marcações tradicionais de guitarra (3, 5, 7, 9, 12 dupla, 15, 17, 19, 21) + estrelas-guia superiores
+    for (const f of INLAY_FRETS) {
+      if (f > maxFrets) continue;
+      const cx = layout.fretCenter(f);
+      const starY = boardTop - 12;
+      const rO = f === 12 ? 5.2 : 4.0;
+      const rI = f === 12 ? 2.0 : 1.5;
+      parts.push(`<polygon points="${cx.toFixed(1)},${(starY - rO).toFixed(1)} ${(cx + rI).toFixed(1)},${(starY - rI).toFixed(1)} ${(cx + rO).toFixed(1)},${starY.toFixed(1)} ${(cx + rI).toFixed(1)},${(starY + rI).toFixed(1)} ${cx.toFixed(1)},${(starY + rO).toFixed(1)} ${(cx - rI).toFixed(1)},${(starY + rI).toFixed(1)} ${(cx - rO).toFixed(1)},${starY.toFixed(1)} ${(cx - rI).toFixed(1)},${(starY - rI).toFixed(1)}" fill="${f === 12 ? pal.rosetteRing : 'url(#saPearlGrad)'}" stroke="${pal.rosetteRing}" stroke-width="0.65"/>`);
+
+      if (f === 12) {
+        parts.push(`<circle cx="${cx.toFixed(1)}" cy="${(midY - boardH * 0.24).toFixed(1)}" r="4.2" fill="url(#saPearlGrad)" fill-opacity="0.74" stroke="${pal.rosetteRing}" stroke-width="0.85"/>`);
+        parts.push(`<circle cx="${cx.toFixed(1)}" cy="${(midY + boardH * 0.24).toFixed(1)}" r="4.2" fill="url(#saPearlGrad)" fill-opacity="0.74" stroke="${pal.rosetteRing}" stroke-width="0.85"/>`);
+      } else {
+        parts.push(`<circle cx="${cx.toFixed(1)}" cy="${midY.toFixed(1)}" r="3.9" fill="url(#saPearlGrad)" fill-opacity="0.58" stroke="${pal.rosetteRing}" stroke-opacity="0.68" stroke-width="0.75"/>`);
       }
     }
 
-    parts.push(`<rect x="${boardX}" y="${boardTop}" width="${boardW}" height="${boardH}" fill="url(#saWoodGrad)"/>`);
-    parts.push(`<rect x="${boardX}" y="${boardTop}" width="${boardW}" height="${boardH}" fill="url(#saBoardTexture)"/>`);
-    parts.push(`<rect x="${boardX}" y="${boardTop}" width="${boardW}" height="${boardH}" fill="url(#saNeckSheen)"/>`);
-    parts.push(`<rect x="${boardX}" y="${boardTop}" width="${boardW}" height="${boardH}" fill="url(#saNeckVignette)"/>`);
-
-    parts.push(`<rect x="${txRect(NUT_X_H, 6)}" y="${boardTop}" width="6" height="${boardH}" fill="#000000" fill-opacity="0.28"/>`);
-    parts.push(`<rect x="${txRect(NUT_X_H - 10, 10)}" y="${boardTop}" width="10" height="${boardH}" rx="1.5" fill="url(#saNutGrad)" stroke="rgba(0,0,0,0.5)" stroke-width="0.9"/>`);
-
-    parts.push(renderThematicInlays({ fbSkin, layout }));
-
+    // 6. Janela de Posição Ativa
     if (state.fretWindowOn && winMin <= maxFrets) {
-      const rawWx1 = winMin === 0 ? NUT_X_H - 58 : fretArr[Math.max(0, winMin - 1)];
+      const rawWx1 = winMin === 0 ? NUT_X_H - 42 : fretArr[Math.max(0, winMin - 1)];
       const rawWx2 = fretArr[winMax];
       const winW = Math.max(12, rawWx2 - rawWx1);
-      parts.push(`<rect x="${txRect(rawWx1, winW)}" y="${boardTop}" width="${winW}" height="${boardH}" rx="3" fill="var(--accent-scale)" fill-opacity="0.13" stroke="var(--accent-scale)" stroke-width="1.6" stroke-dasharray="5 3"/>`);
+      parts.push(`<rect x="${txRect(rawWx1, winW)}" y="${boardTop - 6}" width="${winW}" height="${boardH + 12}" rx="12" fill="${pal.rosetteRing}" fill-opacity="0.11" stroke="${pal.rosetteRing}" stroke-width="1.35" stroke-opacity="0.72" stroke-dasharray="4 4"/>`);
     }
 
+    // 7. Trastes Metálicos 3D Nítidos + numeração das casas abaixo
     for (let f = 1; f <= maxFrets; f += 1) {
       const x = tx(fretArr[f]);
-      const shX = leftHanded ? x - 1.6 : x + 1.6;
-      parts.push(`<line x1="${shX.toFixed(1)}" y1="${boardTop}" x2="${shX.toFixed(1)}" y2="${boardTop + boardH}" stroke="#000000" stroke-opacity="0.45" stroke-width="2"/>`);
-      parts.push(`<rect x="${(x - 1.3).toFixed(1)}" y="${boardTop}" width="2.6" height="${boardH}" rx="1" fill="url(#saFretGrad)"/>`);
+      const isOct = f === 12;
+      const shX = leftHanded ? x - 1.8 : x + 1.8;
+      parts.push(`<line x1="${shX.toFixed(1)}" y1="${boardTop + 1}" x2="${shX.toFixed(1)}" y2="${boardTop + boardH - 1}" stroke="#000000" stroke-opacity="0.56" stroke-width="2.1"/>`);
+      parts.push(`<rect x="${(x - 1.35).toFixed(1)}" y="${boardTop + 1}" width="${isOct ? '3.2' : '2.6'}" height="${boardH - 2}" rx="1" fill="url(#saFretGrad)"/>`);
 
       const isInlay = INLAY_SET.has(f);
-      parts.push(`<text x="${layout.fretCenter(f).toFixed(1)}" y="${layout.svgH - 13}" text-anchor="middle" fill="${isInlay ? 'var(--accent-root)' : 'var(--text-muted)'}" font-size="${isInlay ? 11.5 : 10.2}" font-weight="${isInlay ? 700 : 500}" font-family="var(--font-mono, ui-monospace, monospace)">${f}</text>`);
+      parts.push(`<text x="${layout.fretCenter(f).toFixed(1)}" y="${(boardTop + boardH + 26).toFixed(1)}" text-anchor="middle" fill="${isInlay ? pal.rosetteRing : 'var(--text-muted)'}" font-size="${isInlay ? 11.4 : 10.2}" font-weight="${isInlay ? 700 : 500}" font-family="var(--font-mono, ui-monospace, monospace)">${f}</text>`);
 
       if (state.microMode === 'frets24') {
         const microX = tx((fretArr[f - 1] + fretArr[f]) / 2);
-        parts.push(`<line x1="${microX.toFixed(1)}" y1="${boardTop + 2}" x2="${microX.toFixed(1)}" y2="${boardTop + boardH - 2}" stroke="var(--fret-micro)" stroke-width="1.35" stroke-dasharray="4 4"/>`);
+        parts.push(`<line x1="${microX.toFixed(1)}" y1="${boardTop + 3}" x2="${microX.toFixed(1)}" y2="${boardTop + boardH - 3}" stroke="#c49be0" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="3 4"/>`);
       }
     }
 
-    const strStartX = tx(NUT_X_H - 24);
-    const strBoardStartX = tx(NUT_X_H);
-    const strEndX = tx(SVG_H_W - RIGHT_PAD_H);
-    const nutSlotX1 = tx(NUT_X_H - 10);
-    const nutSlotX2 = tx(NUT_X_H);
-
+    // 8. Cordas Físicas da pestana atravessando todo o braço e dissolvendo sobre o corpo escultórico
     for (let strIdx = 0; strIdx < numStrings; strIdx += 1) {
       const visIdx = (numStrings - 1) - strIdx;
       const openQ = state.customStringsQ[strIdx];
       const y = layout.stringCoord(strIdx);
       const isWound = strIdx < numStrings - 3;
-      const strokeW = 1.15 + visIdx * 0.42;
+      const strokeW = 1.05 + visIdx * 0.36;
       const openInScale = allowedMap.has(mod24(openQ));
-      const strColor = openInScale ? 'var(--accent-open)' : (isWound ? fbSkin.stringWound : fbSkin.stringPlain);
+      const strColor = isWound ? pal.bassString : pal.trebleString;
 
-      parts.push(`<line x1="${nutSlotX1}" y1="${y}" x2="${nutSlotX2}" y2="${y}" stroke="rgba(0,0,0,0.55)" stroke-width="${(strokeW + 1).toFixed(1)}"/>`);
-      parts.push(`<line x1="${strBoardStartX}" y1="${(y + 2.4).toFixed(1)}" x2="${strEndX}" y2="${(y + 2.4).toFixed(1)}" stroke="#000000" stroke-opacity="0.45" stroke-width="${(strokeW + 0.6).toFixed(1)}"/>`);
-
-      parts.push(`<g class="sa-string-wire" data-str-idx="${strIdx}">`);
+      parts.push(`<line x1="${nutX.toFixed(1)}" y1="${(y + 2.0).toFixed(1)}" x2="${farBodyX.toFixed(1)}" y2="${(y + 2.0).toFixed(1)}" stroke="rgba(0,0,0,0.46)" stroke-width="${(strokeW + 0.4).toFixed(2)}" mask="url(#saBodyFadeMask)"/>`);
+      parts.push(`<g class="sa-string-wire" data-str-idx="${strIdx}" mask="url(#saBodyFadeMask)">`);
       if (openInScale) {
-        parts.push(`<line x1="${nutSlotX1}" y1="${y}" x2="${strEndX}" y2="${y}" stroke="var(--accent-open)" stroke-opacity="0.22" stroke-width="${(strokeW + 4).toFixed(1)}"/>`);
+        parts.push(`<line x1="${nutX.toFixed(1)}" y1="${y.toFixed(1)}" x2="${endX.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${pal.rosetteRing}" stroke-opacity="0.18" stroke-width="${(strokeW + 3.8).toFixed(1)}"/>`);
       }
-      parts.push(`<line x1="${strStartX}" y1="${y}" x2="${strEndX}" y2="${y}" stroke="${strColor}" stroke-width="${strokeW.toFixed(2)}" stroke-opacity="${openInScale ? '0.94' : '0.78'}"/>`);
-      if (isWound) {
-        parts.push(`<line x1="${strBoardStartX}" y1="${(y - 0.35).toFixed(2)}" x2="${strEndX}" y2="${(y - 0.35).toFixed(2)}" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.9" stroke-dasharray="2.2 2"/>`);
-      } else {
-        parts.push(`<line x1="${strBoardStartX}" y1="${(y - 0.35).toFixed(2)}" x2="${strEndX}" y2="${(y - 0.35).toFixed(2)}" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.65"/>`);
-      }
+      parts.push(`<line x1="${nutX.toFixed(1)}" y1="${y.toFixed(1)}" x2="${farBodyX.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${strColor}" stroke-width="${strokeW.toFixed(2)}" stroke-opacity="${isWound ? '0.94' : '0.84'}"/>`);
+      parts.push(`<line x1="${nutX.toFixed(1)}" y1="${(y - 0.32).toFixed(1)}" x2="${farBodyX.toFixed(1)}" y2="${(y - 0.32).toFixed(1)}" stroke="rgba(255,255,255,0.44)" stroke-width="0.55" ${isWound ? 'stroke-dasharray="1.6 1.5"' : ''}/>`);
       parts.push('</g>');
-
-      parts.push(`<text x="${tx(19).toFixed(1)}" y="${y + 4}" text-anchor="middle" fill="var(--text-muted)" font-size="10.2" font-weight="600" font-family="var(--font-mono, ui-monospace, monospace)">${visIdx + 1}</text>`);
     }
   }
 
@@ -1674,4 +1642,24 @@ function renderMinimalStageControls(state) {
       });
     }
   };
+}
+
+// SAYR_SCULPTURAL_EVENTS_V101 — Delegação única para nós do cabeçote e foco acústico do corpo
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (ev) => {
+    const target = ev.target instanceof Element ? ev.target : null;
+    if (!target) return;
+    const peg = target.closest('#fretboardContainer .guitar-peg-node');
+    if (peg) {
+      const q = Number(peg.getAttribute('data-peg-q'));
+      if (Number.isFinite(q)) {
+        synthEngine.pluckQ(q, { duration: 1.5, velocity: 0.36 });
+      }
+      return;
+    }
+    const focal = target.closest('#fretboardContainer .guitar-acoustic-focal');
+    if (focal) {
+      document.getElementById('btnTopPlay')?.click();
+    }
+  });
 }

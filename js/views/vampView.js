@@ -315,7 +315,7 @@ export function highlightVampLive(stepIdx, barInStep, beatInBar) {
     const nxt = steps[(stepIdx + 1) % steps.length];
     const previewEl = document.getElementById('vampNextPreview');
     if (previewEl && nxt) {
-      previewEl.innerHTML = `${t(st.lang, 'vampNextLabel')}: <strong>${nxt.label}</strong> (${barInStep + 1}/${cur.bars})`;
+      previewEl.innerHTML = `${t(st.lang, 'vampNextLabel')}: <strong>${nxt.label}</strong> (${barInStep + 1}/${cur?.bars})`;
     }
     const zenHud = document.getElementById('zenVampHud');
     if (zenHud && cur) {

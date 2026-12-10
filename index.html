@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="layl">
+<html lang="pt-BR" data-theme="damascus_oud" data-color-scheme="dark" data-shape="fluid">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#0d1017" />
-  <meta name="description" content="String Atlas — Modal Guitar Lab: 24-TET & Scala (.scl) Microtonal, Vertical Mobile Fretboard, 6/7/8-String, Baritone B/A Standard, Line Mode, Voicings & 32-Lesson Study Guide." />
-  <title>String Atlas — Modal Guitar Lab</title>
+  <meta name="description" content="Sayr FretLab — Sayr Audio Labs: 24-TET & Scala (.scl) Microtonal Guitar Studio, Vertical Mobile Fretboard, 6/7/8-String, Line Mode YIN, Luthier Tension A/B, .sayrpack & 40-Lesson Study Guide." />
+  <title>Sayr FretLab — Sayr Audio Labs</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
@@ -18,6 +20,7 @@
   <link rel="stylesheet" href="./styles/main.css" />
   <link rel="stylesheet" href="./styles/themes.css" />
   <link rel="stylesheet" href="./styles/mobile.css" />
+  <link rel="stylesheet" href="./styles/atelier.css" />
 </head>
 <body data-zen="false">
   <div id="themeStageBackdrop" class="theme-stage-backdrop" aria-hidden="true"></div>
@@ -29,7 +32,8 @@
       <div class="brand">
         <div id="brandMedallion" class="brand-medallion" aria-hidden="true"></div>
         <div>
-          <h1 class="brand-title">String Atlas</h1>
+          <div class="brand-kicker">Sayr Audio Labs</div>
+          <h1 class="brand-title">Sayr FretLab</h1>
           <p class="brand-subtitle" data-i18n="subtitle">Modal Guitar Lab · 24-TET</p>
         </div>
       </div>
@@ -38,12 +42,19 @@
         <span class="pill-badge live-badge" id="lineStatusBadge" hidden>● LIVE: —</span>
         <span class="pill-badge vamp-badge" id="vampStatusBadge" hidden>⟳ VAMP</span>
         <span class="pill-badge" id="rhythmStatusBadge" hidden>♪ —</span>
-        <button type="button" class="btn-ghost top-act-desktop" id="btnTopPlay" aria-label="Play or stop scale">▶ Ouvir</button>
-        <button type="button" class="btn-ghost top-act-desktop" id="btnTopMic" aria-label="Toggle live microphone or audio interface tuner">🎙 Afinar</button>
+        <button type="button" class="btn-ghost top-act-desktop" id="btnTopPlay" aria-label="Play or stop scale">▶ Tocar Escala</button>
+        <button type="button" class="btn-ghost top-act-desktop atelier-icon-btn" id="btnTopMic" aria-label="Toggle live microphone or audio interface tuner" title="Microfone & Afinador">🎙</button>
+        <button type="button" class="btn-ghost top-act-desktop atelier-icon-btn" id="btnTopZen" aria-label="Toggle focus zen mode" title="Modo Foco (Z)">👁</button>
+        <button type="button" class="btn-ghost top-act-desktop atelier-icon-btn" id="btnTopTheme" aria-label="Open themes gallery" title="Temas Abstratos (T)">🎨</button>
         <button type="button" class="btn-ghost" id="btnTopControls" aria-label="Open instrument controls">⚙ Controles</button>
-        <button type="button" class="btn-ghost btn-theme-studio" id="btnHeaderMenu" aria-label="Open studio options menu">Opções</button>
+        <button type="button" class="btn-ghost btn-theme-studio atelier-icon-btn" id="btnHeaderMenu" aria-label="Open studio options menu" title="Opções & Idioma">⋯</button>
       </div>
     </header>
+
+    <!-- Barra de Comando Flutuante em Cápsula (4 Segmentos — Padrão Oud Visualizer) -->
+    <section class="atelier-cmd-wrap" aria-label="Controles do Instrumento">
+      <nav class="atelier-cmd-bar" id="atelierCommandBar"></nav>
+    </section>
 
     <!-- Collapsible Header Options & Studio Menu Compartment -->
     <section id="headerMenuDrawer" class="header-menu-drawer" hidden></section>
@@ -53,6 +64,7 @@
 
     <!-- Collapsible Session Snapshots, JSON Backup & Shareable URL Drawer -->
     <section id="snapshotsDrawer" class="snapshots-drawer" hidden></section>
+    <section id="setlistDrawer" class="snapshots-drawer" hidden></section>
 
     <!-- Floating Zen Practice Bar (only visible in Zen Mode) -->
     <div id="zenPracticeBar" class="zen-practice-bar" hidden></div>
@@ -80,6 +92,7 @@
         </div>
 
         <!-- Live Tuner & Micro-Bend Stage HUD (visible only while Mic/Interface is active) -->
+        <div id="atelierPosStrip" class="atelier-pos-strip" aria-label="Posições no Braço"></div>
         <div id="liveStageHud" class="live-stage-hud" hidden></div>
         <div class="fretboard-scroll" id="fretboardContainer"></div>
 
@@ -90,6 +103,9 @@
           <div class="legend-strip stage-micro-legend" id="fretboardLegend"></div>
         </div>
       </section>
+
+      <!-- Dock Inferior Flutuante em 2 Níveis (Padrão Oud Visualizer) -->
+      <section id="atelierBottomDock" class="atelier-bottom-dock" aria-label="Navegação do Estúdio"></section>
 
       <!-- Synchronized 24-TET Staff + 6/7/8-String Tablature Compartment -->
       <section class="panel notation-panel" id="notationPanel" aria-label="24-TET Staff and Guitar Tablature" hidden></section>
@@ -117,8 +133,8 @@
 
     <div id="themeFooterOrnament" class="footer-ornament-bar" aria-hidden="true"></div>
     <footer class="app-footer">
-      <span data-i18n="footerTip">Atalhos: ⌘K = Busca Rápida · ? = Atalhos · Esc = Parar Tudo · Espaço = Escala · M = Vamp/Sayr · E = Etude · L = Line Mode · T = Design · Z = Zen</span>
-      <span class="mono-tag">v8.10.0 · 24-TET · Studio Physical String Engine, Stereo Reverb &amp; Focused Stage</span>
+      <span data-i18n="footerTip">Atalhos: ⌘K = Busca Rápida · ? = Atalhos · Esc = Parar Tudo · Espaço = Escala · M = Vamp · E = Etude · L = Line Mode · T = Design · Z = Zen</span>
+      <span class="mono-tag">v10.1.0 · Sayr FretLab · 16 Sculptural Guitar Forms · 16 Themes · 6 Languages</span>
     </footer>
   </div>
 

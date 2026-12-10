@@ -1,3 +1,4 @@
+import { applyLanguageToDocument, isRtlLang, LANG_META, lookupCoreLocale, normalizeLang, SUPPORTED_LANGS } from './i18nLocales.js';
 /**
  * Bilingual UI Dictionary (PT / EN) — v3.1
  */
@@ -1019,6 +1020,14 @@ export const I18N = {
   }
 };
 
-export function t(lang, key) {
+function _legacyT(lang, key) {
   return (I18N[lang] && I18N[lang][key]) || I18N.pt[key] || key;
+}
+
+export { applyLanguageToDocument, isRtlLang, LANG_META, normalizeLang, SUPPORTED_LANGS };
+export function t(lang, key, ...rest) {
+  const code = normalizeLang(lang);
+  const coreHit = lookupCoreLocale(code, key);
+  if (coreHit !== null) return coreHit;
+  return _legacyT(code === 'pt' ? 'pt' : 'en', key, ...rest);
 }

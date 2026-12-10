@@ -1,15 +1,29 @@
 /**
- * Phase 5 Session Snapshots, Shareable URL Hash (#sa=...) & Zen Practice Floating Bar
+ * Session Snapshots, Shareable URL Hash (#s=...), .sayrpack & Hub Bridges + Zen Practice Bar
  */
 import { DB } from '../core/database.js';
 import { VALID_THEME_IDS } from '../core/themes.js';
-import { qToNoteName } from '../core/theory24.js';
-import { encodeSessionHash, extractShareablePayload } from '../core/sessionCodec.js';
+import { qToNoteName, setReferenceA4 } from '../core/theory24.js';
+import {
+  buildMelographHubUrl,
+  buildOudHubUrl,
+  encodeSessionHash,
+  extractShareablePayload
+} from '../core/sessionCodec.js';
+import { buildSayrPack, parseSayrPack } from '../core/sayrPack.js';
+import { escapeHtml, sanitizeTextField, validateImportedFile } from '../core/securityGuard.js';
 import { VAMP_PRESETS } from '../core/vampEngine.js';
 import { t } from '../core/i18n.js';
-import { sanitizeCustomTuning } from '../core/customTunings.js';
 import { resolveFretDisplayPatch } from '../core/fretClarity.js';
-import { findTuningById, getActiveScale, getActiveTuning, getEffectiveFretZoom, getEffectiveOrientation, getState, setState } from '../state/store.js';
+import {
+  findTuningById,
+  getActiveScale,
+  getActiveTuning,
+  getEffectiveFretZoom,
+  getEffectiveOrientation,
+  getState,
+  setState
+} from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 import { showToast } from './toastView.js';
 import { toggleVampPlayback, stopVampPlayback } from './vampView.js';
@@ -24,6 +38,10 @@ export function renderSnapshotsDrawer(state) {
   }
   drawer.hidden = false;
 
+  const isEn = state.lang === 'en';
+  const meloUrl = buildMelographHubUrl(state);
+  const oudUrl = buildOudHubUrl(state);
+
   const list = state.snapshots || [];
   const cardsHtml = list.length === 0
     ? `<p class="empty-hint">${t(state.lang, 'snapEmpty')}</p>`
@@ -32,10 +50,10 @@ export function renderSnapshotsDrawer(state) {
         ${list.map((snap, idx) => `
           <div class="snap-card">
             <div class="snap-card-head">
-              <strong>${snap.name}</strong>
+              <strong>${escapeHtml(snap.name)}</strong>
               <button type="button" class="btn-mini" data-sn-action="delete" data-idx="${idx}" aria-label="Delete">✕</button>
             </div>
-            <span class="mono-tag">${snap.meta}</span>
+            <span class="mono-tag">${escapeHtml(snap.meta)}</span>
             <button type="button" class="btn-mini active-mini" data-sn-action="load" data-idx="${idx}">${t(state.lang, 'snapLoad')}</button>
           </div>
         `).join('')}
@@ -48,11 +66,17 @@ export function renderSnapshotsDrawer(state) {
         <span>${t(state.lang, 'snapTitle')}</span>
         <div class="pill-row">
           <button type="button" class="btn-pill active-teal" id="btnCopyShareUrl" data-sn-action="copyUrl">${t(state.lang, 'snapCopyUrl')}</button>
-          <button type="button" class="btn-mini" data-sn-action="exportBackup">${t(state.lang, 'snapExportJson')}</button>
-          <button type="button" class="btn-mini" data-sn-action="importBackup">${t(state.lang, 'snapImportJson')}</button>
-          <input type="file" id="inpImportBackup" accept="application/json,.json" hidden />
+          <button type="button" class="btn-mini" id="btnExportSayrPack" data-sn-action="exportSayrPack">${isEn ? 'Export .sayrpack' : 'Exportar .sayrpack'}</button>
+          <button type="button" class="btn-mini" id="btnImportSayrPack" data-sn-action="importBackup">${isEn ? 'Import .sayrpack / JSON' : 'Importar .sayrpack / JSON'}</button>
+          <input type="file" id="inpImportBackup" accept=".sayrpack,application/json,.json" hidden />
           <button type="button" class="btn-mini" data-sn-action="close">${t(state.lang, 'atlasClose')}</button>
         </div>
+      </div>
+
+      <div class="pill-row" style="margin-bottom:10px;flex-wrap:wrap">
+        <span class="mono-tag">Sayr Audio Labs Hub:</span>
+        ${meloUrl ? `<a class="btn-mini" id="linkHubMelograph" href="${escapeHtml(meloUrl)}" target="_blank" rel="noopener noreferrer">${isEn ? '↗ Open in Sayr Melograph' : '↗ Abrir no Sayr Melograph'}</a>` : ''}
+        ${oudUrl ? `<a class="btn-mini" id="linkHubOud" href="${escapeHtml(oudUrl)}" target="_blank" rel="noopener noreferrer">${isEn ? '↗ Open in Oud Visualizer' : '↗ Abrir no Oud Visualizer'}</a>` : ''}
       </div>
 
       <div class="snap-save-row">
@@ -86,7 +110,7 @@ export function renderSnapshotsDrawer(state) {
       const tun = getActiveTuning();
       const rootName = qToNoteName(st.rootQ, false);
       const defaultName = `${rootName} ${st.lang === 'en' ? sc.nameEn : sc.namePt} · ${tun.short}`;
-      const name = (inp?.value || '').trim() || defaultName;
+      const name = sanitizeTextField((inp?.value || '').trim() || defaultName, 48);
       const newSnap = {
         id: `sn_${Date.now()}`,
         name,
@@ -98,21 +122,13 @@ export function renderSnapshotsDrawer(state) {
     } else if (act === 'delete') {
       const idx = Number(btn.dataset.idx);
       setState({ snapshots: st.snapshots.filter((_, i) => i !== idx) });
-    } else if (act === 'exportBackup') {
-      const bundle = {
-        app: 'string-atlas',
-        version: '8.5.0',
-        exportedAt: new Date().toISOString(),
-        snapshots: st.snapshots || [],
-        customTunings: st.customTunings || [],
-        completedLessons: st.completedLessons || [],
-        earStats: st.earStats || { correct: 0, total: 0, streak: 0, bestStreak: 0 }
-      };
+    } else if (act === 'exportSayrPack') {
+      const bundle = buildSayrPack(st);
       const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'string-atlas-backup.json';
+      a.download = 'sayr-fretlab-studio.sayrpack';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -134,56 +150,66 @@ export function renderSnapshotsDrawer(state) {
     importInp.onchange = (ev) => {
       const file = ev.target.files?.[0];
       if (!file) return;
+      const check = validateImportedFile(file, {
+        allowedExts: ['.sayrpack', '.json', '.oudpack'],
+        maxBytes: 128 * 1024
+      });
+      if (!check.ok) {
+        showToast(check.error || 'Invalid file', 'warn');
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          const patch = {};
-          if (Array.isArray(parsed.snapshots)) patch.snapshots = parsed.snapshots.slice(0, 24);
-          if (Array.isArray(parsed.customTunings)) patch.customTunings = parsed.customTunings.map((item, idx) => sanitizeCustomTuning(item, idx)).filter(Boolean).slice(0, 32);
-          if (Array.isArray(parsed.completedLessons)) patch.completedLessons = parsed.completedLessons;
-          if (parsed.earStats && typeof parsed.earStats === 'object') patch.earStats = parsed.earStats;
-          setState(patch);
-          showToast(t(getState().lang, 'toastBackupImported'), 'success');
-        } catch {
-          // Ignore malformed JSON gracefully
+        const res = parseSayrPack(String(reader.result || ''));
+        if (!res.ok) {
+          showToast(res.error || 'Invalid .sayrpack', 'warn');
+          return;
         }
+        if (Object.keys(res.patch).length) setState(res.patch);
+        if (res.session) applySnapshotPayload(res.session);
+        showToast(t(getState().lang, 'toastBackupImported'), 'success');
       };
       reader.readAsText(file);
     };
   }
 }
 
-function applySnapshotPayload(p) {
+export function applySnapshotPayload(p) {
+  if (!p || typeof p !== 'object') return;
   stopVampPlayback();
   synthEngine.stopScaleSequence();
   synthEngine.stopEtudeSequencer();
 
-  const tun = findTuningById(p.t) || DB.tunings[0];
-  const rhy = DB.rhythms.find((x) => x.id === p.ry) || DB.rhythms[0];
-  const vp = VAMP_PRESETS.find((x) => x.id === p.vp) || VAMP_PRESETS[0];
+  const cur = getState();
+  const tun = (p.t && findTuningById(p.t)) || findTuningById(cur.tuningId) || DB.tunings[0];
+  const rhy = (p.ry && DB.rhythms.find((x) => x.id === p.ry)) || DB.rhythms.find((x) => x.id === cur.rhythmId) || DB.rhythms[0];
+  const vp = (p.vp && VAMP_PRESETS.find((x) => x.id === p.vp)) || VAMP_PRESETS.find((x) => x.id === cur.vampPresetId) || VAMP_PRESETS[0];
+  const nextA4 = Number.isFinite(Number(p.a4)) ? setReferenceA4(Number(p.a4)) : cur.refA4Hz;
 
   setState({
-    scaleId: DB.scales.some((x) => x.id === p.s) ? p.s : 'maqam_bayati',
+    scaleId: DB.scales.some((x) => x.id === p.s) ? p.s : cur.scaleId,
     customScaleIntervalsQ: null,
-    rootQ: Number.isInteger(p.r) ? p.r : 4,
+    rootQ: Number.isInteger(p.r) ? (((p.r % 24) + 24) % 24) : cur.rootQ,
+    refA4Hz: nextA4,
     stringCount: tun.stringsQ.length,
     tuningId: tun.id,
     customStringsQ: [...tun.stringsQ],
-    microMode: p.m || 'bend',
-    labelMode: p.l || 'note',
-    chordId: DB.chords.some((x) => x.id === p.c) ? p.c : 'quartal_3',
-    voicingOverlayOn: Boolean(p.vo),
-    harmonicsOn: Boolean(p.h),
+    microMode: p.m || cur.microMode,
+    labelMode: p.l || cur.labelMode,
+    chordId: DB.chords.some((x) => x.id === p.c) ? p.c : cur.chordId,
+    voicingOverlayOn: p.vo !== undefined ? Boolean(p.vo) : cur.voicingOverlayOn,
+    harmonicsOn: p.h !== undefined ? Boolean(p.h) : cur.harmonicsOn,
     rhythmId: rhy.id,
     rhythmSteps: [...rhy.steps],
-    etudePatternId: p.ep || 'micro_bend_lab',
+    etudePatternId: p.ep || cur.etudePatternId,
     vampPresetId: vp.id,
     vampSteps: vp.steps.map((s) => ({ ...s })),
-    fretDisplayMode: p.fw ? 'position' : 'octave',
-    fretWindowOn: Boolean(p.fw),
-    fretWindowStart: Number.isInteger(p.fs) ? p.fs : 0,
-    fretWindowSpan: Number.isInteger(p.fl) ? p.fl : 5,
+    ...(p.fw !== undefined ? {
+      fretDisplayMode: p.fw ? 'position' : 'octave',
+      fretWindowOn: Boolean(p.fw),
+      fretWindowStart: Number.isInteger(p.fs) ? p.fs : 0,
+      fretWindowSpan: Number.isInteger(p.fl) ? p.fl : 5
+    } : {}),
     ...(p.th && VALID_THEME_IDS.has(p.th) ? { theme: p.th } : {}),
     snapshotsOpen: false
   });

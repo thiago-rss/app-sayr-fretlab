@@ -5,7 +5,8 @@
  * live neatly inside a single on-demand compartment drawer.
  */
 import { getThemeById } from '../core/themes.js';
-import { t } from '../core/i18n.js';
+import { LANG_META, SUPPORTED_LANGS, t } from '../core/i18n.js';
+import { setSetlistDrawerOpen } from './stageSetlistView.js';
 import { getState, setState } from '../state/store.js';
 import { cycleNextTheme } from './themeDrawerView.js';
 import { isPwaInstallAvailable, triggerPwaInstall } from './mobileNavView.js';
@@ -15,7 +16,8 @@ export function renderHeaderMenuDrawer(state) {
   if (btn) {
     const th = getThemeById(state.theme);
     btn.classList.toggle('is-open', Boolean(state.headerMenuOpen || state.themeDrawerOpen || state.snapshotsOpen));
-    btn.innerHTML = `<span class="theme-btn-dot" style="background:${th.swatches[2]};border-color:${th.swatches[3]}"></span><span>${t(state.lang, 'headerMenuBtn')}</span>`;
+    btn.innerHTML = `<span aria-hidden="true">⋯</span>`;
+    btn.title = t(state.lang, 'headerMenuBtn');
   }
 
   const drawer = document.getElementById('headerMenuDrawer');
@@ -79,13 +81,23 @@ export function renderHeaderMenuDrawer(state) {
           </span>
         </button>
 
-        <button type="button" class="hm-tile" data-hm-action="toggleLang">
-          <span class="hm-tile-icon">🌐</span>
+        <button type="button" class="hm-tile" id="btnOpenSetlistMenu" data-hm-action="openSetlist">
+          <span class="hm-tile-icon">🎸</span>
           <span class="hm-tile-text">
-            <strong>${state.lang === 'en' ? 'Language: EN → PT' : 'Idioma: PT → EN'}</strong>
-            <small>${t(state.lang, 'hmLangSub')}</small>
+            <strong>${t(state.lang, 'hmSetlistTitle')}</strong>
+            <small>${t(state.lang, 'hmSetlistSub')}</small>
           </span>
         </button>
+
+        <div class="hm-tile sayr-lang-tile" role="group" aria-label="Language (6)">
+          <span class="hm-tile-icon">🌐</span>
+          <span class="hm-tile-text">
+            <strong>${LANG_META[state.lang]?.native || 'Português'}</strong>
+            <div class="sayr-lang-pills">
+              ${SUPPORTED_LANGS.map((code) => `<button type="button" class="btn-mini ${state.lang === code ? 'active-mini' : ''}" data-hm-lang="${code}">${LANG_META[code].short}</button>`).join('')}
+            </div>
+          </span>
+        </div>
 
         <button type="button" class="hm-tile" data-hm-action="openGlossary">
           <span class="hm-tile-icon">📖</span>
@@ -117,7 +129,17 @@ export function renderHeaderMenuDrawer(state) {
   `;
 
   drawer.onclick = (e) => {
+    const langBtn = e.target.closest('button[data-hm-lang]');
+    if (langBtn) {
+      setState({ lang: langBtn.dataset.hmLang });
+      return;
+    }
     const btnEl = e.target.closest('button[data-hm-action]');
+    if (btnEl?.dataset.hmAction === 'openSetlist') {
+      setState({ headerMenuOpen: false, themeDrawerOpen: false, snapshotsOpen: false });
+      setSetlistDrawerOpen(true);
+      return;
+    }
     if (!btnEl) return;
     const act = btnEl.dataset.hmAction;
     const st = getState();
