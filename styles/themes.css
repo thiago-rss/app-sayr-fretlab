@@ -3423,3 +3423,44 @@ body[data-zen="true"] .footer-ornament-bar {
   padding-top: 12px;
   opacity: 0.78;
 }
+
+/* === SAYR_UNIFIED_BRAND_HEADER_V1 === */
+/* Identidade Unificada Sayr Audio Labs (Etapa 2) */
+.topbar .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar .brand-medallion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 8px color-mix(in srgb, var(--accent-gold) 22%, transparent));
+}
+
+.topbar .brand-medallion svg {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+
+.topbar .brand-kicker {
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  line-height: 1.1;
+  opacity: 0.92;
+}
+
+[data-shape="monolith"] .topbar .brand-title {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* === /SAYR_UNIFIED_BRAND_HEADER_V1 === */

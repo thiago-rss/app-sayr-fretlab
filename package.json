@@ -1,6 +1,6 @@
 {
   "name": "sayr-fretlab",
-  "version": "11.0.0",
+  "version": "11.1.0",
   "private": true,
   "type": "module",
   "description": "Sayr FretLab — Atelier Edition (v11.0.0): Sculptural 6/7/8-String Modal & Microtonal Guitar Studio with 16 Themes/Forms, 3NPS/CAGED, Chord Builder, Modal Diff A/B, Riff Recorder, Web MIDI/MPE, AudioWorklet DSP & Sayr Hub",

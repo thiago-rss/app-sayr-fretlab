@@ -185,6 +185,10 @@ export function applySnapshotPayload(p) {
   const tun = (p.t && findTuningById(p.t)) || findTuningById(cur.tuningId) || DB.tunings[0];
   const rhy = (p.ry && DB.rhythms.find((x) => x.id === p.ry)) || DB.rhythms.find((x) => x.id === cur.rhythmId) || DB.rhythms[0];
   const vp = (p.vp && VAMP_PRESETS.find((x) => x.id === p.vp)) || VAMP_PRESETS.find((x) => x.id === cur.vampPresetId) || VAMP_PRESETS[0];
+  const VALID_ARCH_SHAPES = new Set(['fluid', 'faceted', 'editorial', 'monolith']);
+  if (typeof p.arch === 'string' && VALID_ARCH_SHAPES.has(p.arch)) {
+    try { localStorage.setItem('sayr_arch_shape_v1', p.arch); } catch {}
+  }
   const nextA4 = Number.isFinite(Number(p.a4)) ? setReferenceA4(Number(p.a4)) : cur.refA4Hz;
 
   setState({
@@ -212,6 +216,8 @@ export function applySnapshotPayload(p) {
       fretWindowSpan: Number.isInteger(p.fl) ? p.fl : 5
     } : {}),
     ...(p.th && VALID_THEME_IDS.has(p.th) ? { theme: p.th } : {}),
+    ...(typeof p.arch === 'string' && /^(fluid|faceted|editorial|monolith)$/.test(p.arch) ? { architectureShape: p.arch } : {}),
+    ...(typeof p.lang === 'string' && /^(pt|en|es|fr|ar|tr)$/.test(p.lang) ? { lang: p.lang } : {}),
     snapshotsOpen: false
   });
 }

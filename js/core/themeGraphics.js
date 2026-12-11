@@ -44,7 +44,11 @@ function motifBodySvg(motifId) {
 
 export function getThemeBrandMedallionSvg(themeId) {
   const th = getThemeById(themeId);
-  return `<svg viewBox="0 0 120 120" width="34" height="34" fill="none" stroke="var(--accent-gold, currentColor)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" data-motif="${th.motifId}">${motifBodySvg(th.motifId)}</svg>`;
+  return `<svg viewBox="0 0 120 120" width="40" height="40" fill="none" stroke="var(--accent-gold, currentColor)" stroke-linecap="round" stroke-linejoin="round" data-motif="${th.motifId}">
+    <circle cx="60" cy="60" r="56" fill="var(--bg-elevated, transparent)" stroke="var(--accent-gold, currentColor)" stroke-opacity="0.58" stroke-width="2.4"/>
+    <circle cx="60" cy="60" r="49" fill="none" stroke="var(--accent-gold, currentColor)" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="2.5 5"/>
+    <g transform="translate(14 14) scale(0.7667)" stroke="var(--accent-gold, currentColor)" stroke-width="2.4">${motifBodySvg(th.motifId)}</g>
+  </svg>`;
 }
 
 export function getThemeBackdropWatermarkSvg(themeId) {

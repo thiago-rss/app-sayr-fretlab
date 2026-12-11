@@ -54,7 +54,9 @@ export function extractShareablePayload(state) {
     fw: state.fretWindowOn ? 1 : 0,
     fs: state.fretWindowStart,
     fl: state.fretWindowSpan,
-    th: state.theme
+    th: state.theme,
+    arch: state.architectureShape || 'fluid',
+    lang: state.lang || 'pt'
   };
 }
 
@@ -74,18 +76,23 @@ export function decodeSessionHash(hashStr) {
     const data = fromBase64Url(check.encoded);
     if (!data || typeof data !== 'object') return null;
 
-    // Cross-app bridge payload from Sayr Melograph / Oud Visualizer ({ v: 1, e: 'maqam_*', r, a })
-    if (!data.s && typeof data.e === 'string') {
-      const entityId = sanitizeTextField(data.e, 48);
+    // Cross-app bridge payload from Sayr Melograph / Oud Visualizer ({ v: 1, e: 'maqam_*', r, a, th, arch, lang })
+    const rawCrossEntity = !data.s && (typeof data.e === 'string' ? data.e : (typeof data.i === 'string' ? data.i : ''));
+    if (rawCrossEntity) {
+      const entityId = sanitizeTextField(rawCrossEntity, 48);
       const mappedScale = entityId.startsWith('maqam_') ? entityId : `maqam_${entityId}`;
       const parsedRoot = Number.isFinite(Number(data.r))
         ? (((Math.round(Number(data.r)) % 24) + 24) % 24)
         : 4;
       const parsedA4 = Number.isFinite(Number(data.a)) ? Number(data.a) : 440;
+      const crossLang = sanitizeTextField(String(data.lang || data.l || ''), 4);
       return {
         s: mappedScale,
         r: parsedRoot,
         a4: parsedA4,
+        th: typeof data.th === 'string' ? sanitizeTextField(data.th, 32) : undefined,
+        arch: typeof data.arch === 'string' ? sanitizeTextField(data.arch, 24) : undefined,
+        lang: /^(pt|en|es|fr|ar|tr)$/.test(crossLang) ? crossLang : undefined,
         fromHubApp: 'sayr_hub'
       };
     }
@@ -114,7 +121,10 @@ export function buildMelographHubUrl(state) {
     a: Number(state?.refA4Hz) || 440,
     i: 'oud',
     tol: 8,
-    l: state?.lang === 'en' ? 'en' : 'pt'
+    th: String(state?.theme || 'damascus_oud').slice(0, 32),
+    arch: String(state?.architectureShape || 'fluid').slice(0, 24),
+    l: /^(pt|en|es|fr|ar|tr)$/.test(String(state?.lang || '')) ? state.lang : 'pt',
+    lang: /^(pt|en|es|fr|ar|tr)$/.test(String(state?.lang || '')) ? state.lang : 'pt'
   };
   return safeExternalHref(`${SAYR_HUB_URLS.melograph}#s=${toBase64Url(payload)}`);
 }
@@ -132,7 +142,10 @@ export function buildOudHubUrl(state) {
     e: oudEntity,
     r: (((Math.round(Number(state?.rootQ) || 0) % 24) + 24) % 24),
     a: Number(state?.refA4Hz) || 440,
-    l: state?.lang === 'en' ? 'en' : 'pt'
+    th: String(state?.theme || 'damascus_oud').slice(0, 32),
+    arch: String(state?.architectureShape || 'fluid').slice(0, 24),
+    l: /^(pt|en|es|fr|ar|tr)$/.test(String(state?.lang || '')) ? state.lang : 'pt',
+    lang: /^(pt|en|es|fr|ar|tr)$/.test(String(state?.lang || '')) ? state.lang : 'pt'
   };
   return safeExternalHref(`${SAYR_HUB_URLS.oud}#s=${toBase64Url(payload)}`);
 }

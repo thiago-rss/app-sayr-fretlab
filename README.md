@@ -1,4 +1,4 @@
-# Sayr FretLab — Atelier Edition (Sayr Audio Labs) · v11.0.0
+# Sayr FretLab — Atelier Edition (Sayr Audio Labs) · v11.1.0
 
 **Sayr FretLab** *(anteriormente String Atlas)* é o estúdio PWA **offline-first** da **Sayr Audio Labs** para guitarra elétrica de **6, 7 e 8 cordas**, projetado com estética editorial de ateliê e foco em **experimentação modal, microtonalidade (`24-TET`, `53-TET`, `EDOs` & `Scala .scl`), sistemas de digitação (`3NPS` / `CAGED`), construção harmônica, gravação de riffs, conectividade Web MIDI / MPE, DSP `AudioWorklet` e ensino via `.sayrpack`** — 100% em Vanilla JavaScript (ES Modules), HTML5, CSS3 e Web Audio API, sem frameworks nem etapas de build.
 
@@ -8,7 +8,7 @@
 
 ---
 
-## Pilares do Estúdio (v11.0.0 — Atelier Edition)
+## Pilares do Estúdio (v11.1.0 — Atelier Edition)
 
 | Pilar | Recursos Principais |
 | :--- | :--- |
