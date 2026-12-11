@@ -1,9 +1,9 @@
 {
   "name": "sayr-fretlab",
-  "version": "10.1.0",
+  "version": "10.5.0",
   "private": true,
   "type": "module",
-  "description": "Sayr FretLab — Atelier Edition (v10.1.0: 16 Sculptural Guitar Headstock/Body Forms × 16 Luthier Themes, Pure Gallery Backdrop & Smoke-and-Mirrors UI)",
+  "description": "Sayr FretLab — Atelier Edition (v10.5.0: 4 Focused Compartmental Popovers, Zero Nested Scrollbars, Oud Visualizer Parity & 16 Sculptural Forms)",
   "scripts": {
     "check": "node scripts/check.mjs",
     "test:integrity": "node scripts/check.mjs",

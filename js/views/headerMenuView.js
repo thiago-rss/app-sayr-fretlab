@@ -1,3 +1,4 @@
+import { iconSvg } from '../core/uiIcons.js';
 /**
  * Header Options & Studio Menu Compartment (#headerMenuDrawer) v8.1
  * Keeps the topbar serene and uncluttered (Oud Visualizer pattern):
@@ -16,7 +17,7 @@ export function renderHeaderMenuDrawer(state) {
   if (btn) {
     const th = getThemeById(state.theme);
     btn.classList.toggle('is-open', Boolean(state.headerMenuOpen || state.themeDrawerOpen || state.snapshotsOpen));
-    btn.innerHTML = `<span aria-hidden="true">⋯</span>`;
+    btn.innerHTML = `${iconSvg('more', 18)}`;
     btn.title = t(state.lang, 'headerMenuBtn');
   }
 
@@ -42,7 +43,7 @@ export function renderHeaderMenuDrawer(state) {
 
       <div class="header-menu-grid">
         <button type="button" class="hm-tile" data-hm-action="openThemes">
-          <span class="hm-tile-icon">🎨</span>
+          <span class="hm-tile-icon">${iconSvg('palette', 17)}</span>
           <span class="hm-tile-text">
             <strong>${t(state.lang, 'hmDesignTitle')}</strong>
             <small>${themeName}</small>
@@ -50,7 +51,7 @@ export function renderHeaderMenuDrawer(state) {
         </button>
 
         <button type="button" class="hm-tile" data-hm-action="cycleTheme">
-          <span class="hm-tile-icon">✦</span>
+          <span class="hm-tile-icon">${iconSvg('spark', 16)}</span>
           <span class="hm-tile-text">
             <strong>${t(state.lang, 'themeCycleBtn')}</strong>
             <small>${t(state.lang, 'themeGalleryHint')}</small>
@@ -58,7 +59,7 @@ export function renderHeaderMenuDrawer(state) {
         </button>
 
         <button type="button" class="hm-tile" data-hm-action="openSnapshots">
-          <span class="hm-tile-icon">🔗</span>
+          <span class="hm-tile-icon">${iconSvg('link', 17)}</span>
           <span class="hm-tile-text">
             <strong>${t(state.lang, 'snapBtnHeader')}</strong>
             <small>${t(state.lang, 'hmSnapshotsSub')}</small>
@@ -66,7 +67,7 @@ export function renderHeaderMenuDrawer(state) {
         </button>
 
         <button type="button" class="hm-tile" data-hm-action="openPalette">
-          <span class="hm-tile-icon">⌘</span>
+          <span class="hm-tile-icon">${iconSvg('search', 16)}</span>
           <span class="hm-tile-text">
             <strong>${t(state.lang, 'cpBtnHeader')}</strong>
             <small>${t(state.lang, 'hmPaletteSub')}</small>
@@ -74,7 +75,7 @@ export function renderHeaderMenuDrawer(state) {
         </button>
 
         <button type="button" class="hm-tile" data-hm-action="toggleZen">
-          <span class="hm-tile-icon">◎</span>
+          <span class="hm-tile-icon">${iconSvg('eye', 17)}</span>
           <span class="hm-tile-text">
             <strong>${t(state.lang, 'hmZenTitle')}</strong>
             <small>${t(state.lang, 'hmZenSub')}</small>
@@ -82,7 +83,7 @@ export function renderHeaderMenuDrawer(state) {
         </button>
 
         <button type="button" class="hm-tile" id="btnOpenSetlistMenu" data-hm-action="openSetlist">
-          <span class="hm-tile-icon">🎸</span>
+          <span class="hm-tile-icon">${iconSvg('guitar', 17)}</span>
           <span class="hm-tile-text">
             <strong>${t(state.lang, 'hmSetlistTitle')}</strong>
             <small>${t(state.lang, 'hmSetlistSub')}</small>
@@ -90,7 +91,7 @@ export function renderHeaderMenuDrawer(state) {
         </button>
 
         <div class="hm-tile sayr-lang-tile" role="group" aria-label="Language (6)">
-          <span class="hm-tile-icon">🌐</span>
+          <span class="hm-tile-icon">${iconSvg('globe', 17)}</span>
           <span class="hm-tile-text">
             <strong>${LANG_META[state.lang]?.native || 'Português'}</strong>
             <div class="sayr-lang-pills">
@@ -100,7 +101,7 @@ export function renderHeaderMenuDrawer(state) {
         </div>
 
         <button type="button" class="hm-tile" data-hm-action="openGlossary">
-          <span class="hm-tile-icon">📖</span>
+          <span class="hm-tile-icon">${iconSvg('book', 17)}</span>
           <span class="hm-tile-text">
             <strong>${t(state.lang, 'hmGlossaryTitle')}</strong>
             <small>${t(state.lang, 'hmGlossarySub')}</small>

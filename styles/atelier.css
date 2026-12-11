@@ -616,3 +616,1368 @@ body::before {
   border: 1px solid rgba(62, 44, 24, 0.14) !important;
   box-shadow: 0 16px 36px -18px rgba(54, 36, 16, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.62) !important;
 }
+
+/* === SAYR_ATELIER_ICONS_RADII_V102 === */
+/* Ícones SVG editoriais monocromáticos (zero emojis coloridos) */
+.sa-ui-ico {
+  display: inline-block;
+  vertical-align: -0.16em;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  pointer-events: none;
+}
+
+.atelier-cmd-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+button:has(.sa-ui-ico),
+.btn-mini:has(.sa-ui-ico),
+.btn-pill:has(.sa-ui-ico),
+.btn-primary:has(.sa-ui-ico),
+.btn-ghost:has(.sa-ui-ico) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* =========================================================================
+ * PROPORÇÕES ARREDONDADAS ATELIER (Padrão Oud Visualizer — Print 1)
+ * ========================================================================= */
+
+/* 1. Selects & Inputs em Pílula Cheia (999px) com chevron CSS puro (CSP-safe) */
+body select,
+.deck-panel select,
+.tab-section select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  border-radius: 999px !important;
+  padding: 9px 36px 9px 16px !important;
+  min-height: 40px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  background-color: color-mix(in srgb, var(--bg-elevated) 92%, #ffffff 8%) !important;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%) !important;
+  background-position:
+    calc(100% - 17px) 52%,
+    calc(100% - 12px) 52% !important;
+  background-size: 5px 5px, 5px 5px !important;
+  background-repeat: no-repeat !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 10px rgba(0, 0, 0, 0.06);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+:root[dir="rtl"] body select {
+  padding: 9px 16px 9px 36px !important;
+  background-position:
+    12px 52%,
+    17px 52% !important;
+}
+
+body select:hover,
+body select:focus-visible {
+  border-color: var(--accent-gold) !important;
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-gold) 24%, transparent);
+}
+
+body input[type="search"],
+body input[type="text"],
+.search-input {
+  border-radius: 999px !important;
+  padding: 9px 16px !important;
+  min-height: 38px;
+  background: color-mix(in srgb, var(--bg-elevated) 90%, transparent) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+}
+
+/* 2. Botões, Chips de Camadas e Tags em Pílula Cheia (999px) */
+.btn-pill,
+.btn-mini,
+.btn-primary,
+.btn-ghost,
+.degree-chip,
+.soft-tag,
+.pill-badge,
+.stage-tuning-pill,
+.atelier-pos-pill,
+.atelier-dock-tab,
+.atelier-dock-expand,
+.atelier-clarity-chip {
+  border-radius: 999px !important;
+}
+
+.btn-pill,
+.btn-mini {
+  padding: 6px 13px;
+  border: 1px solid var(--border-subtle);
+}
+
+.btn-pill.active,
+.btn-mini.active-mini,
+.btn-pill.active-teal {
+  background: color-mix(in srgb, var(--accent-gold) 18%, var(--bg-control)) !important;
+  border-color: color-mix(in srgb, var(--accent-gold) 62%, var(--border-strong)) !important;
+  color: var(--text-primary) !important;
+  font-weight: 700;
+}
+
+/* 3. Popovers, Gavetas & Modais com Raio Editorial Generoso (26px) */
+.deck-panel,
+.header-menu-panel,
+.theme-gallery-panel,
+.snapshots-drawer > .panel,
+#setlistDrawer > .panel,
+.modal-card,
+.palette-card {
+  border-radius: 26px !important;
+  padding: 20px 24px !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 24px 56px -14px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+
+/* 4. Cartões internos & folhas de abas arredondados (18px–24px) */
+.tab-section > .panel,
+.tab-section.panel,
+.notation-panel {
+  border-radius: 24px !important;
+  padding: 20px 24px !important;
+}
+
+.hm-tile,
+.atlas-card,
+.snap-card,
+.sayr-theme-card,
+.sayr-setlist-row,
+.sg-next-banner,
+.sg-lesson-card,
+.dossier-block,
+.scala-deg-card {
+  border-radius: 16px !important;
+}
+
+.hm-tile {
+  padding: 11px 14px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
+}
+
+.hm-tile:hover {
+  border-color: var(--accent-gold);
+  background: color-mix(in srgb, var(--accent-gold) 10%, var(--bg-elevated));
+}
+
+.hm-tile-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent-gold) 12%, var(--bg-control));
+  color: var(--accent-gold);
+  flex-shrink: 0;
+}
+
+/* 5. Faixa de abas do workspace (quando expandida) com cápsula limpa */
+.workspace-compartments {
+  border-radius: 999px !important;
+  padding: 6px 10px !important;
+}
+
+.workspace-compartments button {
+  border-radius: 999px !important;
+}
+
+/* Preserva diferenciação explícita quando o usuário escolhe arquitetura Monolito ou Facetado */
+:root[data-shape="monolith"] .deck-panel,
+:root[data-shape="monolith"] .header-menu-panel,
+:root[data-shape="monolith"] .theme-gallery-panel,
+:root[data-shape="monolith"] .tab-section > .panel {
+  border-radius: 6px !important;
+}
+
+/* === SAYR_EDITORIAL_DOSSIER_STUDY_V103 === */
+/* =========================================================================
+ * SOBRE A ESCALA — CADERNO EDITORIAL 2 COLUNAS (Print 2 do Oud Visualizer)
+ * ========================================================================= */
+#tabDossier.bottom-grid:not([hidden]) {
+  display: block !important;
+}
+
+#tabDossier #dossierPanel {
+  max-width: 1120px;
+  margin: 0 auto;
+  border-radius: 26px !important;
+  padding: 24px 28px !important;
+}
+
+.atelier-dossier-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.at-dossier-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.9fr);
+  gap: 20px 28px;
+  align-items: start;
+}
+
+.at-dossier-title {
+  margin: 0 0 8px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.5rem, 2.3vw, 1.98rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.at-dossier-lead-desc {
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--text-muted);
+  max-width: 64ch;
+}
+
+.at-dossier-bridge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 11px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg-control) 65%, transparent);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.83rem;
+}
+
+.at-bridge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.at-dossier-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.at-spec-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-control) 55%, transparent);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+}
+
+.at-spec-label {
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-inline-end: 2px;
+}
+
+.at-spec-notes {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.at-inline-note {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.at-inline-note:hover {
+  background: color-mix(in srgb, var(--accent-gold) 18%, transparent);
+  border-color: var(--accent-gold);
+}
+
+.at-inline-note.is-root {
+  color: var(--accent-gold);
+}
+
+.at-inline-note.is-micro {
+  color: var(--accent-micro);
+}
+
+.at-sep {
+  color: var(--text-muted);
+  opacity: 0.55;
+}
+
+.at-spec-val {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.81rem;
+}
+
+.at-sub-switch-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-control) 58%, transparent);
+  border: 1px solid var(--border-subtle);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.at-sub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.at-sub-pill:hover {
+  color: var(--text-primary);
+}
+
+.at-sub-pill.is-active {
+  background: color-mix(in srgb, var(--accent-gold) 16%, var(--bg-panel));
+  border-color: color-mix(in srgb, var(--accent-gold) 52%, var(--border-strong));
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.at-dossier-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.at-dossier-card,
+.at-oblique-card {
+  padding: 15px 18px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-control) 50%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.at-dossier-card p {
+  margin: 6px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.58;
+  color: var(--text-muted);
+}
+
+.at-card-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+.at-repertoire-line {
+  font-family: var(--font-mono);
+  color: var(--text-primary) !important;
+  font-size: 0.82rem !important;
+}
+
+.at-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.at-oblique-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.at-oblique-quote {
+  margin: 12px 0 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+/* =========================================================================
+ * GUIA DE ESTUDOS COMPARTIMENTAL (Print 3 do Oud Visualizer)
+ * ========================================================================= */
+#tabStudyGuide {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.sg-atelier-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 24px 24px;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--bg-panel) 84%, transparent);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 18px 46px -14px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(22px) saturate(135%);
+}
+
+.sg-atelier-topbar {
+  display: grid;
+  grid-template-columns: auto minmax(150px, 240px);
+  grid-template-areas:
+    "index progress"
+    "stepper stepper";
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-control) 52%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.sg-index-btn {
+  grid-area: index;
+  justify-self: start;
+  min-height: 36px;
+  padding: 6px 14px !important;
+}
+
+.sg-progress-meter {
+  grid-area: progress;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+.sg-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.sg-progress-meta strong {
+  color: var(--accent-gold);
+}
+
+.sg-quick-stepper {
+  grid-area: stepper;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.sg-nav-arrow {
+  width: 36px;
+  min-height: 36px;
+  align-self: center;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-elevated) 75%, transparent);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+}
+
+.sg-nav-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sg-step-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sg-step-pill {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 54px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-elevated) 68%, transparent);
+  color: var(--text-primary);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.sg-step-pill:hover {
+  border-color: var(--border-strong);
+}
+
+.sg-step-pill.is-selected {
+  background: color-mix(in srgb, var(--accent-gold) 14%, var(--bg-elevated));
+  border-color: var(--accent-gold);
+}
+
+.sg-step-num {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.sg-step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sg-step-text strong {
+  font-size: 0.79rem;
+  line-height: 1.24;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sg-step-text small {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* Gaveta Sob Demanda de Capítulos & Índice */
+.sg-course-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-elevated) 84%, transparent);
+  border: 1px solid var(--border-strong);
+}
+
+.sg-drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sg-drawer-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.sg-drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-control) 55%, transparent);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sg-drawer-item.is-selected {
+  border-color: var(--accent-gold);
+  background: color-mix(in srgb, var(--accent-gold) 15%, var(--bg-control));
+}
+
+.sg-drawer-item-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Nível 2: Cartão Focado da Lição Ativa */
+.sg-workspace-card {
+  border-radius: 20px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-elevated) 70%, transparent);
+  overflow: hidden;
+}
+
+.sg-workspace-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px 22px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sg-workspace-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--accent-compare);
+  margin-bottom: 6px;
+}
+
+.sg-workspace-h3 {
+  margin: 0 0 8px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.26rem, 2vw, 1.54rem);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--text-primary);
+}
+
+.sg-workspace-summary {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.56;
+  color: var(--text-muted);
+  max-width: 66ch;
+}
+
+.sg-workspace-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-width: 440px;
+}
+
+.sg-workspace-actions > button {
+  min-height: 36px;
+  padding: 7px 14px;
+}
+
+.sg-circle-btn {
+  width: 36px !important;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-control) 75%, transparent);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.sg-circle-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Nível 3: 3 Sub-abas (Guia da Lição | Praticar | Meu Progresso) */
+.sg-subtabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sg-subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.81rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sg-subtab-btn:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-control) 50%, transparent);
+}
+
+.sg-subtab-btn.is-active {
+  background: color-mix(in srgb, var(--accent-gold) 16%, var(--bg-panel));
+  border-color: color-mix(in srgb, var(--accent-gold) 52%, var(--border-strong));
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.sg-subpane {
+  padding: 16px 20px 20px;
+}
+
+.sg-read-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sg-read-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-control) 65%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.sg-read-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sg-read-pill.is-active {
+  background: var(--bg-panel);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.sg-mission-grid,
+.sg-deep-grid,
+.sg-progress-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sg-mission-box {
+  padding: 15px 17px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.sg-mission-box p {
+  margin: 7px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.56;
+  color: var(--text-muted);
+}
+
+.sg-glossary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.sg-rep-strip {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-control) 50%, transparent);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+}
+
+.sg-lvl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.sg-lvl-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.79rem;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 820px) {
+  .at-dossier-hero,
+  .at-dossier-cols,
+  .sg-workspace-head,
+  .sg-mission-grid,
+  .sg-deep-grid,
+  .sg-progress-grid,
+  .sg-step-pills {
+    grid-template-columns: 1fr;
+  }
+  .sg-workspace-actions {
+    justify-content: flex-start;
+    max-width: none;
+  }
+  .sg-atelier-shell,
+  #tabDossier #dossierPanel {
+    padding: 14px 14px 18px !important;
+  }
+}
+
+/* === SAYR_PILL_PARITY_AND_UNIFIED_DOCK_V104 === */
+/* 1. Garantia absoluta de [hidden] (nenhuma aba oculta pode vazar na tela) */
+[hidden],
+.tab-section[hidden],
+#tabDossier[hidden],
+#labTabs {
+  display: none !important;
+}
+
+/* 2. Cabeçalho 1:1 com Oud Visualizer (Tocar Escala + 4 botões circulares somente ícone) */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html body #btnTopPlay {
+  height: 40px !important;
+  padding: 0 20px !important;
+  border-radius: 999px !important;
+}
+
+html body .topbar-actions .atelier-icon-btn,
+html body #btnTopMic,
+html body #btnTopLegend,
+html body #btnTopTheme,
+html body #btnHeaderMenu {
+  position: relative;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.atelier-status-dot {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status-ok, #5cd69a);
+  box-shadow: 0 0 8px var(--status-ok, #5cd69a);
+}
+
+/* 3. Legenda & Inspetor sob o braço: pílula discreta controlada pelo botão do Olho no cabeçalho */
+.stage-footer-bar[data-legend-hidden="true"] {
+  display: none !important;
+}
+
+.stage-footer-bar {
+  width: fit-content;
+  max-width: min(94vw, 940px);
+  margin: 4px auto 0 !important;
+  padding: 6px 16px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--bg-elevated) 68%, transparent) !important;
+  border: 1px solid var(--border-subtle) !important;
+  backdrop-filter: blur(18px);
+}
+
+/* 4. Blindagem Pílula Real (999px) em TODOS os 16 temas (anula cantos quadrados antigos de themes.css) */
+html:root .atelier-cmd-bar,
+html:root .atelier-cmd-seg,
+html:root .atelier-dock-clarity,
+html:root .atelier-dock-primary:not(.is-sheet-header),
+html:root .atelier-dock-tab,
+html:root .atelier-dock-expand,
+html:root .atelier-clarity-chip,
+html:root .atelier-pos-pill,
+html:root .btn-pill,
+html:root .btn-mini,
+html:root .btn-primary,
+html:root .btn-ghost,
+html:root select,
+html:root input[type="search"],
+html:root input[type="text"],
+html:root .search-input {
+  border-radius: 999px !important;
+}
+
+@media (max-width: 820px) {
+  html:root .atelier-cmd-bar {
+    border-radius: 22px !important;
+  }
+  html:root .atelier-cmd-seg {
+    border-radius: 16px !important;
+  }
+}
+
+/* 5. Dock Inferior Unificado (Pílula recolhida <-> Folha Editorial 28px expandida) */
+.atelier-bottom-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 8px auto 0;
+  width: 100%;
+  max-width: 1120px;
+}
+
+.atelier-dock-primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 6px 10px 6px 8px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.atelier-dock-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.atelier-dock-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--border-subtle);
+}
+
+.atelier-dock-summary {
+  border-inline-start: 0 !important;
+  padding: 0 !important;
+}
+
+.atelier-dock-aux-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  background: color-mix(in srgb, var(--accent-gold) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 48%, transparent);
+}
+
+/* Quando o Dock está EXPANDIDO: une o cabeçalho do Dock ao topo da aba ativa numa folha contínua (28px)! */
+.atelier-bottom-dock.is-expanded {
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.atelier-bottom-dock.is-expanded .atelier-dock-primary.is-sheet-header {
+  width: 100% !important;
+  border-radius: 26px 26px 0 0 !important;
+  padding: 12px 20px !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  box-shadow: none !important;
+}
+
+.tab-section:not([hidden]) {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto 18px !important;
+}
+
+body.atelier-workspace-open .tab-section:not([hidden]) > .panel,
+body.atelier-workspace-open .tab-section:not([hidden]) > .sg-atelier-shell,
+body.atelier-workspace-open #tabDossier:not([hidden]) #dossierPanel {
+  margin-top: 0 !important;
+  border-top: 0 !important;
+  border-radius: 0 0 26px 26px !important;
+  box-shadow: 0 22px 52px -16px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* 6. Popover flutuante "Ferramentas ▾" na Barra de Clareza */
+.atelier-tools-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.atelier-tools-popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(340px, 90vw);
+  padding: 12px 14px 14px;
+  border-radius: 22px;
+  z-index: 95;
+  background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 22px 52px -12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+}
+
+.atelier-tools-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.atelier-tools-close {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50% !important;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.atelier-tools-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.atelier-tool-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border-radius: 12px !important;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.atelier-tool-row:hover {
+  background: color-mix(in srgb, var(--accent-gold) 12%, transparent);
+  border-color: var(--border-subtle);
+}
+
+.atelier-tool-row.is-active {
+  background: color-mix(in srgb, var(--accent-gold) 18%, transparent);
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+
+/* === SAYR_POPOVER_CARDS_V105 === */
+/* Popover flutuante centralizado com véu suave de foco (igual ao Print 1 do Oud Visualizer) */
+#deckShell:not([hidden]) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 88 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(92px, 14vh, 148px) 16px 24px !important;
+  background: rgba(12, 10, 8, 0.34) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+
+#deckShell #deckPanel {
+  width: min(640px, 100%);
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+  border-radius: 26px !important;
+  padding: 20px 24px 22px !important;
+  background: color-mix(in srgb, var(--bg-elevated) 95%, transparent) !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 28px 64px -14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+}
+
+.at-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.at-popover-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent-gold);
+}
+
+.at-popover-title h3 {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.at-popover-close {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50% !important;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.at-popover-close:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-control) 75%, transparent);
+}
+
+.at-pop-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.at-pop-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.at-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.at-field label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.at-pop-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.at-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.at-section-kicker {
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.at-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.at-pop-footer-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Acordeões sob demanda (fechados por padrão -> zero scroll dentro de scroll) */
+.at-accordion {
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-control) 48%, transparent);
+  overflow: hidden;
+}
+
+.at-accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: transparent;
+  border: 0;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.at-accordion-trigger:hover {
+  background: color-mix(in srgb, var(--accent-gold) 8%, transparent);
+}
+
+.at-accordion-body {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.at-atlas-scroll {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.at-retune-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.at-retune-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-panel) 80%, transparent);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+}
+
+.at-step-mini {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50% !important;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.at-save-scord-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.at-save-scord-row .search-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.at-slider-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.at-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.at-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-gold);
+}
+
+@media (max-width: 640px) {
+  .at-pop-grid-2,
+  .at-slider-grid {
+    grid-template-columns: 1fr;
+  }
+  #deckShell:not([hidden]) {
+    align-items: flex-end;
+    padding: 16px 8px 8px !important;
+  }
+  #deckShell #deckPanel {
+    border-radius: 24px 24px 16px 16px !important;
+    max-height: 82dvh;
+  }
+}

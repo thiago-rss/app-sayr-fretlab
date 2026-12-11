@@ -2,6 +2,7 @@
  * Mobile-First 5-Button Thumb Action Bar & PWA Install Controller (v8.6 — Oud Visualizer Model)
  *   ▶ Tocar  |  🎛 Escala  |  🎙 Mic/Line (1-tap ON/OFF)  |  🧭 Estúdio  |  ☰ Opções
  */
+import { iconSvg } from '../core/uiIcons.js';
 import { t } from '../core/i18n.js';
 import { getState, setState } from '../state/store.js';
 import { toggleScalePlayback } from './deckPanelsView.js';
@@ -55,28 +56,28 @@ export function renderMobileBottomNav(state) {
     },
     {
       id: 'setup',
-      icon: '🎛',
+      icon: '',
       label: t(state.lang, 'mobNavScale'),
       active: state.deckCompartment === 'setup',
       live: false
     },
     {
       id: 'mic',
-      icon: state.lineModeRunning ? '●' : '🎙',
+      icon: state.lineModeRunning ? '●' : iconSvg('mic', 14),
       label: state.lineModeRunning ? 'LIVE' : t(state.lang, 'mobNavMic'),
       active: Boolean(state.lineModeRunning || state.deckCompartment === 'input'),
       live: Boolean(state.lineModeRunning)
     },
     {
       id: 'studio',
-      icon: '🧭',
+      icon: '',
       label: t(state.lang, 'mobNavStudio'),
       active: Boolean(state.workspaceOpen || state.studioTrayOpen),
       live: false
     },
     {
       id: 'menu',
-      icon: '☰',
+      icon: '',
       label: t(state.lang, 'headerMenuBtn'),
       active: Boolean(state.headerMenuOpen || state.themeDrawerOpen || state.snapshotsOpen),
       live: false

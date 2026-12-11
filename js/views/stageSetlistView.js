@@ -9,6 +9,7 @@ import { qToNoteName } from '../core/theory24.js';
 import { t } from '../core/i18n.js';
 import { getActiveScale, getActiveTuning, getState, setState } from '../state/store.js';
 import { applySnapshotPayload } from './snapshotsView.js';
+import { iconSvg } from '../core/uiIcons.js';
 import { showToast } from './toastView.js';
 
 export const SETLIST_STORAGE_KEY = 'sayr_fretlab_setlist_v9';
@@ -158,7 +159,7 @@ export function renderStageSetlistDrawer(state) {
   drawer.innerHTML = `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
-        <span>🎸 ${escapeHtml(t(state.lang, 'setlistTitle'))}</span>
+        <span>${iconSvg('guitar', 15)} ${escapeHtml(t(state.lang, 'setlistTitle'))}</span>
         <div class="pill-row">
           <button type="button" class="btn-mini" id="btnSetlistPrev" data-sl-act="prev">◀ PageUp</button>
           <button type="button" class="btn-mini" id="btnSetlistNext" data-sl-act="next">PageDown ▶</button>

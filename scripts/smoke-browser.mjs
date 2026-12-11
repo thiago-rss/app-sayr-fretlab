@@ -273,19 +273,9 @@ async function main() {
       zahfaBtn?.click();
       await wait(60);
 
-      // Abre zona Explore/Teoria no #labTabs (seja por data-zone ou primeiro botão)
-      const zoneBtn =
-        document.querySelector('#labTabs button[data-zone="explore"]') ||
-        [...document.querySelectorAll('#labTabs button')].find((b) => /teoria|theory|radar|explore/i.test(b.textContent || '')) ||
-        document.querySelector('#labTabs button');
-      zoneBtn?.click();
-      await wait(220);
-
-      const radarTabBtn = document.querySelector('#labTabs button[data-tab="radar"]');
-      if (radarTabBtn) {
-        radarTabBtn.click();
-        await wait(160);
-      }
+      // Abre Roda Harmônica 360° pelo Dock Inferior Unificado
+      document.querySelector('#atelierBottomDock button[data-dock-tab="radar"]')?.click();
+      await wait(200);
 
       const astroNodes = document.querySelectorAll('#sayrAstrolabeCard .sayr-astro-node').length;
       document.getElementById('btnAstrolabeDyad')?.click();
@@ -299,11 +289,10 @@ async function main() {
       }
       const dyadTxt = document.getElementById('astroPairReadout')?.textContent || '';
 
-      // Abre aba Scala -> EDO Lab
-      const scalaBtn =
-        document.querySelector('#labTabs button[data-tab="scala"]') ||
-        [...document.querySelectorAll('#labTabs button')].find((b) => /scala/i.test(b.textContent || ''));
-      scalaBtn?.click();
+      // Abre Scala / EDO Lab pelo popover Ferramentas ▾
+      document.getElementById('btnAtelierTools')?.click();
+      await wait(120);
+      document.querySelector('#atelierToolsPopover button[data-dock-tab="scala"]')?.click();
       await wait(200);
       document.getElementById('btnEdo19')?.click();
       await wait(140);
@@ -364,65 +353,83 @@ async function main() {
     assert.ok(phase4Flow.setlistRows >= 1, 'Setlist deve adicionar faixa atual: ' + JSON.stringify(phase4Flow));
     console.log('[OK] Fase 4 v9.3: 6 Idiomas + Árabe RTL (braço LTR), Ouvir & Ver e Setlist + Pedal PageDown validados');
 
-    // 2E. Regressão Real v10.0: Cápsula 4 Segmentos + Cliques em Controles (#deckPanel) + Posições + Dock 2 Níveis
+    // 2E. Regressão Real v10.5: 4 Popovers Compartimentais Independentes + Acordeões + Posições
     const controlsFlow = await cdp.evalJs(`(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const segCount = document.querySelectorAll('#atelierCommandBar .atelier-cmd-seg').length;
       const posCount = document.querySelectorAll('#atelierPosStrip .atelier-pos-pill').length;
       const dockTabs = document.querySelectorAll('#atelierBottomDock .atelier-dock-tab').length;
 
-      // 1) Abre Afinação & Tônica pela cápsula flutuante e clica em 7c + filtro 12-TET
+      // 1) Popover 0: Afinação & Tônica (7c, acordeão Ajuste Fino fechado por padrão e abrindo sob clique, volta p/ 6c)
       document.getElementById('cmdSegTuning')?.click();
-      await wait(160);
-      const opened = !document.getElementById('deckShell')?.hidden;
-      document.querySelector('#deckPanel button[data-action="setStringCount"][data-val="7"]')?.click();
-      await wait(160);
-      const stayedOpenAfter7c = !document.getElementById('deckShell')?.hidden;
-      const cmdTuningTxt = document.getElementById('cmdSegTuning')?.textContent || '';
-
-      document.querySelector('#deckPanel button[data-action="tempFilter"][data-val="12tet"]')?.click();
       await wait(140);
-      const stayedOpenAfterFilter = !document.getElementById('deckShell')?.hidden;
-
-      // Restaura Todos + 6c
-      document.querySelector('#deckPanel button[data-action="tempFilter"][data-val="all"]')?.click();
-      await wait(120);
+      const tuningOpened = Boolean(document.getElementById('compTuning'));
+      const fineTuneClosedInitially = !document.getElementById('atFineTuneBody');
+      document.getElementById('btnToggleFineTune')?.click();
+      await wait(90);
+      const fineTuneOpenedOnClick = Boolean(document.getElementById('atFineTuneBody'));
+      document.getElementById('btnToggleFineTune')?.click();
+      await wait(80);
+      document.querySelector('#deckPanel button[data-action="setStringCount"][data-val="7"]')?.click();
+      await wait(140);
+      const stayedOpenAfter7c = Boolean(document.getElementById('compTuning'));
+      const cmdTuningTxt = document.getElementById('cmdSegTuning')?.textContent || '';
       document.querySelector('#deckPanel button[data-action="setStringCount"][data-val="6"]')?.click();
       await wait(120);
 
-      // 2) Alterna para Braço & Guias e Som & Ritmo pela cápsula
+      // 2) Popover 1: Escala / Modo (Catálogo fechado por padrão, filtro 12-TET mantém aberto, restaura Todos)
+      document.getElementById('cmdSegScale')?.click();
+      await wait(140);
+      const scaleOpened = Boolean(document.getElementById('compScale'));
+      const atlasClosedInitially = !document.getElementById('scaleAtlasBody');
+      document.querySelector('#deckPanel button[data-action="tempFilter"][data-val="12tet"]')?.click();
+      await wait(120);
+      const stayedOpenAfterFilter = Boolean(document.getElementById('compScale'));
+      document.querySelector('#deckPanel button[data-action="tempFilter"][data-val="all"]')?.click();
+      await wait(100);
+
+      // 3) Popover 2: Braço & Guias + Popover 3: Som & Ritmo
       document.getElementById('cmdSegNeck')?.click();
       await wait(140);
       const neckOpen = Boolean(document.getElementById('compNeck'));
       document.getElementById('cmdSegAudio')?.click();
       await wait(140);
-      const audioOpen = !document.getElementById('deckShell')?.hidden && !document.getElementById('compNeck');
+      const audioOpen = Boolean(document.getElementById('compAudio'));
 
-      // Fecha pelo botão Fechar interno
+      // Fecha pelo botão X do popover
       document.querySelector('#deckPanel button[data-action="closeCompartment"]')?.click();
       await wait(120);
       const closedCleanly = Boolean(document.getElementById('deckShell')?.hidden);
 
-      // 3) Testa Chave de Posição II (5–10) acima do braço
+      // 4) Testa Chave de Posição II (5–10)
       document.querySelector('#atelierPosStrip button[data-pos-id="p2"]')?.click();
       await wait(120);
       const p2Active = document.querySelector('#atelierPosStrip button[data-pos-id="p2"]')?.classList.contains('is-active');
 
-      return { segCount, posCount, dockTabs, opened, stayedOpenAfter7c, has7c: cmdTuningTxt.includes('7c'), stayedOpenAfterFilter, neckOpen, audioOpen, closedCleanly, p2Active };
+      return {
+        segCount, posCount, dockTabs,
+        tuningOpened, fineTuneClosedInitially, fineTuneOpenedOnClick, stayedOpenAfter7c, has7c: cmdTuningTxt.includes('7c'),
+        scaleOpened, atlasClosedInitially, stayedOpenAfterFilter,
+        neckOpen, audioOpen, closedCleanly, p2Active
+      };
     })()`);
     const dump2E = JSON.stringify(controlsFlow);
     assert.equal(controlsFlow.segCount, 4, 'Esperados 4 segmentos na Command Bar: ' + dump2E);
-    assert.equal(controlsFlow.posCount, 3, 'Esperadas 3 chaves de posição acima do braço: ' + dump2E);
+    assert.equal(controlsFlow.posCount, 3, 'Esperadas 3 chaves de posição: ' + dump2E);
     assert.equal(controlsFlow.dockTabs, 3, 'Esperadas 3 abas no Dock inferior: ' + dump2E);
-    assert.equal(controlsFlow.opened, true, 'Command Bar não abriu controles: ' + dump2E);
-    assert.equal(controlsFlow.stayedOpenAfter7c, true, 'Controles fechou ao clicar 7c: ' + dump2E);
+    assert.equal(controlsFlow.tuningOpened, true, 'Popover Afinação não abriu: ' + dump2E);
+    assert.equal(controlsFlow.fineTuneClosedInitially, true, 'Ajuste Fino deve iniciar fechado: ' + dump2E);
+    assert.equal(controlsFlow.fineTuneOpenedOnClick, true, 'Ajuste Fino deve abrir sob clique: ' + dump2E);
+    assert.equal(controlsFlow.stayedOpenAfter7c, true, 'Popover Afinação fechou ao clicar 7c: ' + dump2E);
     assert.equal(controlsFlow.has7c, true, '7c não refletiu na Command Bar: ' + dump2E);
-    assert.equal(controlsFlow.stayedOpenAfterFilter, true, 'Controles fechou ao clicar filtro: ' + dump2E);
-    assert.equal(controlsFlow.neckOpen, true, 'Segmento Braço & Guias não abriu #compNeck: ' + dump2E);
-    assert.equal(controlsFlow.audioOpen, true, 'Segmento Som & Ritmo não abriu áudio: ' + dump2E);
-    assert.equal(controlsFlow.closedCleanly, true, 'Fechar não fechou #deckShell: ' + dump2E);
+    assert.equal(controlsFlow.scaleOpened, true, 'Popover Escala não abriu: ' + dump2E);
+    assert.equal(controlsFlow.atlasClosedInitially, true, 'Catálogo Visual deve iniciar fechado: ' + dump2E);
+    assert.equal(controlsFlow.stayedOpenAfterFilter, true, 'Popover Escala fechou ao clicar filtro: ' + dump2E);
+    assert.equal(controlsFlow.neckOpen, true, 'Popover Braço & Guias não abriu: ' + dump2E);
+    assert.equal(controlsFlow.audioOpen, true, 'Popover Som & Ritmo não abriu: ' + dump2E);
+    assert.equal(controlsFlow.closedCleanly, true, 'Botão fechar não fechou popover: ' + dump2E);
     assert.equal(controlsFlow.p2Active, true, 'Chave de Posição II não ativou: ' + dump2E);
-    console.log('[OK] v10.0 Atelier: Cápsula 4 segmentos, 7c/filtros/Braço/Som, Chaves de Posição e Dock 2 níveis 100% responsivos');
+    console.log('[OK] v10.5 Popovers: 4 compartimentos independentes, acordeões sob demanda e cliques 100% responsivos');
 
     // 2F. Validação v10.1: Troca de tema muda Forma Escultórica (Cabeçote/Corpo) & Paleta do Braço + Zero Grafismo no Fundo
     const sculptCheck = await cdp.evalJs(`(async () => {
@@ -463,6 +470,109 @@ async function main() {
     assert.equal(sculptCheck.pegCountA, 6, 'Esperados 6 nós de afinação clicáveis na guitarra 6c: ' + dump2F);
     assert.equal(sculptCheck.backdropHidden, true, 'Fundo deve estar limpo sem marca d agua: ' + dump2F);
     console.log(`[OK] v10.1 Escultórico: cabeça/corpo mudam por tema (${sculptCheck.formA} → ${sculptCheck.formB}), 6 nós clicáveis e fundo limpo`);
+
+    // 2G. Validação v10.2: Ícones SVG Autorais, Zero Emojis Visíveis & Selects Arredondados (999px)
+    const iconCheck = await cdp.evalJs(`(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const svgIcons = document.querySelectorAll('.sa-ui-ico').length;
+      const visibleText = document.body.innerText || '';
+      const hasPictorialEmoji = /[\u{1F300}-\u{1FAFF}]/u.test(visibleText);
+      document.getElementById('cmdSegScale')?.click();
+      await wait(140);
+      const sel = document.getElementById('selScale');
+      const selRadius = sel ? parseFloat(getComputedStyle(sel).borderRadius) : 0;
+      document.querySelector('#deckPanel button[data-action="closeCompartment"]')?.click();
+      await wait(100);
+      return { svgIcons, hasPictorialEmoji, selRadius };
+    })()`);
+    assert.ok(iconCheck.svgIcons >= 10, 'Esperados >= 10 ícones SVG .sa-ui-ico no palco: ' + JSON.stringify(iconCheck));
+    assert.equal(iconCheck.hasPictorialEmoji, false, 'Não deve haver emojis pictográficos na UI visível: ' + JSON.stringify(iconCheck));
+    assert.ok(iconCheck.selRadius >= 20, 'Selects devem ter arredondamento em pílula: ' + JSON.stringify(iconCheck));
+    console.log(`[OK] v10.2 Atelier: ${iconCheck.svgIcons} ícones SVG autorais, zero emojis visíveis e selects em pílula (${iconCheck.selRadius}px)`);
+
+    // 2H. Validação v10.3: Sobre a Escala (2 colunas + compartimentos) & Guia de Estudos (Stepper 3 lições + 3 sub-abas)
+    const editorialCheck = await cdp.evalJs(`(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      // 1) Abre Sobre a Escala pelo Dock Inferior
+      document.querySelector('#atelierBottomDock button[data-dock-tab="dossier"]')?.click();
+      await wait(160);
+      const hasDossierSheet = Boolean(document.querySelector('#dossierPanel .atelier-dossier-sheet'));
+      const dossierNotes = document.querySelectorAll('#dossierPanel .at-inline-note').length;
+      document.querySelector('#dossierPanel button[data-dos-pane="oblique"]')?.click();
+      await wait(90);
+      const hasObliqueQuote = Boolean(document.querySelector('#dossierPanel .at-oblique-quote'));
+
+      // 2) Abre Guia de Estudos pelo Dock Inferior
+      document.querySelector('#atelierBottomDock button[data-dock-tab="study"]')?.click();
+      await wait(160);
+      const stepCount = document.querySelectorAll('#tabStudyGuide .sg-step-pill').length;
+      document.getElementById('btnSgToggleDrawer')?.click();
+      await wait(90);
+      const drawerOpened = Boolean(document.getElementById('sgCourseDrawer'));
+      document.getElementById('btnSgToggleDrawer')?.click();
+      await wait(80);
+      document.querySelector('#tabStudyGuide button[data-sg-action="setReadMode"][data-val="deep"]')?.click();
+      await wait(90);
+      const hasDeepDive = Boolean(document.querySelector('#tabStudyGuide .sg-deep-grid'));
+      document.querySelector('#tabStudyGuide button[data-sg-action="setSubTab"][data-val="progress"]')?.click();
+      await wait(90);
+      const hasProgressLevels = document.querySelectorAll('#tabStudyGuide .sg-lvl-row').length === 4;
+
+      // Recolhe o Dock para deixar o palco limpo
+      document.getElementById('btnDockExpand')?.click();
+      await wait(100);
+      return { hasDossierSheet, dossierNotes, hasObliqueQuote, stepCount, drawerOpened, hasDeepDive, hasProgressLevels };
+    })()`);
+    const dump2H = JSON.stringify(editorialCheck);
+    assert.equal(editorialCheck.hasDossierSheet, true, 'Folha editorial de Sobre a Escala não montou: ' + dump2H);
+    assert.ok(editorialCheck.dossierNotes >= 5, 'Notas clicáveis em Sobre a Escala ausentes: ' + dump2H);
+    assert.equal(editorialCheck.hasObliqueQuote, true, 'Compartimento Estratégia Criativa falhou: ' + dump2H);
+    assert.equal(editorialCheck.stepCount, 3, 'Stepper do Guia de Estudos deve exibir 3 lições: ' + dump2H);
+    assert.equal(editorialCheck.drawerOpened, true, 'Gaveta Capítulos & Índice não abriu: ' + dump2H);
+    assert.equal(editorialCheck.hasDeepDive, true, 'Switch Aprofundamento não abriu dossiê: ' + dump2H);
+    assert.equal(editorialCheck.hasProgressLevels, true, 'Sub-aba Meu Progresso deve mostrar 4 níveis: ' + dump2H);
+    console.log('[OK] v10.3 Compartimental: Sobre a Escala (2 colunas) + Guia de Estudos (Stepper 3 lições + Gaveta + 3 sub-abas) validados');
+
+    // 2I. Validação v10.4: Cabeçalho 1:1 (Mic/Olho/Temas/Opções só ícone), Pílulas Reais & Exclusividade de Abas
+    const parityCheck = await cdp.evalJs(`(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const micText = (document.getElementById('btnTopMic')?.textContent || '').trim();
+      const hasLegendBtn = Boolean(document.getElementById('btnTopLegend'));
+      const cmdBarRadius = parseFloat(getComputedStyle(document.getElementById('atelierCommandBar')).borderRadius);
+      const labTabsDisplay = getComputedStyle(document.getElementById('labTabs')).display;
+
+      // Testa botão do Olho (ocultar e reexibir legenda)
+      document.getElementById('btnTopLegend')?.click();
+      await wait(80);
+      const legendHiddenAfterClick = getComputedStyle(document.querySelector('.stage-footer-bar')).display === 'none';
+      document.getElementById('btnTopLegend')?.click();
+      await wait(80);
+
+      // Testa exclusividade real: abre Sobre a Escala -> depois Guia de Estudos -> Sobre a Escala DEVE sumir!
+      document.querySelector('#atelierBottomDock button[data-dock-tab="dossier"]')?.click();
+      await wait(120);
+      const dossierVisibleFirst = getComputedStyle(document.getElementById('tabDossier')).display !== 'none';
+      document.querySelector('#atelierBottomDock button[data-dock-tab="study"]')?.click();
+      await wait(120);
+      const dossierHiddenOnStudy = getComputedStyle(document.getElementById('tabDossier')).display === 'none';
+      const studyVisible = getComputedStyle(document.getElementById('tabStudyGuide')).display !== 'none';
+
+      // Recolhe o dock
+      document.getElementById('btnDockExpand')?.click();
+      await wait(100);
+      return { micText, hasLegendBtn, cmdBarRadius, labTabsDisplay, legendHiddenAfterClick, dossierVisibleFirst, dossierHiddenOnStudy, studyVisible };
+    })()`);
+    const dump2I = JSON.stringify(parityCheck);
+    assert.equal(parityCheck.micText, '', 'Botão de microfone no cabeçalho deve ser somente ícone sem texto: ' + dump2I);
+    assert.equal(parityCheck.hasLegendBtn, true, 'Botão Exibir/Ocultar Legenda (#btnTopLegend) ausente: ' + dump2I);
+    assert.equal(parityCheck.legendHiddenAfterClick, true, 'Botão do Olho deve ocultar a legenda: ' + dump2I);
+    assert.ok(parityCheck.cmdBarRadius >= 24, 'Command Bar deve ter formato pílula: ' + dump2I);
+    assert.equal(parityCheck.labTabsDisplay, 'none', 'Faixa legada #labTabs deve estar oculta: ' + dump2I);
+    assert.equal(parityCheck.dossierVisibleFirst, true, 'Sobre a Escala deve abrir quando clicado: ' + dump2I);
+    assert.equal(parityCheck.dossierHiddenOnStudy, true, 'Sobre a Escala DEVE recolher ao abrir Guia de Estudos: ' + dump2I);
+    assert.equal(parityCheck.studyVisible, true, 'Guia de Estudos deve ficar visível: ' + dump2I);
+    console.log('[OK] v10.4 Paridade: Cabeçalho só-ícones (Mic/Legenda/Temas/Opções), pílulas reais, #labTabs limpo e exclusividade de abas validados');
 
     // 3. Command Palette (Cmd+K) & Esc
     const cmdFlow = await cdp.evalJs(`(async () => {

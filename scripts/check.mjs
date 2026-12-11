@@ -35,6 +35,7 @@ import { t as i18nT } from '../js/core/i18n.js';
 import { buildEvolutionSparklineSvg } from '../js/core/studyProgressLog.js';
 import { detectTuningChangeAlert } from '../js/views/stageSetlistView.js';
 import { GUITAR_ARTISTIC_FORMS } from '../js/views/guitarFormRenderer.js';
+import { UI_ICONS, iconSvg } from '../js/core/uiIcons.js';
 import { STUDY_LESSONS, STUDY_LEVELS, STUDY_MODULES } from '../js/core/studyGuide.js';
 import { GLOSSARY_CATEGORIES, GLOSSARY_TERMS } from '../js/core/glossary.js';
 import { STUDY_DOSSIERS } from '../js/core/studyDossiers.js';
@@ -82,6 +83,7 @@ const jsFiles = [
   'js/views/polarAstrolabeView.js',
   'js/views/edoLabView.js',
   'js/core/i18nLocales.js',
+  'js/core/uiIcons.js',
   'js/core/studyProgressLog.js',
   'js/core/listenAndSee.js',
   'js/views/stageSetlistView.js',
@@ -645,6 +647,20 @@ for (const th of THEMES) {
 }
 ok('Unit-tested v10.1 Sculptural Guitar Engine (16 unique headstock/body forms & 16 luthier palettes)');
 
+// 5q. Unit-test v10.2 Custom SVG Icon Library & Zero Pictorial Emojis in Main UI Chrome
+const iconKeys = Object.keys(UI_ICONS);
+if (iconKeys.length < 25) fail(`Expected >= 25 custom SVG icons, got ${iconKeys.length}`);
+for (const ik of iconKeys) {
+  const markup = iconSvg(ik, 15);
+  if (!markup.includes('<svg') || !markup.includes('aria-hidden="true"')) fail(`Invalid SVG icon: ${ik}`);
+}
+const pictorialEmojiRe = /[\u{1F300}-\u{1FAFF}]/u;
+for (const uiFile of ['index.html', 'js/views/atelierChromeView.js', 'js/views/headerMenuView.js', 'js/views/edoLabView.js', 'js/views/stageSetlistView.js']) {
+  const txt = fs.readFileSync(path.join(ROOT, uiFile), 'utf8');
+  if (pictorialEmojiRe.test(txt)) fail(`Pictorial emoji left in ${uiFile}`);
+}
+ok(`Unit-tested v10.2 Custom SVG Icon Library (${iconKeys.length} icons) & Zero UI Emojis in Atelier Chrome`);
+
 // 6. Validate sw.js CORE_ASSETS (including PNG icons) exist on disk
 const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const assetMatches = [...swSrc.matchAll(/'(\.\/[^']+)'/g)].map((m) => m[1]);
@@ -659,4 +675,4 @@ if (errors > 0) {
   console.error(`\nFailed with ${errors} error(s).`);
   process.exit(1);
 }
-console.log('\nAll Sayr FretLab v10.1 Sculptural Atelier integrity checks passed.');
+console.log('\nAll Sayr FretLab v10.5 Compartmental Popovers checks passed.');

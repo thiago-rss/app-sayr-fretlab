@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-fretlab-v10.1.0';
+const CACHE_NAME = 'sayr-fretlab-v10.5.0';
 
 const CORE_ASSETS = [
   './',
@@ -38,6 +38,7 @@ const CORE_ASSETS = [
   './js/views/polarAstrolabeView.js',
   './js/views/edoLabView.js',
   './js/core/i18nLocales.js',
+  './js/core/uiIcons.js',
   './js/core/studyProgressLog.js',
   './js/core/listenAndSee.js',
   './js/views/stageSetlistView.js',
@@ -75,31 +76,36 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
+// Network-First com fallback offline para o cache (garante atualização imediata em dev e produção)
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
   event.respondWith(
-    fetch(event.request)
-      .then((networkRes) => {
-        if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
-          const copy = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
-        return networkRes;
+        return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
   );
 });

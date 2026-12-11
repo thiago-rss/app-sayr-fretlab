@@ -5,6 +5,7 @@
  *   AND the full Line Mode Workbench inside Studio -> Study (with Etude Auto-Validator).
  * - Multi-channel USB Interface routing (L+R, Ch 1, Ch 2) + automatic hot-plug device detection.
  */
+import { iconSvg } from '../core/uiIcons.js';
 import { intervalQToLabel, mod24, qToFreq, qToNoteName } from '../core/theory24.js';
 import { analyzeHarmonicBeating } from '../core/acousticBeatEngine.js';
 import { t } from '../core/i18n.js';
@@ -58,8 +59,8 @@ export function renderLiveStageHud(state) {
   const isStrobe = hudMode === 'strobe';
   const isTuningView = isTuner || isStrobe;
   const srcLabel = state.lineInputMode === 'line'
-    ? `🔌 LINE · ${state.lineChannel.toUpperCase()}`
-    : '🎙 MIC';
+    ? `${iconSvg('cable', 14)} LINE · ${state.lineChannel.toUpperCase()}`
+    : `${iconSvg('mic', 14)} MIC`;
   const rateTxt = state.lineInputMeta?.sampleRate
     ? `${(state.lineInputMeta.sampleRate / 1000).toFixed(1)}kHz`
     : '';
@@ -138,7 +139,7 @@ export function renderLiveStageHud(state) {
         <button type="button" class="btn-mini ${isTuner ? 'active-mini' : ''}" data-sh-action="setHudMode" data-val="tuner">${t(state.lang, 'hudModeTuner')}</button>
         <button type="button" class="btn-mini ${isStrobe ? 'active-mini' : ''}" data-sh-action="setHudMode" data-val="strobe">${t(state.lang, 'hudModeStrobe')}</button>
         <button type="button" class="btn-mini ${hudMode === 'microbend' ? 'active-mini' : ''}" data-sh-action="setHudMode" data-val="microbend">${t(state.lang, 'hudModeBend')}</button>
-        <button type="button" class="btn-mini" data-sh-action="openConfig" title="${t(state.lang, 'dockInput')}">⚙</button>
+        <button type="button" class="btn-mini" data-sh-action="openConfig" title="${t(state.lang, 'dockInput')}"></button>
         <button type="button" class="btn-danger stage-stop-btn" data-sh-action="stop">■</button>
       </div>
     </div>

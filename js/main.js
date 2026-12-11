@@ -2,6 +2,7 @@
  * String Atlas — Modal Guitar Lab Bootstrap v8.2
  * Pure Oud-Visualizer Compartment Ergonomics + Automatic Responsive Vertical Mobile Fretboard
  */
+import { iconSvg } from './core/uiIcons.js';
 import { t } from './core/i18n.js';
 import {
   getEffectiveOrientation,
@@ -77,7 +78,7 @@ import {
 const WORKSPACE_ZONES = [
   {
     id: 'explore',
-    icon: '🧭',
+    icon: '',
     labelKey: 'zoneExplore',
     shortPt: 'Teoria',
     shortEn: 'Theory',
@@ -102,7 +103,7 @@ const WORKSPACE_ZONES = [
   },
   {
     id: 'practice',
-    icon: '🎧',
+    icon: '',
     labelKey: 'zonePractice',
     shortPt: 'Estudo',
     shortEn: 'Study',
@@ -115,7 +116,7 @@ const WORKSPACE_ZONES = [
   },
   {
     id: 'luthier',
-    icon: '🔧',
+    icon: '',
     labelKey: 'zoneLuthier',
     shortPt: 'Tensão',
     shortEn: 'Tension',
@@ -175,20 +176,24 @@ function updateTopbarActionButtons(state) {
   const btnPlay = document.getElementById('btnTopPlay');
   if (btnPlay) {
     btnPlay.classList.toggle('is-active-top', Boolean(state.isPlayingScale));
-    btnPlay.textContent = state.isPlayingScale ? `■ ${t(state.lang, 'topStopBtn')}` : `▶ ${t(state.lang, 'topPlayBtn')}`;
+    btnPlay.textContent = state.isPlayingScale ? `■ ${t(state.lang, 'topStopBtn')}` : (state.lang === 'pt' ? '▶ Tocar Escala' : `▶ ${t(state.lang, 'topPlayBtn')}`);
   }
 
   const btnMic = document.getElementById('btnTopMic');
   if (btnMic) {
-    btnMic.classList.toggle('is-live-top', Boolean(state.lineModeRunning));
-    btnMic.textContent = state.lineModeRunning ? `● ${t(state.lang, 'topMicLive')}` : `🎙 ${t(state.lang, 'topMicBtn')}`;
+    const isLive = Boolean(state.lineModeRunning);
+    btnMic.classList.toggle('is-live-top', isLive);
+    btnMic.classList.toggle('is-active', isLive);
+    btnMic.setAttribute('aria-pressed', String(isLive));
+    btnMic.title = isLive ? t(state.lang, 'topMicLive') : t(state.lang, 'topMicBtn');
+    btnMic.innerHTML = `${iconSvg('mic', 17)}${isLive ? '<span class="atelier-status-dot" aria-hidden="true"></span>' : ''}`;
   }
 
   const btnCtrl = document.getElementById('btnTopControls');
   if (btnCtrl) {
     const isOpen = Boolean(state.deckCompartment);
     btnCtrl.classList.toggle('is-open', isOpen);
-    btnCtrl.innerHTML = `${isOpen ? '✕' : '⚙'} <span>${t(state.lang, 'topControlsBtn')}</span>`;
+    btnCtrl.innerHTML = `${isOpen ? '✕' : iconSvg('sliders', 14)} <span>${t(state.lang, 'topControlsBtn')}</span>`;
   }
 }
 
@@ -237,7 +242,7 @@ function renderLabTabs(state) {
     nav.innerHTML = `
       <div class="studio-tray-collapsed">
         <button type="button" class="studio-tray-trigger" data-tray-open="1">
-          <span aria-hidden="true">🧭</span>
+          <span aria-hidden="true">${iconSvg('compass', 14)}</span>
           <span>${t(state.lang, 'studioTrayOpenBtn')}</span>
           <span class="studio-tray-hint">${t(state.lang, 'studioTrayHint')}</span>
           ${anyStudioLive ? '<span class="live-pulse-dot" aria-hidden="true"></span>' : ''}
@@ -628,7 +633,7 @@ function bindGlobalControls() {
 
   if (!window.__saClickOutsideBound) {
     window.__saClickOutsideBound = true;
-    const SAFE_DRAWER_SELECTOR = '#atelierCommandBar, #deckShell, #deckPanel, #headerMenuDrawer, #themeDrawer, #snapshotsDrawer, #setlistDrawer, #btnTopControls, #btnStageScalePicker, #btnHeaderMenu, #btnTopTheme, #btnTopZen, [data-mob-nav]';
+    const SAFE_DRAWER_SELECTOR = '#atelierCommandBar, #deckPanel, #headerMenuDrawer, #themeDrawer, #snapshotsDrawer, #setlistDrawer, #btnTopControls, #btnStageScalePicker, #btnHeaderMenu, #btnTopTheme, #btnTopLegend, #atelierToolsPopover, #btnAtelierTools, [data-mob-nav]';
     document.addEventListener('click', (ev) => {
       const st = getState();
       const hasOpenDrawer = Boolean(

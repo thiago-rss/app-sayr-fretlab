@@ -5,6 +5,7 @@
  * 2. Floating Global Audio Transport Dock (#audioTransportDock) with 1-click Stop All (Esc)
  * 3. Bilingual Keyboard Shortcuts Modal (?)
  */
+import { iconSvg } from '../core/uiIcons.js';
 import { DB } from '../core/database.js';
 import { resolveFretDisplayPatch } from '../core/fretClarity.js';
 import { THEMES } from '../core/themes.js';
@@ -23,18 +24,18 @@ import { highlightRhythmStep, updateRhythmBadge } from './rhythmView.js';
 import { stopLineMode } from './lineModeView.js';
 
 const TOOL_COMMANDS = [
-  { id: 'radar',   key: 'tabRadar',      icon: '🧭' },
+  { id: 'radar',   key: 'tabRadar',      icon: '' },
   { id: 'scala',   key: 'tabScala',      icon: '∞' },
   { id: 'vamp',    key: 'tabVamp',       icon: '⟳' },
-  { id: 'etude',   key: 'tabEtude',      icon: '⚡' },
+  { id: 'etude',   key: 'tabEtude',      icon: '' },
   { id: 'harmony', key: 'tabHarmony',    icon: '◈' },
   { id: 'rhythm',  key: 'tabRhythm',     icon: '♪' },
   { id: 'study',   key: 'tabStudyGuide', icon: '✦' },
-  { id: 'glossary', key: 'tabGlossary',  icon: '📖' },
+  { id: 'glossary', key: 'tabGlossary',  icon: '' },
   { id: 'line',    key: 'tabLineMode',   icon: '●' },
-  { id: 'ear',     key: 'tabEarLab',     icon: '🎧' },
-  { id: 'tension', key: 'tabTension',    icon: '🔧' },
-  { id: 'dossier', key: 'tabDossier',    icon: '📖' }
+  { id: 'ear',     key: 'tabEarLab',     icon: '' },
+  { id: 'tension', key: 'tabTension',    icon: '' },
+  { id: 'dossier', key: 'tabDossier',    icon: '' }
 ];
 
 /**
@@ -64,7 +65,7 @@ export function buildCommandIndex(lang = 'pt', customTunings = []) {
       uid: `theme:${th.id}`,
       type: 'theme',
       badge: isEn ? 'Design' : 'Design',
-      icon: '🎨',
+      icon: '',
       title: isEn ? th.nameEn : th.namePt,
       sub: isEn ? th.ornamentTagEn : th.ornamentTagPt,
       search: `${th.namePt} ${th.nameEn} ${th.eraPt} ${th.eraEn} ${th.id} tema design`.toLowerCase(),
@@ -78,7 +79,7 @@ export function buildCommandIndex(lang = 'pt', customTunings = []) {
       uid: `tuning:${tun.id}`,
       type: 'tuning',
       badge: `${tun.stringsQ.length}${t(lang, 'strSuffix')}`,
-      icon: tun.custom ? '✦' : '🎸',
+      icon: tun.custom ? '✦' : iconSvg('guitar', 14),
       title: isEn ? tun.nameEn : tun.namePt,
       sub: tun.short,
       search: `${tun.namePt} ${tun.nameEn} ${tun.short} ${tun.stringsQ.length}c tuning afinacao`.toLowerCase(),
@@ -135,7 +136,7 @@ export function buildCommandIndex(lang = 'pt', customTunings = []) {
       uid: `glossary:${g.id}`,
       type: 'glossary',
       badge: g.symbol,
-      icon: '📖',
+      icon: '',
       title: isEn ? g.termEn : g.termPt,
       sub: isEn ? 'Technical Glossary' : 'Glossário Técnico',
       search: `${g.termPt} ${g.termEn} ${g.symbol} glossario glossary ${g.id}`.toLowerCase(),

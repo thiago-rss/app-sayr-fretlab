@@ -5,6 +5,7 @@
  */
 import { escapeHtml, safeParseUntrustedJson, sanitizeTextField } from './securityGuard.js';
 import { t } from './i18n.js';
+import { iconSvg } from './uiIcons.js';
 
 export const STUDY_HISTORY_KEY = 'sayr_fretlab_history_v9';
 
@@ -72,43 +73,8 @@ export function buildEvolutionSparklineSvg(entries) {
   </svg>`;
 }
 
-export function renderStudyHistoryCard(state) {
-  const tab = document.getElementById('tabStudyGuide');
-  if (!tab) return;
-
-  let card = document.getElementById('sayrStudyHistoryCard');
-  if (!card) {
-    card = document.createElement('section');
-    card.id = 'sayrStudyHistoryCard';
-    card.className = 'panel sayr-history-card';
-    tab.prepend(card);
-  }
-
-  const list = loadStudyHistory();
-  const completedCount = Array.isArray(state?.completedLessons) ? state.completedLessons.length : 0;
-  const earTotal = Number(state?.earStats?.total || 0);
-  const earAcc = earTotal > 0 ? Math.round((Number(state.earStats.correct || 0) / earTotal) * 100) : 0;
-
-  const recentHtml = list.length === 0
-    ? `<p class="empty-hint">${escapeHtml(t(state.lang, 'historyEmpty'))}</p>`
-    : `
-      <div class="sayr-history-body">
-        ${buildEvolutionSparklineSvg(list)}
-        <div class="sayr-history-chips" dir="ltr">
-          ${list.slice(-4).reverse().map((ev) => `<span class="mono-tag">${escapeHtml(ev.scaleName)} · ${escapeHtml(ev.tuningShort)} (${ev.scorePct}%)</span>`).join('')}
-        </div>
-      </div>
-    `;
-
-  card.innerHTML = `
-    <div class="section-heading" style="flex-wrap:wrap">
-      <span>📈 ${escapeHtml(t(state.lang, 'historyTitle'))}</span>
-      <div class="pill-row" dir="ltr">
-        <span class="mono-tag">${completedCount}/40</span>
-        <span class="mono-tag">Ear: ${earAcc}%</span>
-        <span class="mono-tag">Sessões: ${list.length}</span>
-      </div>
-    </div>
-    ${recentHtml}
-  `;
+export function renderStudyHistoryCard() {
+  // Integrado nativamente na sub-aba "Meu Progresso" dentro do Guia de Estudos Compartimental (v10.3.0)
+  const legacy = typeof document !== 'undefined' ? document.getElementById('sayrStudyHistoryCard') : null;
+  if (legacy) legacy.remove();
 }

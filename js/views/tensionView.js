@@ -6,6 +6,7 @@
  *   with dual-bar SVG chart, Truss-Rod load advisory, Swap A <-> B, Apply B, and Copy A/B Report
  * - Quick "Save Scordatura" integration directly from the tension table
  */
+import { iconSvg } from '../core/uiIcons.js';
 import { DB } from '../core/database.js';
 import {
   createCustomTuning,
@@ -423,7 +424,7 @@ export function renderTensionView(state) {
     compareSectionHtml = `
       <div class="tension-compare-box">
         <div class="compartment-head" style="flex-wrap:wrap">
-          <span class="control-label">⚖ ${t(state.lang, 'tensCompareHeading')}</span>
+          <span class="control-label">${iconSvg('balance', 14)} ${t(state.lang, 'tensCompareHeading')}</span>
           <div class="pill-row">
             <button type="button" class="btn-mini" data-ts-action="cloneAtoB">${t(state.lang, 'tensCloneAtoB')}</button>
             <button type="button" class="btn-mini" data-ts-action="swapAB">⇄ ${t(state.lang, 'tensSwapAB')}</button>
@@ -508,7 +509,7 @@ export function renderTensionView(state) {
         <span>${t(state.lang, 'tensTitle')}</span>
         <div class="pill-row">
           <button type="button" class="btn-pill ${compareOn ? 'active-teal' : ''}" data-ts-action="toggleCompare">
-            ⚖ ${t(state.lang, 'tensCompareBtn')}
+            ${iconSvg('balance', 14)} ${t(state.lang, 'tensCompareBtn')}
           </button>
           <button type="button" class="btn-mini ${unit === 'lbs' ? 'active-mini' : ''}" data-ts-action="setUnit" data-val="lbs">lbs</button>
           <button type="button" class="btn-mini ${unit === 'kg' ? 'active-mini' : ''}" data-ts-action="setUnit" data-val="kg">kg</button>

@@ -1,22 +1,23 @@
 // @ts-check
 /**
- * atelierChromeView.js — Cromagem Arquitetural Estilo Oud Visualizer para o Sayr FretLab v10.0
- * - Barra Flutuante de 4 Segmentos (Afinação & Tônica | Escala / Modo | Braço & Guias | Som & Ritmo)
+ * atelierChromeView.js — Cromagem Arquitetural Estilo Oud Visualizer para o Sayr FretLab v10.4
+ * - Cabeçalho: Tocar Escala + 4 botões circulares somente ícone (Mic, Legenda, Temas, Opções)
+ * - Barra Flutuante de 4 Segmentos em pílula (Afinação & Tônica | Escala / Modo | Braço & Guias | Som & Ritmo)
  * - Chaves de Posição Clicáveis acima do braço (I · 0–5 | II · 5–10 | III · 10–15)
- * - Dock Inferior Flutuante em 2 Níveis (Sobre · Roda 360° · Guia X/40 · Expandir + Faixa de Clareza)
+ * - Dock Inferior Unificado (pílula recolhida <-> folha editorial expandida) + Popover Ferramentas ▾
  */
-import { DB } from '../core/database.js';
 import { resolveFretDisplayPatch } from '../core/fretClarity.js';
 import { qToNoteName } from '../core/theory24.js';
 import { escapeHtml } from '../core/securityGuard.js';
+import { iconSvg } from '../core/uiIcons.js';
 import {
   getActiveScale,
   getActiveTuning,
-  getEffectiveFretZoom,
   getState,
   setState
 } from '../state/store.js';
 import { toggleScalePlayback } from './deckPanelsView.js';
+import { setSetlistDrawerOpen } from './stageSetlistView.js';
 import { STUDY_LESSONS } from '../core/studyGuide.js';
 
 const POSITION_PRESETS = Object.freeze([
@@ -35,6 +36,47 @@ const CLARITY_SHORT = Object.freeze({
   en: { clean: 'Free', position: 'Position', octave: '0–12', full: '0–22' }
 });
 
+const STUDIO_TOOLS_MENU = Object.freeze([
+  { tab: 'scala', ico: 'flask', pt: 'Scala (.scl) & Lab EDO', en: 'Scala (.scl) & EDO Lab' },
+  { tab: 'tension', ico: 'wrench', pt: 'Tensão de Cordas & Luthieria', en: 'String Tension & Luthier' },
+  { tab: 'harmony', ico: 'note', pt: 'Harmonia & Voicings', en: 'Harmony & Voicings' },
+  { tab: 'etude', ico: 'staff', pt: 'Gerador de Estudos (Etudes)', en: 'Etude Generator' },
+  { tab: 'vamp', ico: 'rhythm', pt: 'Vamp & Progressões', en: 'Vamp & Progressions' },
+  { tab: 'rhythm', ico: 'rhythm', pt: 'Ciclos Rítmicos', en: 'Rhythm Cycles' },
+  { tab: 'ear', ico: 'headphones', pt: 'Treino Auditivo', en: 'Ear Trainer' },
+  { tab: 'glossary', ico: 'book', pt: 'Glossário Interativo', en: 'Interactive Glossary' },
+  { tab: 'line', ico: 'mic', pt: 'Afinador & Line Mode (DI)', en: 'Tuner & Line Mode (DI)' },
+  { action: 'setlist', ico: 'guitar', pt: 'Setlist de Palco (Pedal BT)', en: 'Stage Setlist (BT Pedal)' }
+]);
+
+const LEGEND_STORAGE_KEY = 'sayr_fretlab_legend_visible_v10';
+
+let toolsMenuOpen = false;
+let legendVisible = true;
+try {
+  if (typeof localStorage !== 'undefined' && localStorage.getItem(LEGEND_STORAGE_KEY) === '0') {
+    legendVisible = false;
+  }
+} catch {}
+
+function syncStageLegendVisibility() {
+  if (typeof document === 'undefined') return;
+  const footerBar = document.querySelector('.stage-footer-bar');
+  if (footerBar) {
+    footerBar.setAttribute('data-legend-hidden', legendVisible ? 'false' : 'true');
+  }
+  const legendBtn = document.getElementById('btnTopLegend');
+  if (legendBtn) {
+    legendBtn.classList.toggle('is-active', legendVisible);
+    legendBtn.setAttribute('aria-pressed', String(legendVisible));
+  }
+}
+
+export function setToolsMenuOpen(open) {
+  toolsMenuOpen = Boolean(open);
+  renderAtelierChrome(getState());
+}
+
 export function renderAtelierChrome(state) {
   if (typeof document === 'undefined') return;
   const isEn = state.lang !== 'pt';
@@ -46,22 +88,22 @@ export function renderAtelierChrome(state) {
   const labelLbl = (isEn ? LABEL_SHORT.en : LABEL_SHORT.pt)[state.labelMode] || 'Notas';
   const toneLbl = String(state.tonePreset || 'clean').replace(/^./, (c) => c.toUpperCase());
 
-  // 1. Barra de Comando Flutuante de 4 Segmentos
+  // 1. Barra de Comando Flutuante de 4 Segmentos em Pílula
   const cmdBar = document.getElementById('atelierCommandBar');
   if (cmdBar) {
     const openComp = state.deckCompartment;
     cmdBar.innerHTML = `
-      <button type="button" class="atelier-cmd-seg ${openComp === 'setup' ? 'is-active' : ''}" id="cmdSegTuning" data-cmd-seg="tuning" aria-expanded="${openComp === 'setup'}">
+      <button type="button" class="atelier-cmd-seg ${openComp === 'tuning' ? 'is-active' : ''}" id="cmdSegTuning" data-cmd-seg="tuning" aria-expanded="${openComp === 'tuning'}">
         <span class="atelier-cmd-text">
-          <span class="atelier-cmd-kicker">${isEn ? 'Tuning & Root' : 'Afinação & Tônica'}</span>
+          <span class="atelier-cmd-kicker">${iconSvg('tuning', 12)} ${isEn ? 'Tuning & Root' : 'Afinação & Tônica'}</span>
           <span class="atelier-cmd-val" dir="ltr">${escapeHtml(tuning.short)} (${state.customStringsQ.length}c) · ${escapeHtml(rootName)}</span>
         </span>
         <span class="atelier-cmd-caret" aria-hidden="true">▾</span>
       </button>
 
-      <button type="button" class="atelier-cmd-seg ${openComp === 'setup' ? 'is-active' : ''}" id="cmdSegScale" data-cmd-seg="scale" aria-expanded="${openComp === 'setup'}">
+      <button type="button" class="atelier-cmd-seg ${openComp === 'scale' || openComp === 'setup' ? 'is-active' : ''}" id="cmdSegScale" data-cmd-seg="scale" aria-expanded="${openComp === 'scale' || openComp === 'setup'}">
         <span class="atelier-cmd-text">
-          <span class="atelier-cmd-kicker">${isEn ? 'Scale / Mode' : 'Escala / Modo'}</span>
+          <span class="atelier-cmd-kicker">${iconSvg('note', 12)} ${isEn ? 'Scale / Mode' : 'Escala / Modo'}</span>
           <span class="atelier-cmd-val">${escapeHtml(scaleName)} (${escapeHtml(rootName)})</span>
         </span>
         <span class="atelier-cmd-caret" aria-hidden="true">▾</span>
@@ -69,7 +111,7 @@ export function renderAtelierChrome(state) {
 
       <button type="button" class="atelier-cmd-seg ${openComp === 'neck' ? 'is-active' : ''}" id="cmdSegNeck" data-cmd-seg="neck" aria-expanded="${openComp === 'neck'}">
         <span class="atelier-cmd-text">
-          <span class="atelier-cmd-kicker">${isEn ? 'Fretboard & Guides' : 'Braço & Guias'}</span>
+          <span class="atelier-cmd-kicker">${iconSvg('fretboard', 12)} ${isEn ? 'Fretboard & Guides' : 'Braço & Guias'}</span>
           <span class="atelier-cmd-val">${escapeHtml(clarityLbl)} · ${escapeHtml(labelLbl)}</span>
         </span>
         <span class="atelier-cmd-caret" aria-hidden="true">▾</span>
@@ -77,7 +119,7 @@ export function renderAtelierChrome(state) {
 
       <button type="button" class="atelier-cmd-seg ${openComp === 'audio' ? 'is-active' : ''}" id="cmdSegAudio" data-cmd-seg="audio" aria-expanded="${openComp === 'audio'}">
         <span class="atelier-cmd-text">
-          <span class="atelier-cmd-kicker">${isEn ? 'Sound & Rhythm' : 'Som & Ritmo'}</span>
+          <span class="atelier-cmd-kicker">${iconSvg('rhythm', 12)} ${isEn ? 'Sound & Rhythm' : 'Som & Ritmo'}</span>
           <span class="atelier-cmd-val" dir="ltr">${escapeHtml(toneLbl)} · ${state.bpm} BPM</span>
         </span>
         <span class="atelier-cmd-caret" aria-hidden="true">▾</span>
@@ -90,9 +132,10 @@ export function renderAtelierChrome(state) {
         const btn = /** @type {HTMLElement | null} */ (ev.target instanceof Element ? ev.target.closest('button[data-cmd-seg]') : null);
         if (!btn) return;
         ev.stopPropagation();
+        toolsMenuOpen = false;
         const seg = btn.dataset.cmdSeg;
         const st = getState();
-        const targetComp = seg === 'neck' ? 'neck' : (seg === 'audio' ? 'audio' : 'setup');
+        const targetComp = seg === 'tuning' ? 'tuning' : (seg === 'neck' ? 'neck' : (seg === 'audio' ? 'audio' : 'scale'));
         const nextComp = st.deckCompartment === targetComp ? null : targetComp;
         setState({
           deckCompartment: nextComp,
@@ -100,9 +143,9 @@ export function renderAtelierChrome(state) {
           themeDrawerOpen: false,
           snapshotsOpen: false
         });
-        if (nextComp === 'setup' && seg === 'scale') {
+        if (nextComp === 'scale') {
           setTimeout(() => { document.getElementById('selScale')?.focus(); }, 40);
-        } else if (nextComp === 'setup' && seg === 'tuning') {
+        } else if (nextComp === 'tuning') {
           setTimeout(() => { document.getElementById('selTuning')?.focus(); }, 40);
         }
       });
@@ -135,7 +178,6 @@ export function renderAtelierChrome(state) {
         if (!posBtn) return;
         const start = Number(posBtn.dataset.start) || 0;
         const span = Number(posBtn.dataset.span) || 5;
-        const st = getState();
         const zoomNeeded = start + span > 12 ? 22 : 12;
         setState({
           fretDisplayMode: 'position',
@@ -148,32 +190,35 @@ export function renderAtelierChrome(state) {
     }
   }
 
-  // 3. Dock Inferior Flutuante em 2 Níveis (Espelhando o Oud Visualizer)
+  // 3. Dock Inferior Flutuante em 2 Níveis + Popover "Ferramentas ▾" (Padrão Oud Visualizer)
   const dock = document.getElementById('atelierBottomDock');
   if (dock) {
     const doneCount = Array.isArray(state.completedLessons) ? state.completedLessons.length : 0;
     const totalLessons = STUDY_LESSONS.length || 40;
     const isOpen = Boolean(state.workspaceOpen);
-    const activeTab = state.activeTab || 'radar';
+    const activeTab = state.activeTab || 'dossier';
+    const auxTool = STUDIO_TOOLS_MENU.find((x) => x.tab === activeTab);
+
+    dock.classList.toggle('is-expanded', isOpen);
+    document.body.classList.toggle('atelier-workspace-open', isOpen);
+
+    const toolsPopoverHtml = toolsMenuOpen ? `
+      <div class="atelier-tools-popover" id="atelierToolsPopover" role="menu">
+        <div class="atelier-tools-head">
+          <span>${isEn ? 'Studio Tools' : 'Ferramentas do Estúdio'}</span>
+          <button type="button" class="atelier-tools-close" data-dock-act="closeTools" aria-label="Fechar">✕</button>
+        </div>
+        <div class="atelier-tools-grid">
+          ${STUDIO_TOOLS_MENU.map((item) => {
+            const isActiveTool = isOpen && item.tab && activeTab === item.tab;
+            const attr = item.tab ? `data-dock-tab="${item.tab}"` : `data-dock-act="${item.action}"`;
+            return `<button type="button" class="atelier-tool-row ${isActiveTool ? 'is-active' : ''}" ${attr} role="menuitem">${iconSvg(item.ico, 15)}<span>${escapeHtml(isEn ? item.en : item.pt)}</span></button>`;
+          }).join('')}
+        </div>
+      </div>
+    ` : '';
 
     dock.innerHTML = `
-      <div class="atelier-dock-primary" role="toolbar" aria-label="Estúdio">
-        <button type="button" class="atelier-dock-tab ${isOpen && activeTab === 'dossier' ? 'is-active' : ''}" data-dock-tab="dossier">
-          <span>📖</span><span>${isEn ? 'About Scale' : 'Sobre a Escala'}</span>
-        </button>
-        <button type="button" class="atelier-dock-tab ${isOpen && activeTab === 'radar' ? 'is-active' : ''}" data-dock-tab="radar">
-          <span>◎</span><span>${isEn ? 'Harmonic Wheel 360°' : 'Roda Harmônica 360°'}</span>
-        </button>
-        <button type="button" class="atelier-dock-tab ${isOpen && activeTab === 'study' ? 'is-active' : ''}" data-dock-tab="study">
-          <span>🎓</span><span>${isEn ? 'Study Guide' : 'Guia de Estudos'}</span>
-          <span class="atelier-dock-count" dir="ltr">${doneCount}/${totalLessons}</span>
-        </button>
-        <span class="atelier-dock-summary">${escapeHtml(scaleName)} · ${escapeHtml(rootName)}</span>
-        <button type="button" class="atelier-dock-expand" id="btnDockExpand" data-dock-act="toggleWorkspace">
-          ${isOpen ? (isEn ? '▾ Collapse' : '▾ Recolher') : (isEn ? '▸ Expand' : '▸ Expandir')}
-        </button>
-      </div>
-
       <div class="atelier-dock-clarity" role="group" aria-label="Clareza do Braço">
         <span class="atelier-clarity-label">${isEn ? 'CLARITY' : 'CLAREZA'}</span>
         <button type="button" class="atelier-clarity-chip ${state.fretDisplayMode === 'clean' ? 'is-active' : ''}" data-clarity="clean">${isEn ? 'Free' : 'Livre'}</button>
@@ -181,10 +226,38 @@ export function renderAtelierChrome(state) {
         <button type="button" class="atelier-clarity-chip ${state.fretDisplayMode === 'octave' ? 'is-active' : ''}" data-clarity="octave">0–12</button>
         <button type="button" class="atelier-clarity-chip ${state.fretDisplayMode === 'full' ? 'is-active' : ''}" data-clarity="full">0–22</button>
         <span class="atelier-clarity-sep" aria-hidden="true"></span>
-        <button type="button" class="atelier-clarity-chip ${state.notationOpen ? 'is-active' : ''}" data-dock-act="toggleNotation">🎼 ${isEn ? 'Staff / TAB' : 'Pauta / Tab'}</button>
-        <button type="button" class="atelier-clarity-chip" data-dock-tab="scala">⚗ Scala / EDO</button>
-        <button type="button" class="atelier-clarity-chip" data-dock-tab="tension">🔧 ${isEn ? 'Tension' : 'Tensão'}</button>
+        <button type="button" class="atelier-clarity-chip ${state.notationOpen ? 'is-active' : ''}" data-dock-act="toggleNotation">${iconSvg('staff', 13)} ${isEn ? 'Staff' : 'Pauta'}</button>
+        <div class="atelier-tools-anchor">
+          <button type="button" class="atelier-clarity-chip ${toolsMenuOpen || (isOpen && auxTool) ? 'is-active' : ''}" id="btnAtelierTools" data-dock-act="toggleTools" aria-expanded="${toolsMenuOpen}">
+            ${iconSvg('sliders', 13)} ${isEn ? 'Tools' : 'Ferramentas'} ▾
+          </button>
+          ${toolsPopoverHtml}
+        </div>
         <button type="button" class="atelier-clarity-chip" data-dock-act="openPalette" dir="ltr">⌘K</button>
+      </div>
+
+      <div class="atelier-dock-primary ${isOpen ? 'is-sheet-header' : ''}" role="toolbar" aria-label="Estúdio">
+        <div class="atelier-dock-tabs">
+          <button type="button" class="atelier-dock-tab ${isOpen && activeTab === 'dossier' ? 'is-active' : ''}" data-dock-tab="dossier">
+            ${iconSvg('book', 14)}<span>${isEn ? 'About Scale' : 'Sobre a Escala'}</span>
+          </button>
+          <button type="button" class="atelier-dock-tab ${isOpen && activeTab === 'radar' ? 'is-active' : ''}" data-dock-tab="radar">
+            ${iconSvg('wheel', 14)}<span>${isEn ? 'Harmonic Wheel' : 'Roda Harmônica 360°'}</span>
+          </button>
+          <button type="button" class="atelier-dock-tab ${isOpen && activeTab === 'study' ? 'is-active' : ''}" data-dock-tab="study">
+            ${iconSvg('grad', 14)}<span>${isEn ? 'Study Guide' : 'Guia de Estudos'}</span>
+            <span class="atelier-dock-count" dir="ltr">${doneCount}/${totalLessons}</span>
+          </button>
+          ${isOpen && auxTool ? `
+            <span class="atelier-dock-aux-pill">${iconSvg(auxTool.ico, 13)} ${escapeHtml(isEn ? auxTool.en : auxTool.pt)}</span>
+          ` : ''}
+        </div>
+        <div class="atelier-dock-right">
+          <span class="atelier-dock-summary">${escapeHtml(scaleName)} · ${escapeHtml(rootName)}</span>
+          <button type="button" class="atelier-dock-expand" id="btnDockExpand" data-dock-act="toggleWorkspace">
+            ${isOpen ? (isEn ? '▾ Collapse' : '▾ Recolher') : (isEn ? '▸ Expand' : '▸ Expandir')}
+          </button>
+        </div>
       </div>
     `;
 
@@ -197,6 +270,7 @@ export function renderAtelierChrome(state) {
 
         const clarityBtn = /** @type {HTMLElement | null} */ (target.closest('button[data-clarity]'));
         if (clarityBtn) {
+          toolsMenuOpen = false;
           setState(resolveFretDisplayPatch(clarityBtn.dataset.clarity, st));
           return;
         }
@@ -204,7 +278,9 @@ export function renderAtelierChrome(state) {
         const tabBtn = /** @type {HTMLElement | null} */ (target.closest('button[data-dock-tab]'));
         if (tabBtn) {
           const nextTab = tabBtn.dataset.dockTab;
-          const toggleClose = st.workspaceOpen && st.activeTab === nextTab;
+          const fromTools = Boolean(tabBtn.closest('#atelierToolsPopover'));
+          toolsMenuOpen = false;
+          const toggleClose = !fromTools && st.workspaceOpen && st.activeTab === nextTab;
           setState({
             workspaceOpen: !toggleClose,
             activeTab: nextTab
@@ -216,35 +292,64 @@ export function renderAtelierChrome(state) {
         if (!actBtn) return;
         const act = actBtn.dataset.dockAct;
         if (act === 'toggleWorkspace') {
-          setState({ workspaceOpen: !st.workspaceOpen });
+          toolsMenuOpen = false;
+          const nextOpen = !st.workspaceOpen;
+          setState({
+            workspaceOpen: nextOpen,
+            activeTab: st.activeTab || 'dossier'
+          });
         } else if (act === 'toggleNotation') {
+          toolsMenuOpen = false;
           setState({ notationOpen: !st.notationOpen });
         } else if (act === 'openPalette') {
+          toolsMenuOpen = false;
           setState({ paletteOpen: true, shortcutsOpen: false });
+        } else if (act === 'toggleTools') {
+          ev.stopPropagation();
+          toolsMenuOpen = !toolsMenuOpen;
+          renderAtelierChrome(getState());
+        } else if (act === 'closeTools') {
+          toolsMenuOpen = false;
+          renderAtelierChrome(getState());
+        } else if (act === 'setlist') {
+          toolsMenuOpen = false;
+          setSetlistDrawerOpen(true);
+          renderAtelierChrome(getState());
         }
       });
     }
   }
 
-  // 4. Sincroniza botões circulares do topo (Zen & Temas)
-  const zenBtn = document.getElementById('btnTopZen');
-  if (zenBtn) {
-    zenBtn.classList.toggle('is-active', Boolean(state.zenMode));
-    if (!zenBtn.dataset.bound) {
-      zenBtn.dataset.bound = '1';
-      zenBtn.addEventListener('click', (ev) => {
+  // 4. Botão do Olho no Cabeçalho: Exibir / Ocultar Legenda (1:1 com Oud Visualizer!)
+  const legendBtn = document.getElementById('btnTopLegend');
+  if (legendBtn) {
+    legendBtn.title = isEn ? 'Show / Hide Legend' : 'Exibir / Ocultar Legenda';
+    if (!legendBtn.dataset.bound) {
+      legendBtn.dataset.bound = '1';
+      legendBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        setState({ zenMode: !getState().zenMode });
+        legendVisible = !legendVisible;
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(LEGEND_STORAGE_KEY, legendVisible ? '1' : '0');
+          }
+        } catch {}
+        syncStageLegendVisibility();
       });
     }
   }
+  syncStageLegendVisibility();
+
+  // 5. Botão de Temas no Cabeçalho (somente ícone circular)
   const themeBtn = document.getElementById('btnTopTheme');
   if (themeBtn) {
     themeBtn.classList.toggle('is-open', Boolean(state.themeDrawerOpen));
+    themeBtn.title = isEn ? 'Themes (T)' : 'Temas (T)';
     if (!themeBtn.dataset.bound) {
       themeBtn.dataset.bound = '1';
       themeBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
+        toolsMenuOpen = false;
         const st = getState();
         setState({
           themeDrawerOpen: !st.themeDrawerOpen,
@@ -255,4 +360,16 @@ export function renderAtelierChrome(state) {
       });
     }
   }
+}
+
+// Fecha o popover de Ferramentas ao clicar fora dele
+if (typeof document !== 'undefined' && !window.__sayrToolsOutsideBound) {
+  window.__sayrToolsOutsideBound = true;
+  document.addEventListener('click', (ev) => {
+    if (!toolsMenuOpen) return;
+    const t = ev.target instanceof Element ? ev.target : null;
+    if (t && t.closest('#atelierToolsPopover, #btnAtelierTools')) return;
+    toolsMenuOpen = false;
+    renderAtelierChrome(getState());
+  });
 }

@@ -6,6 +6,7 @@
 import { EDO_PRESETS, generateEdoScl, generateRatiosScl } from '../core/acousticBeatEngine.js';
 import { parseSclText } from '../core/scalaEngine.js';
 import { getState, setState } from '../state/store.js';
+import { iconSvg } from '../core/uiIcons.js';
 import { showToast } from './toastView.js';
 
 const SCALA_ENABLE_KEY = 'scalaOverlayOn';
@@ -33,7 +34,7 @@ export function renderEdoLabSection(state) {
 
   card.innerHTML = `
     <div class="section-heading" style="flex-wrap:wrap">
-      <span>⚗ ${isEn ? 'Experimental EDO & Just Ratios Lab → .scl' : 'Laboratório Experimental EDO & Razões → .scl'}</span>
+      <span>${iconSvg('flask', 15)} ${isEn ? 'Experimental EDO & Just Ratios Lab → .scl' : 'Laboratório Experimental EDO & Razões → .scl'}</span>
       <span class="mono-tag">${isEn ? 'Instant fretboard ±¢ projection' : 'Projeção instantânea ±¢ no braço'}</span>
     </div>
 
