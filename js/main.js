@@ -43,6 +43,11 @@ import { guardDeepLinkHash } from './core/securityGuard.js';
 import { renderThemeDrawer, cycleNextTheme, updateThemeHeaderButton } from './views/themeDrawerView.js';
 import { renderHeaderMenuDrawer } from './views/headerMenuView.js';
 import { renderAtelierChrome } from './views/atelierChromeView.js';
+import { renderModalComparatorCard } from './views/modalDiffView.js';
+import { onPhraseEventsUpdated, renderRiffRecorderDock } from './views/riffRecorderView.js';
+import { midiMpeBridge } from './audio/midiMpeBridge.js';
+import { enhancePitchDetectorWithWorklet } from './audio/workletPitchBridge.js';
+import { hydrateAssignmentFromLocation, renderAssignmentUi } from './views/assignmentView.js';
 import { renderStudyGuideView } from './views/studyGuideView.js';
 import { renderGlossaryView, refreshGlossaryListInPlace } from './views/glossaryView.js';
 import {
@@ -309,6 +314,7 @@ const SILENT_SLIDER_KEYS = new Set([
 ]);
 
 function renderAll(state, patch = null) {
+  onPhraseEventsUpdated(state);
   if (patch) {
     const keys = Object.keys(patch);
 
@@ -364,7 +370,9 @@ function renderAll(state, patch = null) {
     }
     if (keys.every((k) => k === 'inspectedNote' || k === 'phraseEvents')) {
       renderInspector(state);
-      renderNotationPanel(state);
+      renderRiffRecorderDock(state);
+  renderAssignmentUi(state);
+  renderNotationPanel(state);
       renderDeckPanel(state);
       renderAtelierChrome(state);
       return;
@@ -493,6 +501,7 @@ function renderAll(state, patch = null) {
     if (keys.every((k) => ['radarPivotFilter', 'radarCompareScaleId', 'radarCompareRootQ', 'radarOverlayOnNeck'].includes(k))) {
       renderRadarView(state);
       renderPolarAstrolabeSection(state);
+      renderModalComparatorCard(state);
       renderFretboard(state);
       initZahfaExpression();
       refreshZahfaUi();
@@ -525,6 +534,7 @@ function renderAll(state, patch = null) {
   renderLabTabs(state);
   renderRadarView(state);
   renderPolarAstrolabeSection(state);
+  renderModalComparatorCard(state);
   renderScalaView(state);
   renderEdoLabSection(state);
   renderVampView(state);
@@ -737,6 +747,16 @@ function registerServiceWorker() {
 }
 
 function boot() {
+  midiMpeBridge.attachSynthOutput(synthEngine);
+  midiMpeBridge.onInputNote = ({ absQ, pcQ, velocity }) => {
+    if (midiMpeBridge.inputThruAudio) {
+      synthEngine.pluckQ(absQ, { duration: 1.2, velocity: Math.max(0.18, velocity * 0.45), fromMidiIn: true });
+    }
+    setState({ playingPcQ: pcQ });
+  };
+  enhancePitchDetectorWithWorklet(pitchDetector);
+  hydrateAssignmentFromLocation();
+
   const initial = getState();
   synthEngine.updateToneFx({
     tonePreset: initial.tonePreset,

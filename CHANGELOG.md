@@ -1,3 +1,14 @@
+## [11.0.0] — 2026-12-11 · Sayr FretLab Atelier Edition (Release `app-sayr-fretlab`)
+
+### Adicionado & Consolidado (v10.0.0 → v11.0.0)
+- **v11.0.0 — Release Oficial & Portal Vitrine:** preparação completa do repositório `app-sayr-fretlab`, criação do **Portal Sayr Audio Labs (`hub.html`)** com propagação automática de `#s=...` entre *Sayr FretLab*, *Oud Visualizer* e *Sayr Melograph*, atualização do workflow GitHub Pages e documentação de produção.
+- **v10.8.0 — Conectividade, Baixa Latência & Ensino:** ponte **Web MIDI / MPE Bidirecional 24-TET** (canais 2–16, `±2st`/`±48st`), captura de áudio dedicada via **`AudioWorklet` (`sayr-yin-capture`)** com fallback seguro para `AnalyserNode`, e **Modo Professor ↔ Aluno** com criador de tarefas, checklist interativo e exportação/importação em `.sayrpack` e link compartilhável.
+- **v10.7.0 — Ferramentas Criativas de Guitarra:** **Construtor Interativo de Acordes & Voicings** com escalas compatíveis, **Comparador Modal A vs. B** com deslocamentos exatos e troca `A ⇄ B`, **Gravador Rápido de Riffs & Motivos** (loop + exportação MIDI 24-TET e MusicXML 4.0 TAB) e sistemas dinâmicos **`3NPS` & `CAGED`** para 6, 7 e 8 cordas.
+- **v10.6.0 — Joalheria do Braço & Ferramentas Atelier:** medalhões lapidados por hierarquia tonal (octógono na Tônica, medalhão na nota característica, estrela octagrama em microtons), **Modo Daltonismo (Okabe-Ito)**, seletor independente das **16 Formas Artísticas** e uniformização visual das 9 ferramentas internas.
+- **v10.0.0 → v10.5.0 — Arquitetura Atelier (Paridade Oud Visualizer):** palco aberto limpo, cabeçalho somente-ícones (Tocar Escala + Mic, Legenda, Temas, Opções), biblioteca própria de 29 ícones SVG (zero emojis), geometria pílula (`999px`), 4 popovers compartimentais sob demanda, Dock inferior unificado com popover `Ferramentas ▾`, **Sobre a Escala** em 2 colunas editoriais, **Guia de Estudos** com *stepper* de 3 lições + 3 sub-abas, 16 formatos escultóricos de cabeçote/corpo e Service Worker *Network-First*.
+
+---
+
 ## [9.3.0] — Sayr FretLab (Sayr Audio Labs)
 
 ### Adicionado & Refatorado (v9.0.0 → v9.3.0)

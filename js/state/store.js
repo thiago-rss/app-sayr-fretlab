@@ -38,7 +38,9 @@ function savePrefs(state) {
         completedLessons: state.completedLessons,
         earStats: state.earStats,
         leftHanded: state.leftHanded,
-        architectureShape: state.architectureShape
+        architectureShape: state.architectureShape,
+        artisticFormPref: state.artisticFormPref,
+        colorblindMode: state.colorblindMode
       })
     );
   } catch {
@@ -105,6 +107,8 @@ const state = {
   lang: normalizeLang(saved.lang),
   theme: resolveThemeId((hashPayload && VALID_THEME_IDS.has(hashPayload.th)) ? hashPayload.th : saved.theme),
   architectureShape: VALID_ARCHITECTURE_IDS.has(saved.architectureShape) ? saved.architectureShape : null,
+  artisticFormPref: typeof saved.artisticFormPref === 'string' && saved.artisticFormPref ? saved.artisticFormPref : 'auto',
+  colorblindMode: Boolean(saved.colorblindMode),
   headerMenuOpen: false,
   pwaInstallable: false,
   themeDrawerOpen: false,
@@ -143,6 +147,8 @@ const state = {
   fretWindowOn: resolvedDisplayMode === 'position',
   fretWindowStart: (hashPayload && Number.isInteger(hashPayload.fs)) ? Math.max(0, Math.min(18, hashPayload.fs)) : 0,
   fretWindowSpan: (hashPayload && Number.isInteger(hashPayload.fl)) ? Math.max(4, Math.min(7, hashPayload.fl)) : 5,
+  fingeringSystem: 'none', // 'none' | '3nps' | 'caged'
+  fingeringShapeIdx: 0,
   leftHanded: Boolean(saved.leftHanded),
   fretOrientationMode: 'auto', // 'auto' | 'vertical' | 'horizontal'
   fretZoomOverride: resolvedDisplayMode === 'full' ? 22 : 12,
@@ -320,11 +326,10 @@ export function getFilteredScales(st = state) {
 }
 
 export function getActiveChordIntervalsQ() {
-  if (state.harmonyMode === 'custom') {
-    return state.customSetIntervalsQ.length >= 2 ? state.customSetIntervalsQ : [0, 14];
+  if (state.harmonyMode !== 'catalog') {
+    return state.customSetIntervalsQ;
   }
-  const ch = DB.chords.find((c) => c.id === state.chordId) || DB.chords[0];
-  return ch.intervalsQ;
+  return getActiveChord().intervalsQ;
 }
 
 export function getActiveChord() {

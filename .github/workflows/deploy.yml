@@ -13,7 +13,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages-string-atlas"
+  group: "pages-app-sayr-fretlab"
   cancel-in-progress: false
 
 jobs:
@@ -40,7 +40,7 @@ jobs:
         if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name != 'pull_request'
         run: |
           mkdir -p _site
-          cp index.html manifest.json sw.js .nojekyll _site/
+          cp index.html hub.html manifest.json sw.js .nojekyll _site/
           cp -r assets styles js _site/
           if [ -d docs ]; then cp -r docs _site/; fi
 

@@ -10,6 +10,7 @@ import { getThemeById } from '../core/themes.js';
 import { buildGuitarSculpturalDefs, renderGuitarBodySculpture, renderGuitarHeadstockSculpture, renderGuitarNeckDress } from './guitarFormRenderer.js';
 import { getScalaPresetById, mapScalaToFretboard, parseSclText } from '../core/scalaEngine.js';
 import { computeNoteGeometry, getNoteVisualTier, resolveFretDisplayPatch } from '../core/fretClarity.js';
+import { compute3npsPattern, computeCagedPattern } from '../core/fingeringSystems.js';
 import {
   SPECTRAL_HARMONICS,
   mod24,
@@ -468,177 +469,110 @@ function renderThematicInlays({ fbSkin, layout }) {
 }
 
 function renderThemedNoteMarker({
-  cx,
-  y,
-  fill,
-  ink,
-  label,
-  fontSize,
-  isRoot,
-  isChar,
-  isMicroStep,
-  microMode,
-  nodeShape,
-  tier = 'scale',
-  radius = 10.5,
-  scale = 1,
-  lightWood = false
+  cx, y, fill, ink, label, fontSize, isRoot, isChar, isMicroStep, microMode, nodeShape, tier, radius, scale, lightWood, colorblindMode = false
 }) {
-  const xStr = cx.toFixed(1);
-  const yStr = y.toFixed(1);
-  const r = radius;
-  const fSz = Math.max(7.4, Number((fontSize * (0.86 + 0.14 * scale)).toFixed(1)));
-  const isSkeleton = tier === 'scale';
+  const r = Number.isFinite(radius) ? radius : (isRoot ? 13 : (isChar || isMicroStep ? 10.9 : 9.2));
+  const xS = cx.toFixed(1);
+  const yS = y.toFixed(1);
+  const ty = (y + fontSize * 0.35).toFixed(1);
+  const microBadge = isMicroStep
+    ? `<text x="${(cx + r * 0.84).toFixed(1)}" y="${(y - r * 0.68).toFixed(1)}" text-anchor="middle" fill="#e9d5ff" font-size="7.4" font-weight="800" pointer-events="none">${microMode === 'bend' ? '↑¼' : '¼'}</text>`
+    : '';
 
-  if (isMicroStep && microMode === 'slide') {
-    const dr = r * 1.12;
-    return `
-      <polygon points="${xStr},${(y - dr).toFixed(1)} ${(cx + dr).toFixed(1)},${yStr} ${xStr},${(y + dr).toFixed(1)} ${(cx - dr).toFixed(1)},${yStr}" fill="${fill}" stroke="#0d1017" stroke-width="1.15"/>
-      <polygon points="${xStr},${(y - dr).toFixed(1)} ${(cx + dr).toFixed(1)},${yStr} ${xStr},${(y + dr).toFixed(1)} ${(cx - dr).toFixed(1)},${yStr}" fill="url(#saJewelGloss)" style="pointer-events:none"/>
-      <text x="${xStr}" y="${(y + 3.2).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${fSz}" font-weight="700">${label}</text>
-    `;
-  }
-
-  if (isMicroStep && microMode === 'bend') {
-    const hw = Math.max(10.5, r * 1.12);
-    const hh = Math.max(8.8, r * 0.9);
-    const rx = nodeShape === 'hex' || nodeShape === 'bauhaus' ? 2 : 6;
-    const tipY = y - hh - 3.6;
-    return `
-      <polygon points="${xStr},${tipY.toFixed(1)} ${(cx - 3.4).toFixed(1)},${(y - hh + 0.8).toFixed(1)} ${(cx + 3.4).toFixed(1)},${(y - hh + 0.8).toFixed(1)}" fill="${fill}" stroke="#0d1017" stroke-width="0.7"/>
-      <rect x="${(cx - hw).toFixed(1)}" y="${(y - hh).toFixed(1)}" width="${(hw * 2).toFixed(1)}" height="${(hh * 2).toFixed(1)}" rx="${rx}" fill="${fill}" stroke="#0d1017" stroke-width="1.15"/>
-      <rect x="${(cx - hw).toFixed(1)}" y="${(y - hh).toFixed(1)}" width="${(hw * 2).toFixed(1)}" height="${(hh * 2).toFixed(1)}" rx="${rx}" fill="url(#saJewelGloss)" style="pointer-events:none"/>
-      <text x="${xStr}" y="${(y + 3.2).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${fSz}" font-weight="800">${label}</text>
-    `;
-  }
-
-  if (isSkeleton) {
-    const coreFill = lightWood ? 'rgba(250, 247, 240, 0.92)' : 'rgba(10, 14, 22, 0.86)';
-    const textInk = lightWood ? '#1f1b18' : '#eef3fa';
-    const skelFont = Math.max(7.2, Number((fSz * 0.92).toFixed(1)));
-
-    if (nodeShape === 'hex') {
-      const pts = [];
-      for (let k = 0; k < 6; k += 1) {
-        const a = (k * Math.PI) / 3 - Math.PI / 6;
-        pts.push(`${(cx + Math.cos(a) * r).toFixed(1)},${(y + Math.sin(a) * r).toFixed(1)}`);
-      }
-      return `
-        <polygon points="${pts.join(' ')}" fill="${coreFill}" stroke="${fill}" stroke-width="1.75"/>
-        <text x="${xStr}" y="${(y + 3.1).toFixed(1)}" text-anchor="middle" fill="${textInk}" font-size="${skelFont}" font-weight="600">${label}</text>
-      `;
-    }
-
-    if (nodeShape === 'hanko' || nodeShape === 'bauhaus') {
-      const s = r * 0.94;
-      const rx = nodeShape === 'hanko' ? 3 : 1;
-      return `
-        <rect x="${(cx - s).toFixed(1)}" y="${(y - s).toFixed(1)}" width="${(s * 2).toFixed(1)}" height="${(s * 2).toFixed(1)}" rx="${rx}" fill="${coreFill}" stroke="${fill}" stroke-width="1.75"/>
-        <text x="${xStr}" y="${(y + 3.1).toFixed(1)}" text-anchor="middle" fill="${textInk}" font-size="${skelFont}" font-weight="600">${label}</text>
-      `;
-    }
-
-    return `
-      <circle cx="${xStr}" cy="${yStr}" r="${r.toFixed(1)}" fill="${coreFill}" stroke="${fill}" stroke-width="1.8"/>
-      <text x="${xStr}" y="${(y + 3.1).toFixed(1)}" text-anchor="middle" fill="${textInk}" font-size="${skelFont}" font-weight="600">${label}</text>
-    `;
-  }
-
-  if (nodeShape === 'hex') {
+  const octPoints = (rad) => {
     const pts = [];
-    for (let k = 0; k < 6; k += 1) {
-      const a = (k * Math.PI) / 3 - Math.PI / 6;
-      pts.push(`${(cx + Math.cos(a) * r).toFixed(1)},${(y + Math.sin(a) * r).toFixed(1)}`);
+    for (let k = 0; k < 8; k += 1) {
+      const ang = (k * Math.PI) / 4 + Math.PI / 8;
+      pts.push(`${(cx + rad * Math.cos(ang)).toFixed(1)},${(y + rad * Math.sin(ang)).toFixed(1)}`);
     }
-    const pStr = pts.join(' ');
-    return `
-      <polygon points="${pStr}" fill="${fill}" stroke="rgba(0,0,0,0.72)" stroke-width="1.25"/>
-      <polygon points="${pStr}" fill="url(#saJewelGloss)" style="pointer-events:none"/>
-      <text x="${xStr}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${fSz}" font-weight="800">${label}</text>
-    `;
-  }
+    return pts.join(' ');
+  };
 
-  if (nodeShape === 'rune') {
-    const c = r * 0.44;
-    const pStr = [
-      `${(cx - c).toFixed(1)},${(y - r).toFixed(1)}`,
-      `${(cx + c).toFixed(1)},${(y - r).toFixed(1)}`,
-      `${(cx + r).toFixed(1)},${(y - c).toFixed(1)}`,
-      `${(cx + r).toFixed(1)},${(y + c).toFixed(1)}`,
-      `${(cx + c).toFixed(1)},${(y + r).toFixed(1)}`,
-      `${(cx - c).toFixed(1)},${(y + r).toFixed(1)}`,
-      `${(cx - r).toFixed(1)},${(y + c).toFixed(1)}`,
-      `${(cx - r).toFixed(1)},${(y - c).toFixed(1)}`
-    ].join(' ');
-    return `
-      <polygon points="${pStr}" fill="${fill}" stroke="rgba(219,163,66,0.55)" stroke-width="1.2"/>
-      <polygon points="${pStr}" fill="url(#saJewelGloss)" style="pointer-events:none"/>
-      <text x="${xStr}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${fSz}" font-weight="700">${label}</text>
-    `;
-  }
+  const star8Points = (outerR, innerR) => {
+    const pts = [];
+    for (let k = 0; k < 16; k += 1) {
+      const rr = k % 2 === 0 ? outerR : innerR;
+      const ang = (k * Math.PI) / 8 - Math.PI / 2;
+      pts.push(`${(cx + rr * Math.cos(ang)).toFixed(1)},${(y + rr * Math.sin(ang)).toFixed(1)}`);
+    }
+    return pts.join(' ');
+  };
 
-  if (nodeShape === 'bauhaus') {
+  // --- 1. MODO DALTONISMO (Paleta Okabe-Ito + Diferenciação Geométrica Rigorosa) ---
+  if (colorblindMode) {
     if (isRoot) {
+      const side = (r * 1.92).toFixed(1);
       return `
-        <rect x="${(cx - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${(r * 2).toFixed(1)}" height="${(r * 2).toFixed(1)}" rx="1" fill="${fill}" stroke="#ffffff" stroke-width="1.35"/>
-        <text x="${xStr}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${fSz}" font-weight="800">${label}</text>
+        <rect class="sa-jewel-cb-root" x="${(cx - r * 0.96).toFixed(1)}" y="${(y - r * 0.96).toFixed(1)}" width="${side}" height="${side}" rx="3.8" fill="#d55e00" stroke="#ffffff" stroke-width="2.1"/>
+        <text x="${xS}" y="${ty}" text-anchor="middle" fill="#ffffff" font-size="${fontSize}" font-weight="800" pointer-events="none">${label}</text>
+      `;
+    }
+    if (isMicroStep) {
+      return `
+        <polygon class="sa-jewel-cb-micro" points="${star8Points(r * 1.18, r * 0.80)}" fill="#cc79a7" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+        <text x="${xS}" y="${ty}" text-anchor="middle" fill="#ffffff" font-size="${fontSize}" font-weight="800" pointer-events="none">${label}</text>
+        ${microBadge}
+      `;
+    }
+    if (isChar) {
+      const dR = r * 1.24;
+      return `
+        <polygon class="sa-jewel-cb-char" points="${xS},${(y - dR).toFixed(1)} ${(cx + dR).toFixed(1)},${yS} ${xS},${(y + dR).toFixed(1)} ${(cx - dR).toFixed(1)},${yS}" fill="#e69f00" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
+        <text x="${xS}" y="${ty}" text-anchor="middle" fill="#16100a" font-size="${fontSize}" font-weight="800" pointer-events="none">${label}</text>
       `;
     }
     return `
-      <circle cx="${xStr}" cy="${yStr}" r="${r.toFixed(1)}" fill="${fill}" stroke="${isChar ? '#ffffff' : 'rgba(255,255,255,0.45)'}" stroke-width="${isChar ? 1.8 : 1.1}"/>
-      <text x="${xStr}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${fSz}" font-weight="700">${label}</text>
+      <circle class="sa-jewel-cb-scale" cx="${xS}" cy="${yS}" r="${r.toFixed(1)}" fill="#0072b2" stroke="#ffffff" stroke-width="1.6"/>
+      <text x="${xS}" y="${ty}" text-anchor="middle" fill="#ffffff" font-size="${fontSize}" font-weight="700" pointer-events="none">${label}</text>
     `;
   }
 
-  if (nodeShape === 'knob') {
+  // --- 2. JOALHERIA ESCULTÓRICA ATELIER (Padrão Oud Visualizer — Alto Contraste no Ébano) ---
+  if (isRoot) {
+    // Nível 1 (Tônica): Soquete + 4 pontos cardeais de madrepérola + Octógono lapidado com aro metálico
+    const prongR = r + 2.5;
+    const studs = [0, 90, 180, 270].map((deg) => {
+      const a = (deg * Math.PI) / 180;
+      const px = cx + prongR * Math.cos(a);
+      const py = y + prongR * Math.sin(a);
+      return `<polygon points="${px.toFixed(1)},${(py - 1.6).toFixed(1)} ${(px + 1.6).toFixed(1)},${py.toFixed(1)} ${px.toFixed(1)},${(py + 1.6).toFixed(1)} ${(px - 1.6).toFixed(1)},${py.toFixed(1)}" fill="#f8eed7" stroke="#78531b" stroke-width="0.45" pointer-events="none"/>`;
+    }).join('');
     return `
-      <circle cx="${xStr}" cy="${yStr}" r="${(r + 0.8).toFixed(1)}" fill="#18100a" stroke="rgba(240,210,150,0.48)" stroke-width="1"/>
-      <circle cx="${xStr}" cy="${yStr}" r="${(r - 0.8).toFixed(1)}" fill="${fill}"/>
-      <circle cx="${xStr}" cy="${yStr}" r="${(r - 0.8).toFixed(1)}" fill="url(#saJewelGloss)" style="pointer-events:none"/>
-      ${isRoot ? `<line x1="${xStr}" y1="${(y - r - 0.4).toFixed(1)}" x2="${xStr}" y2="${(y - r + 2.8).toFixed(1)}" stroke="#fff4cc" stroke-width="1.6" stroke-linecap="round"/>` : ''}
-      <text x="${xStr}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${fSz}" font-weight="800">${label}</text>
+      <circle cx="${xS}" cy="${(y + 0.7).toFixed(1)}" r="${(r + 1.4).toFixed(1)}" fill="rgba(5, 3, 2, 0.80)" pointer-events="none"/>
+      ${studs}
+      <polygon class="sa-jewel-oct" points="${octPoints(r * 1.05)}" fill="${fill}" stroke="url(#saGoldBezel)" stroke-width="1.85" stroke-linejoin="round"/>
+      <polygon points="${octPoints(r * 0.78)}" fill="rgba(255, 240, 210, 0.07)" stroke="rgba(248, 224, 168, 0.44)" stroke-width="0.7" pointer-events="none"/>
+      <text x="${xS}" y="${ty}" text-anchor="middle" fill="${ink}" font-size="${fontSize}" font-weight="800" pointer-events="none">${label}</text>
     `;
   }
 
-  if (nodeShape === 'bloom') {
+  if (isMicroStep) {
+    // Microtom (¼ tom): Estrela Octagrama 8 pontas + filigrana octogonal interna
     return `
-      <circle cx="${xStr}" cy="${yStr}" r="${(r + 2.4).toFixed(1)}" fill="${fill}" fill-opacity="0.22" style="pointer-events:none"/>
-      <circle cx="${xStr}" cy="${yStr}" r="${r.toFixed(1)}" fill="${fill}" stroke="rgba(255,255,255,0.58)" stroke-width="${isRoot ? 1.4 : 1}"/>
-      <circle cx="${xStr}" cy="${yStr}" r="${(r - 0.4).toFixed(1)}" fill="url(#saJewelGloss)" style="pointer-events:none"/>
-      <text x="${xStr}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${fSz}" font-weight="700">${label}</text>
+      <polygon points="${star8Points(r * 1.20, r * 0.82)}" transform="translate(0, 0.7)" fill="rgba(5, 3, 2, 0.78)" pointer-events="none"/>
+      <polygon class="sa-jewel-star" points="${star8Points(r * 1.16, r * 0.78)}" fill="${fill}" stroke="#eadcf8" stroke-width="1.25" stroke-linejoin="round"/>
+      <polygon points="${octPoints(r * 0.70)}" fill="rgba(255, 248, 255, 0.08)" stroke="rgba(245, 232, 255, 0.38)" stroke-width="0.65" pointer-events="none"/>
+      <text x="${xS}" y="${ty}" text-anchor="middle" fill="${ink}" font-size="${fontSize}" font-weight="800" pointer-events="none">${label}</text>
+      ${microBadge}
     `;
   }
 
-  if (nodeShape === 'hanko') {
-    const s = r * 0.96;
+  if (isChar) {
+    // Nível 2 (Nota Característica / Dominante): Medalhão gravado com filete duplo
     return `
-      <rect x="${(cx - s).toFixed(1)}" y="${(y - s).toFixed(1)}" width="${(s * 2).toFixed(1)}" height="${(s * 2).toFixed(1)}" rx="3.5" fill="${fill}" stroke="#221e1a" stroke-width="1.25"/>
-      <rect x="${(cx - s + 2).toFixed(1)}" y="${(y - s + 2).toFixed(1)}" width="${(s * 2 - 4).toFixed(1)}" height="${(s * 2 - 4).toFixed(1)}" rx="2" fill="none" stroke="${isRoot ? '#f7d886' : 'rgba(255,255,255,0.48)'}" stroke-width="${isRoot ? 1.1 : 0.8}"/>
-      <text x="${xStr}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${fSz}" font-weight="800">${label}</text>
+      <circle cx="${xS}" cy="${(y + 0.6).toFixed(1)}" r="${(r + 1.2).toFixed(1)}" fill="rgba(5, 3, 2, 0.78)" pointer-events="none"/>
+      <circle class="sa-jewel-char" cx="${xS}" cy="${yS}" r="${r.toFixed(1)}" fill="${fill}" stroke="url(#saGoldBezel)" stroke-width="1.55"/>
+      <circle cx="${xS}" cy="${yS}" r="${Math.max(3, r - 2.3).toFixed(1)}" fill="none" stroke="rgba(255, 242, 206, 0.42)" stroke-width="0.65" pointer-events="none"/>
+      <text x="${xS}" y="${ty}" text-anchor="middle" fill="${ink}" font-size="${fontSize}" font-weight="800" pointer-events="none">${label}</text>
     `;
   }
 
-  if (nodeShape === 'brass_ring') {
-    return `
-      <circle cx="${xStr}" cy="${yStr}" r="${(r + 0.5).toFixed(1)}" fill="#0a0e16" stroke="${fill}" stroke-width="${isRoot ? 2.5 : 2}"/>
-      <circle cx="${xStr}" cy="${yStr}" r="${(r - 2.2).toFixed(1)}" fill="${fill}" fill-opacity="${isRoot ? 0.96 : 0.88}"/>
-      <text x="${xStr}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${fSz}" font-weight="800">${label}</text>
-    `;
-  }
-
-  if (nodeShape === 'ceramic') {
-    return `
-      <circle cx="${xStr}" cy="${yStr}" r="${r.toFixed(1)}" fill="${fill}" stroke="#fff4dc" stroke-width="${isRoot ? 1.8 : 1.1}" stroke-opacity="${isRoot ? 0.9 : 0.65}"/>
-      <circle cx="${xStr}" cy="${yStr}" r="${(r - 0.5).toFixed(1)}" fill="url(#saJewelGloss)" style="pointer-events:none"/>
-      <text x="${xStr}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${fSz}" font-weight="800">${label}</text>
-    `;
-  }
-
+  // Nível 3 (Demais graus da escala): Disco escuro polido com aro claro + sulco de latão/madrepérola
   return `
-    <circle cx="${xStr}" cy="${yStr}" r="${r.toFixed(1)}" fill="${fill}" stroke="rgba(0,0,0,0.62)" stroke-width="1.2"/>
-    <circle cx="${xStr}" cy="${yStr}" r="${(r - 0.4).toFixed(1)}" fill="url(#saJewelGloss)" style="pointer-events:none"/>
-    <circle cx="${xStr}" cy="${yStr}" r="${Math.max(4, r - 1.5).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7"/>
-    <text x="${xStr}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${fSz}" font-weight="800">${label}</text>
+    <circle cx="${xS}" cy="${(y + 0.5).toFixed(1)}" r="${(r + 1.0).toFixed(1)}" fill="rgba(6, 4, 3, 0.74)" pointer-events="none"/>
+    <circle class="sa-jewel-scale" cx="${xS}" cy="${yS}" r="${r.toFixed(1)}" fill="rgba(18, 15, 14, 0.90)" stroke="#d6e0ec" stroke-width="1.35" stroke-opacity="0.88"/>
+    <circle cx="${xS}" cy="${yS}" r="${Math.max(2.5, r - 2.1).toFixed(1)}" fill="none" stroke="rgba(226, 204, 158, 0.36)" stroke-width="0.6" pointer-events="none"/>
+    <text x="${xS}" y="${ty}" text-anchor="middle" fill="#f2f6fc" font-size="${fontSize}" font-weight="700" pointer-events="none">${label}</text>
   `;
 }
 
@@ -889,12 +823,18 @@ export function renderFretboard(state) {
   const winMax = Math.min(maxFrets, state.fretWindowStart + state.fretWindowSpan);
 
   const parts = [];
-  parts.push(`<svg class="fretboard-svg ${isVertical ? 'is-vertical-svg' : ''}" data-orientation="${isVertical ? 'vertical' : 'horizontal'}" data-artistic-form="${activeTheme.artisticForm || 'orbital'}" viewBox="0 0 ${layout.svgW} ${layout.svgH}" role="img" aria-label="${rootName} ${scaleName}">`);
+  parts.push(`<svg class="fretboard-svg ${isVertical ? 'is-vertical-svg' : ''}" data-orientation="${isVertical ? 'vertical' : 'horizontal'}" data-artistic-form="${(state.artisticFormPref && state.artisticFormPref !== 'auto') ? state.artisticFormPref : (activeTheme.artisticForm || 'orbital')}" data-colorblind="${state.colorblindMode ? '1' : '0'}" viewBox="0 0 ${layout.svgW} ${layout.svgH}" role="img" aria-label="${rootName} ${scaleName}">`);
   parts.push(buildFretboardDefs(fbSkin, isVertical, activeTheme, layout));
 
   // -------------------------------------------------------------------------
   // SAYR_SCULPTURAL_GUITAR_V101 — 16 Formas Escultóricas (Cabeçote, Corpo & Foco) + Braço Trastejado Nítido
-  const artFormId = activeTheme.artisticForm || 'orbital';
+  const activeFingeringData = state.fingeringSystem === '3nps'
+    ? compute3npsPattern({ stringsQ: state.customStringsQ, rootQ: state.rootQ, intervalsQ: scale.intervalsQ, shapeIdx: state.fingeringShapeIdx || 0, maxFret: maxFrets })
+    : (state.fingeringSystem === 'caged'
+      ? computeCagedPattern({ stringsQ: state.customStringsQ, rootQ: state.rootQ, intervalsQ: scale.intervalsQ, shapeIdx: state.fingeringShapeIdx || 0, maxFret: maxFrets })
+      : null);
+  const activeFingeringSet = activeFingeringData ? activeFingeringData.keys : null;
+  const artFormId = (state.artisticFormPref && state.artisticFormPref !== 'auto') ? state.artisticFormPref : (activeTheme.artisticForm || 'orbital');
   const luthier = activeTheme.luthier || {
     palette: { soundboard: '#bd8d57', soundboardEdge: '#744c26', ebony: '#17120f', ebonyLight: '#29201b', ebonyDark: '#0b0807', rosetteRing: '#d4a64e', inlayStripe: '#ece2cf', sadaf: '#efe5d4', bassString: '#cf9342', trebleString: '#dde5ef' },
     pegbox: { woodLight: '#573924', woodMid: '#2e1c11', woodDark: '#140b06', chamberTop: '#080503', trim: '#d8ac54', collar: '#e1b760', eye: '#f5edde' }
@@ -1344,7 +1284,8 @@ export function renderFretboard(state) {
           ink = 'var(--accent-char-ink)';
         }
 
-        const outsideWin = state.fretWindowOn && (fretNum < winMin || fretNum > winMax);
+        const outsideFingering = activeFingeringSet ? !activeFingeringSet.has(`${strIdx}:${stepQ}`) : false;
+        const outsideWin = (state.fretWindowOn && (fretNum < winMin || fretNum > winMax)) || outsideFingering;
 
         if (outsideWin && !voicingHit && !isPlaying) {
           const ghostR = isRoot ? 4.8 : 3.4;
@@ -1397,7 +1338,8 @@ export function renderFretboard(state) {
           tier,
           radius: geom.radius,
           scale: geom.scale,
-          lightWood
+          lightWood,
+          colorblindMode: Boolean(state.colorblindMode)
         }));
 
         parts.push('</g>');

@@ -21,7 +21,8 @@ export function buildSayrPack(state) {
   return {
     schema: SAYRPACK_SCHEMA,
     app: 'sayr-fretlab',
-    version: '9.3.0',
+    version: '10.8.0',
+    assignment: state?.activeAssignment || null,
     stageSetlist: Array.isArray(state?.stageSetlist) ? state.stageSetlist.slice(0, 40) : [],
     studyHistory: Array.isArray(state?.studyHistory) ? state.studyHistory.slice(-40) : [],
     exportedAt: new Date().toISOString(),
@@ -102,6 +103,27 @@ export function parseSayrPack(rawText) {
       total: Math.max(0, Math.trunc(Number(parsed.earStats.total) || 0)),
       streak: Math.max(0, Math.trunc(Number(parsed.earStats.streak) || 0)),
       bestStreak: Math.max(0, Math.trunc(Number(parsed.earStats.bestStreak) || 0))
+    };
+  }
+
+  if (parsed.assignment && typeof parsed.assignment === 'object' && parsed.assignment.title) {
+    patch.activeAssignment = {
+      id: sanitizeTextField(parsed.assignment.id || `asg_${Date.now()}`, 40),
+      title: sanitizeTextField(parsed.assignment.title, 80),
+      teacher: sanitizeTextField(parsed.assignment.teacher || '', 60),
+      instructions: sanitizeTextField(parsed.assignment.instructions || '', 360),
+      targetBpm: Math.max(40, Math.min(220, Math.round(Number(parsed.assignment.targetBpm) || 96))),
+      targetMinutes: Math.max(3, Math.min(120, Math.round(Number(parsed.assignment.targetMinutes) || 15))),
+      scaleId: sanitizeTextField(parsed.assignment.scaleId || '', 48),
+      rootQ: Number.isInteger(Number(parsed.assignment.rootQ)) ? ((Number(parsed.assignment.rootQ) % 24) + 24) % 24 : 0,
+      tuningId: sanitizeTextField(parsed.assignment.tuningId || '', 48),
+      fingeringSystem: ['none', '3nps', 'caged'].includes(parsed.assignment.fingeringSystem) ? parsed.assignment.fingeringSystem : 'none',
+      fingeringShapeIdx: Math.max(0, Math.min(7, Math.trunc(Number(parsed.assignment.fingeringShapeIdx) || 0))),
+      fretWindowOn: Boolean(parsed.assignment.fretWindowOn),
+      fretWindowStart: Math.max(0, Math.min(18, Math.trunc(Number(parsed.assignment.fretWindowStart) || 0))),
+      checklist: Array.isArray(parsed.assignment.checklist)
+        ? parsed.assignment.checklist.map((x) => sanitizeTextField(x, 96)).filter(Boolean).slice(0, 6)
+        : []
     };
   }
 

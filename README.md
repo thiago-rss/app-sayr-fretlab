@@ -1,34 +1,40 @@
-# Sayr FretLab — Modal & Microtonal Guitar Lab (Sayr Audio Labs) · v9.3.0
+# Sayr FretLab — Atelier Edition (Sayr Audio Labs) · v11.0.0
 
-**Sayr FretLab** *(anteriormente String Atlas)* é o laboratório PWA **offline-first** da **Sayr Audio Labs** para guitarra elétrica de **6, 7 e 8 cordas**, focado em experimentação **modal, microtonal (24-TET, 53-TET, EDOs & Scala `.scl`), óptica polar 360°, expressão contínua (*Zahfa/Hazza*), harmonia não-tercial, escuta ao vivo YIN e luthieria física** — 100% em Vanilla JavaScript (ES Modules), HTML5, CSS3 e Web Audio API, sem frameworks nem etapas de build.
+**Sayr FretLab** *(anteriormente String Atlas)* é o estúdio PWA **offline-first** da **Sayr Audio Labs** para guitarra elétrica de **6, 7 e 8 cordas**, projetado com estética editorial de ateliê e foco em **experimentação modal, microtonalidade (`24-TET`, `53-TET`, `EDOs` & `Scala .scl`), sistemas de digitação (`3NPS` / `CAGED`), construção harmônica, gravação de riffs, conectividade Web MIDI / MPE, DSP `AudioWorklet` e ensino via `.sayrpack`** — 100% em Vanilla JavaScript (ES Modules), HTML5, CSS3 e Web Audio API, sem frameworks nem etapas de build.
 
-> **Ecossistema Sayr Audio Labs:** interoperável via links compactos `#s=...` (retrocompatível com `#sa=...`) e pacotes portáteis **`.sayrpack` (`sayrpack/v1`)** com o [Oud Visualizer](https://thiago-rss.github.io/app-oud-visualizer/) e o [Sayr Melograph & Intonation Lab](https://thiago-rss.github.io/app-sayr-melograph/).
+* **App Online (GitHub Pages):** [thiago-rss.github.io/app-sayr-fretlab/](https://thiago-rss.github.io/app-sayr-fretlab/)
+* **Portal do Ecossistema:** [Sayr Audio Labs Hub (`hub.html`)](https://thiago-rss.github.io/app-sayr-fretlab/hub.html)
+* **Apps Irmãos Integrados (`#s=...` & `.sayrpack`):** [Oud Visualizer](https://thiago-rss.github.io/app-oud-visualizer/) · [Sayr Melograph & Intonation Lab](https://thiago-rss.github.io/app-sayr-melograph/)
 
-## Pilares do Estúdio (v9.3.0)
+---
 
-| Pilar | Recursos |
+## Pilares do Estúdio (v11.0.0 — Atelier Edition)
+
+| Pilar | Recursos Principais |
 | :--- | :--- |
-| **Estética Abstrata Sayr** | **16 Temas Estéticos WCAG AA/AAA** (8 Escuros + 8 Claros) × **16 Formas Artísticas SVG** × **4 Arquiteturas de Forma** (`Fluido`, `Facetado`, `Editorial`, `Monolito`) com braço arquitetônico abstrato. |
-| **6 Idiomas & Blindagem RTL** | **Português, English, Español, Français, العربية (RTL) e Türkçe** com proteção `dir="ltr"` em braço SVG, pauta, tablatura, estrobo e fórmulas. |
-| **Óptica & Xenharmonia** | **Astrolábio Microtonal 360°** (anel comparativo `24-TET vs 53-TET / Scala` + **Modo Bicorde** com razão justa e batimento em Hz), **Laboratório EDO & Razões** (`12/17/19/22/24/31/41/53-EDO` + frações livres → `.scl`), 74 escalas e 39 afinações. |
-| **Expressão & Áudio Físico** | Motor **Karplus-Strong** com *3-band cabinet tone stack* e reverb estéreo, **Zahfa Magnético** (±21¢ *smoothstep*) + **Hazza (LFO)** no braço SVG, **YIN (34–1480 Hz)** com Estrobo ±4¢, Micro-Bend +50¢ e **Medidor de Batimento (Hz)**. |
-| **Palco, Pedagogia & Luthieria** | Simulador **Ouvir & Ver**, **Histórico de Evolução**, **Setlist de Palco** com alerta de troca física de afinação e pedal Bluetooth (`PageDown`/`PageUp`), **40 lições/dossiês**, 39 termos no Glossário e **Calculadora Física de Tensão A/B** (Multi-Scale e Truss Rod). |
-| **Exportação & Segurança** | PNG 2×/SVG, MIDI 24-TET (`.mid`), MusicXML 4.0 (tablatura 6/7/8c), `.scl`, Tab ASCII, **`.sayrpack`**, CSP estrita e `securityGuard.js`. |
+| **Interface Atelier & Ergonomia** | Palco aberto sem molduras pesadas, cabeçalho enxuto (`▶ Tocar Escala` + 4 ícones circulares: Mic, Legenda, Temas, Opções), 29 ícones SVG autorais, geometria pílula (`999px`), 4 popovers compartimentais sob demanda e Dock inferior unificado com popover **`Ferramentas ▾`**. |
+| **Instrumento Escultórico (6/7/8c)** | **16 Temas WCAG AA/AAA** × **16 Formas Artísticas de Cabeçote & Corpo** (selecionáveis independentemente do tema), medalhões lapidados por hierarquia tonal (octógono na Tônica, medalhão na nota característica, octagrama em microtons), **Modo Daltonismo (Okabe-Ito)**, orientação horizontal/vertical automática e Modo Canhoto. |
+| **Ferramentas Criativas de Guitarra** | Switch **`Posições | 3NPS | CAGED`** dinâmico para qualquer afinação de 6/7/8 cordas; **Construtor Interativo de Acordes & Voicings** com escalas compatíveis; **Comparador Modal A vs. B** com deslocamentos exatos (`±¼` / `±1st`) e troca `A ⇄ B`; **Gravador Rápido de Riffs** com loop e exportação **MIDI 24-TET** e **MusicXML 4.0 TAB**. |
+| **Óptica, Xenharmonia & Luthieria** | **Roda Harmônica / Astrolábio 360°** (`24-TET vs 53-TET / Scala` + Modo Bicorde), **Laboratório EDO & Razões → `.scl`**, 74 escalas, 39 afinações + scordaturas customizadas e **Calculadora Física de Tensão A/B** (Multi-Scale e diagnóstico de *Truss Rod*). |
+| **Áudio, MIDI/MPE & Baixa Latência** | Síntese física **Karplus-Strong** com reverb estéreo, **Zahfa/Hazza** contínuos no braço, **Web MIDI / MPE Bidirecional** (canais 2–16, `±2st`/`±48st`), detector **YIN (34–1480 Hz)** com captura dedicada via **`AudioWorklet`** (fallback seguro para `AnalyserNode`), Estrobo ±4¢ e Medidor de Batimento (Hz). |
+| **Pedagogia, Ensino & Segurança** | **Sobre a Escala** em 2 colunas editoriais, **Guia de Estudos Compartimental** (40 lições, *stepper* de 3 lições, gaveta de capítulos, 3 sub-abas e sparkline de evolução), **Modo Professor ↔ Aluno** (tarefas `.sayrpack` e links `#s=...&asg=...`), **6 idiomas (`PT/EN/ES/FR/AR-RTL/TR`)**, CSP estrita, `securityGuard.js` e Service Worker *Network-First*. |
+
+---
 
 ## Execução Local & QA Automatizado
 
 ```bash
-# 1. Auditoria integral (sintaxe, WCAG AA/AAA, 6 idiomas, DSP YIN, Scala, EDO, Astrolábio, Setlist, CSP)
+# 1. Auditoria integral (sintaxe, WCAG AA/AAA, 6 idiomas, MIDI/MPE, 3NPS/CAGED, YIN, Scala, CSP)
 npm run test:integrity
 
 # 2. Bateria completa (Integridade + Smoke E2E no Chrome Headless)
 npm run test:all
 
-# 3. Servidor local (libera Mic / Interface DI em localhost)
+# 3. Servidor local (libera Mic / Interface DI / Web MIDI / AudioWorklet em localhost)
 npm run serve
 ```
 
-Abra `http://localhost:8080` no navegador.
+Abra `http://localhost:8080` (ou `http://localhost:8080/hub.html` para o Portal Sayr Audio Labs).
 
 ## Licença
 

@@ -92,6 +92,7 @@
         </div>
 
         <!-- Live Tuner & Micro-Bend Stage HUD (visible only while Mic/Interface is active) -->
+        <section id="assignmentBanner" class="at-assignment-banner" aria-label="Tarefa de Estudo" hidden></section>
         <div id="atelierPosStrip" class="atelier-pos-strip" aria-label="Posições no Braço"></div>
         <div id="liveStageHud" class="live-stage-hud" hidden></div>
         <div class="fretboard-scroll" id="fretboardContainer"></div>
@@ -105,6 +106,7 @@
       </section>
 
       <!-- Dock Inferior Flutuante em 2 Níveis (Padrão Oud Visualizer) -->
+      <section id="riffRecorderDock" class="riff-recorder-dock" aria-label="Gravador de Riffs" hidden></section>
       <section id="atelierBottomDock" class="atelier-bottom-dock" aria-label="Navegação do Estúdio"></section>
 
       <!-- Synchronized 24-TET Staff + 6/7/8-String Tablature Compartment -->
@@ -134,7 +136,7 @@
     <div id="themeFooterOrnament" class="footer-ornament-bar" aria-hidden="true"></div>
     <footer class="app-footer">
       <span data-i18n="footerTip">Atalhos: ⌘K = Busca Rápida · ? = Atalhos · Esc = Parar Tudo · Espaço = Escala · M = Vamp · E = Etude · L = Line Mode · T = Design · Z = Zen</span>
-      <span class="mono-tag">v10.5.0 · Sayr FretLab · 4 Compartmental Popovers · Atelier Edition</span>
+      <span class="mono-tag">v11.0.0 · Sayr FretLab · Atelier Edition · <a href="./hub.html" style="color:inherit;text-decoration:underline">Sayr Audio Labs Hub</a></span>
     </footer>
   </div>
 
@@ -149,6 +151,9 @@
 
   <!-- Keyboard Shortcuts Modal (?) -->
   <div id="shortcutsModal" class="modal-root" hidden></div>
+
+  <!-- Teacher Assignment Modal (v10.8.0) -->
+  <div id="assignmentModal" class="modal-root" hidden></div>
 
   <!-- Global Non-Intrusive Toast Stack -->
   <div id="toastContainer" class="sa-toast-stack" aria-live="polite" aria-atomic="true"></div>

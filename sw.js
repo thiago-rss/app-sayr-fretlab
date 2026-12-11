@@ -1,8 +1,10 @@
-const CACHE_NAME = 'sayr-fretlab-v10.5.0';
+const CACHE_NAME = 'sayr-fretlab-v11.0.0';
 
 const CORE_ASSETS = [
   './',
   './index.html',
+  './js/core/hubLauncher.js',
+  './hub.html',
   './manifest.json',
   './styles/main.css',
   './styles/themes.css',
@@ -39,6 +41,16 @@ const CORE_ASSETS = [
   './js/views/edoLabView.js',
   './js/core/i18nLocales.js',
   './js/core/uiIcons.js',
+  './js/views/assignmentView.js',
+  './js/core/assignmentCodec.js',
+  './js/audio/worklets/yinPitchWorklet.js',
+  './js/audio/workletPitchBridge.js',
+  './js/audio/midiMpeBridge.js',
+  './js/views/riffRecorderView.js',
+  './js/views/modalDiffView.js',
+  './js/core/fingeringSystems.js',
+  './js/core/modalDiffEngine.js',
+  './js/core/chordBuilderEngine.js',
   './js/core/studyProgressLog.js',
   './js/core/listenAndSee.js',
   './js/views/stageSetlistView.js',

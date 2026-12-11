@@ -36,6 +36,11 @@ import { buildEvolutionSparklineSvg } from '../js/core/studyProgressLog.js';
 import { detectTuningChangeAlert } from '../js/views/stageSetlistView.js';
 import { GUITAR_ARTISTIC_FORMS } from '../js/views/guitarFormRenderer.js';
 import { UI_ICONS, iconSvg } from '../js/core/uiIcons.js';
+import { buildChordRecipe, findCompatibleScales } from '../js/core/chordBuilderEngine.js';
+import { computeModalDiff24 } from '../js/core/modalDiffEngine.js';
+import { compute3npsPattern, computeCagedPattern } from '../js/core/fingeringSystems.js';
+import { MpeChannelAllocator, freqToMidiMpePacket, qToMidiMpePacket } from '../js/audio/midiMpeBridge.js';
+import { buildAssignmentBundle, encodeAssignmentLink, parseAssignmentFromHash } from '../js/core/assignmentCodec.js';
 import { STUDY_LESSONS, STUDY_LEVELS, STUDY_MODULES } from '../js/core/studyGuide.js';
 import { GLOSSARY_CATEGORIES, GLOSSARY_TERMS } from '../js/core/glossary.js';
 import { STUDY_DOSSIERS } from '../js/core/studyDossiers.js';
@@ -84,6 +89,17 @@ const jsFiles = [
   'js/views/edoLabView.js',
   'js/core/i18nLocales.js',
   'js/core/uiIcons.js',
+  'js/core/hubLauncher.js',
+  'js/views/assignmentView.js',
+  'js/core/assignmentCodec.js',
+  'js/audio/worklets/yinPitchWorklet.js',
+  'js/audio/workletPitchBridge.js',
+  'js/audio/midiMpeBridge.js',
+  'js/views/riffRecorderView.js',
+  'js/views/modalDiffView.js',
+  'js/core/fingeringSystems.js',
+  'js/core/modalDiffEngine.js',
+  'js/core/chordBuilderEngine.js',
   'js/core/studyProgressLog.js',
   'js/core/listenAndSee.js',
   'js/views/stageSetlistView.js',
@@ -661,6 +677,52 @@ for (const uiFile of ['index.html', 'js/views/atelierChromeView.js', 'js/views/h
 }
 ok(`Unit-tested v10.2 Custom SVG Icon Library (${iconKeys.length} icons) & Zero UI Emojis in Atelier Chrome`);
 
+// 5r. Unit-test v10.7 Stage 2 Creative Guitar Tools (Chord Builder, Modal Diff A/B, 3NPS/CAGED)
+const min9 = buildChordRecipe({ qualityId: 'min', seventhId: 'b7', extensions: ['9'] });
+if (min9.intervalsQ.length !== 5 || min9.symbol !== 'm7(9)') fail(`Unexpected m7(9) recipe: ${JSON.stringify(min9)}`);
+const compat = findCompatibleScales(0, min9.intervalsQ, DB.scales, 6);
+if (compat.length < 2) fail('Expected >= 2 compatible scales for m7(9)');
+const hepta = DB.scales.filter((s) => s.intervalsQ.length === 7);
+const scMajor = hepta.find((s) => /ionian|maior|major/i.test(s.id + ' ' + s.nameEn)) || hepta[0] || DB.scales[0];
+const scDorian = hepta.find((s) => /dorian|dorio/i.test(s.id + ' ' + s.nameEn)) || hepta[1] || DB.scales[1];
+const diffRes = computeModalDiff24({ rootA: 0, scaleA: scMajor, rootB: 0, scaleB: scDorian });
+if (diffRes.sharedPcs.length < 4 || diffRes.shifts.length < 1) fail(`Unexpected modal diff: ${JSON.stringify(diffRes)}`);
+const pat3nps6 = compute3npsPattern({ stringsQ: DB.tunings[0].stringsQ, rootQ: 0, intervalsQ: scMajor.intervalsQ, shapeIdx: 0 });
+if (pat3nps6.notesCount !== 18) fail(`Expected 18 notes for 6-string 3NPS, got ${pat3nps6.notesCount}`);
+const tun8Stage2 = DB.tunings.find((x) => x.stringsQ.length === 8);
+const pat3nps8 = compute3npsPattern({ stringsQ: tun8Stage2.stringsQ, rootQ: 0, intervalsQ: scMajor.intervalsQ, shapeIdx: 0 });
+if (pat3nps8.notesCount !== 24) fail(`Expected 24 notes for 8-string 3NPS, got ${pat3nps8.notesCount}`);
+const patCaged = computeCagedPattern({ stringsQ: DB.tunings[0].stringsQ, rootQ: 0, intervalsQ: scMajor.intervalsQ, shapeIdx: 3 });
+if (patCaged.formId !== 'E' || patCaged.notesCount < 8) fail(`Unexpected CAGED E pattern: ${JSON.stringify(patCaged)}`);
+ok(`Unit-tested v10.7 Stage 2 Tools (m7(9) -> ${compat.length} scales, Modal Diff shifts=${diffRes.shifts.length}, 3NPS 6c=18 / 8c=24 & CAGED=${patCaged.notesCount} notes)`);
+
+// 5s. Unit-test v10.8 Stage 3 (Web MIDI/MPE 24-TET, AudioWorklet Processor & Teacher Assignments)
+const pktC4 = qToMidiMpePacket(96, { bendRangeSemitones: 2, channel: 2 });
+if (pktC4.note !== 60 || pktC4.bend14 !== 8192) fail(`Expected C4 MIDI 60 / bend 8192, got ${JSON.stringify(pktC4)}`);
+const pktMicro = qToMidiMpePacket(97, { bendRangeSemitones: 2, channel: 3 });
+if (pktMicro.note !== 60 || pktMicro.centsOffset !== 50 || pktMicro.bend14 < 10200) fail(`Expected +50c microtone bend, got ${JSON.stringify(pktMicro)}`);
+const pktA4 = freqToMidiMpePacket(440, { bendRangeSemitones: 2, channel: 4 });
+if (pktA4.note !== 69 || Math.abs(pktA4.bend14 - 8192) > 2) fail(`Expected A4=69/8192, got ${JSON.stringify(pktA4)}`);
+const alloc = new MpeChannelAllocator();
+const chSeq = [alloc.next(true), alloc.next(true), alloc.next(true)];
+if (chSeq.join(',') !== '1,2,3') fail(`Unexpected MPE allocator sequence: ${chSeq.join(',')}`);
+const workletSrc = fs.readFileSync(path.join(ROOT, 'js/audio/worklets/yinPitchWorklet.js'), 'utf8');
+if (!workletSrc.includes("registerProcessor('sayr-yin-capture'")) fail('AudioWorklet processor registration missing');
+const mockAsgState = { scaleId: 'pent_minor', rootQ: 0, tuningId: DB.tunings[0].id, customStringsQ: DB.tunings[0].stringsQ, bpm: 104, fingeringSystem: '3nps', fingeringShapeIdx: 1 };
+const asgBundle = buildAssignmentBundle(mockAsgState, { title: 'Tarefa 3NPS', teacher: 'Prof. Sayr', targetBpm: 110, targetMinutes: 20, checklist: ['Passo 1', 'Passo 2'] });
+const asgParsed = parseSayrPack(JSON.stringify(asgBundle));
+if (!asgParsed.ok || asgParsed.patch?.activeAssignment?.title !== 'Tarefa 3NPS' || asgParsed.patch?.activeAssignment?.targetBpm !== 110) fail('Assignment .sayrpack round-trip failed');
+const asgLink = encodeAssignmentLink(mockAsgState, { title: 'Link Tarefa', teacher: 'Sayr', targetBpm: 108, targetMinutes: 15, checklist: ['A', 'B'] }, 'https://example.test/');
+const asgFromUrl = parseAssignmentFromHash(asgLink.split('#')[1]);
+if (!asgFromUrl || asgFromUrl.title !== 'Link Tarefa' || asgFromUrl.targetBpm !== 108) fail('Assignment URL hash round-trip failed');
+ok('Unit-tested v10.8 Stage 3 (MIDI/MPE +50c=10240, AudioWorklet processor, Teacher Assignment .sayrpack & URL codec)');
+
+// 5t. Validate v11.0 Release (hub.html Portal, CSP & 3 Sayr Studio Links)
+const hubHtml = fs.readFileSync(path.join(ROOT, 'hub.html'), 'utf8');
+if (!hubHtml.includes('Content-Security-Policy')) fail('hub.html missing strict CSP');
+if (!hubHtml.includes('app-oud-visualizer') || !hubHtml.includes('app-sayr-melograph') || !hubHtml.includes('app-sayr-fretlab')) fail('hub.html missing cross-app links for all 3 Sayr studios');
+ok('Validated v11.0 Release (hub.html Portal Vitrine, strict CSP & 3-studio Sayr Hub links)');
+
 // 6. Validate sw.js CORE_ASSETS (including PNG icons) exist on disk
 const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const assetMatches = [...swSrc.matchAll(/'(\.\/[^']+)'/g)].map((m) => m[1]);
@@ -675,4 +737,4 @@ if (errors > 0) {
   console.error(`\nFailed with ${errors} error(s).`);
   process.exit(1);
 }
-console.log('\nAll Sayr FretLab v10.5 Compartmental Popovers checks passed.');
+console.log('\nAll Sayr FretLab v11.0 Atelier Edition Release checks passed.');

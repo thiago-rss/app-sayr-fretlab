@@ -75,6 +75,7 @@ export function renderSnapshotsDrawer(state) {
 
       <div class="pill-row" style="margin-bottom:10px;flex-wrap:wrap">
         <span class="mono-tag">Sayr Audio Labs Hub:</span>
+        <a class="btn-mini" id="linkHubPortal" href="./hub.html" target="_blank" rel="noopener noreferrer">${isEn ? '↗ Sayr Hub Portal' : '↗ Portal Sayr Hub'}</a>
         ${meloUrl ? `<a class="btn-mini" id="linkHubMelograph" href="${escapeHtml(meloUrl)}" target="_blank" rel="noopener noreferrer">${isEn ? '↗ Open in Sayr Melograph' : '↗ Abrir no Sayr Melograph'}</a>` : ''}
         ${oudUrl ? `<a class="btn-mini" id="linkHubOud" href="${escapeHtml(oudUrl)}" target="_blank" rel="noopener noreferrer">${isEn ? '↗ Open in Oud Visualizer' : '↗ Abrir no Oud Visualizer'}</a>` : ''}
       </div>

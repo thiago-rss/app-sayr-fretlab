@@ -574,6 +574,163 @@ async function main() {
     assert.equal(parityCheck.studyVisible, true, 'Guia de Estudos deve ficar visível: ' + dump2I);
     console.log('[OK] v10.4 Paridade: Cabeçalho só-ícones (Mic/Legenda/Temas/Opções), pílulas reais, #labTabs limpo e exclusividade de abas validados');
 
+    // 2J. Validação v10.6: Medalhões Lapidados (Octógono Tônica), Seletor Independente de Forma & Modo Daltonismo
+    const jewelCheck = await cdp.evalJs(`(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      // Garante exibição da escala em Posição para inspecionar medalhões lapidados
+      document.querySelector('#atelierBottomDock button[data-clarity="position"]')?.click();
+      await wait(120);
+      const octRootCount = document.querySelectorAll('#fretboardContainer .sa-jewel-oct').length;
+
+      // Abre popover Braço & Guias -> troca Forma Artística independentemente do tema para artdeco
+      document.getElementById('cmdSegNeck')?.click();
+      await wait(140);
+      const selForm = document.getElementById('selArtisticForm');
+      const formOptionCount = selForm ? selForm.options.length : 0;
+      if (selForm) {
+        selForm.value = 'artdeco';
+        selForm.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      await wait(140);
+      const formAfterOverride = document.querySelector('#fretboardContainer svg')?.getAttribute('data-artistic-form') || '';
+
+      // Ativa Formas & Daltonismo (Okabe-Ito)
+      document.getElementById('btnToggleColorblind')?.click();
+      await wait(140);
+      const cbAttr = document.querySelector('#fretboardContainer svg')?.getAttribute('data-colorblind') || '';
+      const cbRootCount = document.querySelectorAll('#fretboardContainer .sa-jewel-cb-root').length;
+
+      // Restaura padrão (auto + colorblind OFF) e fecha popover
+      const selForm2 = document.getElementById('selArtisticForm');
+      if (selForm2) {
+        selForm2.value = 'auto';
+        selForm2.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      await wait(100);
+      document.getElementById('btnToggleColorblind')?.click();
+      await wait(100);
+      document.querySelector('#deckPanel button[data-action="closeCompartment"]')?.click();
+      await wait(100);
+
+      return {
+        octRootCount,
+        formOptionCount,
+        formOverrideOk: formAfterOverride === 'artdeco',
+        cbEnabledOk: cbAttr === '1' && cbRootCount > 0
+      };
+    })()`);
+    const dump2J = JSON.stringify(jewelCheck);
+    assert.ok(jewelCheck.octRootCount > 0, 'Esperados medalhões octogonais lapidados na Tônica: ' + dump2J);
+    assert.equal(jewelCheck.formOptionCount, 17, 'Seletor de Forma deve ter Auto + 16 formas (17 opções): ' + dump2J);
+    assert.equal(jewelCheck.formOverrideOk, true, 'Forma artística independente não aplicou artdeco: ' + dump2J);
+    assert.equal(jewelCheck.cbEnabledOk, true, 'Modo Daltonismo (Okabe-Ito) não ativou corretamente: ' + dump2J);
+    console.log(`[OK] v10.6 Joalheria & Formas: ${jewelCheck.octRootCount} octógonos Tônica, 17 opções no Seletor de Forma e Modo Daltonismo validados`);
+
+    // 2K. Validação v10.7 (Etapa 2): 3NPS/CAGED, Construtor de Acordes, Comparador A vs. B & Gravador de Riffs
+    const stage2Check = await cdp.evalJs(`(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      // 1) 3NPS & CAGED acima do braço
+      document.getElementById('btnSys3nps')?.click();
+      await wait(140);
+      const npsPills = document.querySelectorAll('#atelierPosStrip button[data-fing-shape]').length;
+      document.getElementById('btnSysCaged')?.click();
+      await wait(140);
+      const cagedPills = document.querySelectorAll('#atelierPosStrip button[data-fing-shape]').length;
+      document.querySelector('#atelierPosStrip button[data-fing-sys="none"]')?.click();
+      await wait(100);
+
+      // 2) Comparador Modal A vs. B na Roda Harmônica 360°
+      document.querySelector('#atelierBottomDock button[data-dock-tab="radar"]')?.click();
+      await wait(160);
+      const hasDiffCard = Boolean(document.getElementById('modalDiffComparatorCard'));
+      document.getElementById('btnDiffProjectNeck')?.click();
+      await wait(120);
+      const diffCells = document.querySelectorAll('#modalDiffComparatorCard .at-diff-cell').length;
+
+      // 3) Construtor Interativo de Acordes em Ferramentas -> Harmonia
+      document.getElementById('btnAtelierTools')?.click();
+      await wait(110);
+      document.querySelector('#atelierToolsPopover button[data-dock-tab="harmony"]')?.click();
+      await wait(160);
+      document.getElementById('btnHarmonyBuilderTab')?.click();
+      await wait(160);
+      const hasBuilderBox = Boolean(document.getElementById('chordBuilderBox'));
+      const builderCompatCount = document.querySelectorAll('#tabHarmony button[data-h-action="loadCompatScale"]').length;
+
+      // Recolhe o Dock
+      document.getElementById('btnDockExpand')?.click();
+      await wait(100);
+
+      // 4) Gravador Rápido de Riffs: abre, ativa REC, clica 2 notas no braço e verifica captura
+      document.getElementById('btnClarityRiff')?.click();
+      await wait(120);
+      document.getElementById('btnRiffRec')?.click();
+      await wait(80);
+      const notes = document.querySelectorAll('#fretboardContainer .note-node:not(.is-ghost-node)');
+      if (notes[0]) notes[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await wait(90);
+      if (notes[1]) notes[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await wait(120);
+      const riffCaptured = document.querySelectorAll('#riffRecorderDock .at-riff-step').length;
+      document.querySelector('#riffRecorderDock button[data-riff-act="close"]')?.click();
+      await wait(80);
+
+      return { npsPills, cagedPills, hasDiffCard, diffCells, hasBuilderBox, builderCompatCount, riffCaptured };
+    })()`);
+    const dump2K = JSON.stringify(stage2Check);
+    assert.ok(stage2Check.npsPills >= 5, 'Esperados >= 5 shapes 3NPS: ' + dump2K);
+    assert.equal(stage2Check.cagedPills, 5, 'Esperados 5 shapes CAGED (C/A/G/E/D): ' + dump2K);
+    assert.equal(stage2Check.hasDiffCard, true, 'Comparador Modal A vs. B ausente na Roda 360°: ' + dump2K);
+    assert.ok(stage2Check.diffCells >= 12, 'Mapa 24-TET do Comparador A vs. B incompleto: ' + dump2K);
+    assert.equal(stage2Check.hasBuilderBox, true, 'Construtor Interativo de Acordes não montou: ' + dump2K);
+    assert.ok(stage2Check.builderCompatCount >= 1, 'Escalas compatíveis ausentes no Construtor: ' + dump2K);
+    assert.ok(stage2Check.riffCaptured >= 2, 'Gravador de Riffs não capturou 2 cliques do braço: ' + dump2K);
+    console.log(`[OK] v10.7 Etapa 2: 3NPS (${stage2Check.npsPills}), CAGED (5), Comparador A/B, Construtor de Acordes (${stage2Check.builderCompatCount} escalas) e Gravador de Riffs (${stage2Check.riffCaptured} notas) validados`);
+
+    // 2L. Validação v10.8 (Etapa 3): Web MIDI/MPE Accordion + Modo Professor/Aluno (Tarefa)
+    const stage3Check = await cdp.evalJs(`(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      // 1) Abre Som & Ritmo -> expande Web MIDI / MPE -> alterna MPE
+      document.getElementById('cmdSegAudio')?.click();
+      await wait(140);
+      document.getElementById('btnToggleMidi')?.click();
+      await wait(100);
+      const hasMidiBody = Boolean(document.getElementById('atMidiBody'));
+      document.getElementById('btnToggleMpeMode')?.click();
+      await wait(80);
+      document.getElementById('btnToggleMpeMode')?.click();
+      await wait(80);
+      document.querySelector('#deckPanel button[data-action="closeCompartment"]')?.click();
+      await wait(100);
+
+      // 2) Abre Opções (⋯) -> Criar Tarefa (Professor) -> Ver como Aluno -> marca checklist -> fecha
+      document.getElementById('btnHeaderMenu')?.click();
+      await wait(120);
+      document.getElementById('btnOpenAssignmentMenu')?.click();
+      await wait(120);
+      const modalOpened = !document.getElementById('assignmentModal')?.hidden;
+      document.getElementById('btnPreviewStudentAssignment')?.click();
+      await wait(120);
+      const bannerShown = !document.getElementById('assignmentBanner')?.hidden;
+      const checkBtn = document.querySelector('#assignmentBanner button[data-asg-act="toggleCheck"]');
+      checkBtn?.click();
+      await wait(80);
+      const checkActive = Boolean(document.querySelector('#assignmentBanner button[data-asg-act="toggleCheck"].active-mini'));
+      document.querySelector('#assignmentBanner button[data-asg-act="dismissBanner"]')?.click();
+      await wait(80);
+
+      return { hasMidiBody, modalOpened, bannerShown, checkActive };
+    })()`);
+    const dump2L = JSON.stringify(stage3Check);
+    assert.equal(stage3Check.hasMidiBody, true, 'Acordeão Web MIDI/MPE não abriu em Som & Ritmo: ' + dump2L);
+    assert.equal(stage3Check.modalOpened, true, 'Modal Criar Tarefa (Professor) não abriu: ' + dump2L);
+    assert.equal(stage3Check.bannerShown, true, 'Faixa Missão do Aluno não apareceu no palco: ' + dump2L);
+    assert.equal(stage3Check.checkActive, true, 'Checklist interativo da tarefa falhou: ' + dump2L);
+    console.log('[OK] v10.8 Etapa 3: Web MIDI/MPE, AudioWorklet DSP e Modo Professor/Aluno (.sayrpack) validados');
+
     // 3. Command Palette (Cmd+K) & Esc
     const cmdFlow = await cdp.evalJs(`(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));

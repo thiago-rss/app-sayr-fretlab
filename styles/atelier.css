@@ -1981,3 +1981,521 @@ body.atelier-workspace-open #tabDossier:not([hidden]) #dossierPanel {
     max-height: 82dvh;
   }
 }
+
+/* === SAYR_INTERNAL_TOOLS_ATELIER_V106 === */
+/* =========================================================================
+ * UNIFORMIZAÇÃO ATELIER DAS 9 FERRAMENTAS INTERNAS (v10.6.0)
+ * Scala/EDO · Tensão · Harmonia · Etudes · Vamp · Ritmo · Ouvido · Line · Glossário · Pauta
+ * ========================================================================= */
+
+/* Cabeçalhos de seção editoriais com serifa Cormorant Garamond */
+.tab-section .section-heading > span:first-child,
+.notation-panel .section-heading > span:first-child,
+.edo-lab-section .section-heading > span:first-child {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.32rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+
+.tab-section .section-heading,
+.notation-panel .section-heading {
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Superfícies internas limpas e uniformemente arredondadas (18px, sem caixas duras) */
+.tab-section .voicing-card,
+.tab-section .radar-card,
+.tab-section .ear-stage,
+.tab-section .ear-option-btn,
+.tab-section .vamp-step-card,
+.tab-section .rhythm-step,
+.tab-section .tension-string-card,
+.tab-section .tension-summary-card,
+.tab-section .tension-compare-box,
+.tab-section .scala-deg-card,
+.tab-section .edo-lab-section,
+.tab-section .glossary-card,
+.tab-section .etude-step-chip,
+.tab-section .line-hud-card,
+.tab-section .polar-astrolabe-card {
+  border-radius: 18px !important;
+  border: 1px solid var(--border-subtle) !important;
+  background: color-mix(in srgb, var(--bg-control) 52%, transparent) !important;
+  box-shadow: none !important;
+}
+
+.tab-section .voicing-card:hover,
+.tab-section .radar-card:hover,
+.tab-section .ear-option-btn:hover,
+.tab-section .glossary-card:hover {
+  border-color: color-mix(in srgb, var(--accent-gold) 58%, var(--border-strong)) !important;
+  background: color-mix(in srgb, var(--accent-gold) 9%, var(--bg-control)) !important;
+}
+
+.tab-section .voicing-card.is-selected,
+.tab-section .voicing-card.active,
+.tab-section .vamp-step-card.is-active,
+.tab-section .rhythm-step.is-active,
+.tab-section .ear-option-btn.is-correct {
+  border-color: var(--accent-gold) !important;
+  background: color-mix(in srgb, var(--accent-gold) 15%, var(--bg-elevated)) !important;
+}
+
+/* Textareas (Scala .scl custom) arredondadas suavemente */
+.tab-section textarea,
+.scala-textarea {
+  border-radius: 16px !important;
+  padding: 12px 14px !important;
+  background: color-mix(in srgb, var(--bg-elevated) 86%, transparent) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.tab-section input[type="range"] {
+  accent-color: var(--accent-gold);
+}
+
+/* Algarismos tabulares em telemetria de tensão, afinação e cents */
+.tab-section .mono-tag,
+.tab-section .tension-lbs,
+.tab-section .line-cents,
+.tab-section .line-hz {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Partitura / Tablatura como cartão editorial limpo abaixo do palco */
+#notationPanel.notation-panel:not([hidden]) {
+  max-width: 1120px;
+  width: 100%;
+  margin: 10px auto 6px !important;
+  border-radius: 24px !important;
+  padding: 18px 22px !important;
+  background: color-mix(in srgb, var(--bg-panel) 88%, transparent) !important;
+  border: 1px solid var(--border-subtle) !important;
+  backdrop-filter: blur(20px);
+}
+
+/* Micro-interação suave nos medalhões lapidados do braço */
+.note-node {
+  transition: filter 160ms ease;
+}
+
+.note-node:hover {
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent-gold) 56%, transparent));
+}
+
+/* === SAYR_STAGE2_CREATIVE_TOOLS_V107 === */
+/* Switch Posições | 3NPS | CAGED acima do braço */
+.atelier-sys-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.atelier-sys-btn {
+  padding: 4px 11px;
+  border-radius: 999px !important;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.atelier-sys-btn.is-active {
+  background: color-mix(in srgb, var(--accent-gold) 18%, var(--bg-panel));
+  border-color: var(--accent-gold);
+  color: var(--text-primary);
+}
+
+/* Construtor Interativo de Acordes */
+.at-cb-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-control) 52%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.at-cb-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.at-cb-symbol {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--accent-gold);
+}
+
+.at-cb-notes {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.at-cb-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.at-cb-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.at-compat-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg-control) 44%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Comparador Modal A vs. B */
+.at-diff-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px 18px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-control) 52%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.at-diff-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.at-diff-selectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 10px 14px;
+  align-items: center;
+}
+
+.at-diff-side,
+.at-diff-side-b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.at-diff-static-name {
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.at-diff-root-sel {
+  width: 96px !important;
+  flex-shrink: 0;
+}
+
+.at-diff-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.at-diff-badge.is-a,
+.at-diff-pill.is-a,
+.at-diff-cell.is-a {
+  background: color-mix(in srgb, var(--accent-gold) 24%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 65%, transparent);
+  color: var(--text-primary);
+}
+
+.at-diff-badge.is-b,
+.at-diff-pill.is-b,
+.at-diff-cell.is-b {
+  background: color-mix(in srgb, var(--accent-compare, #8b5cf6) 24%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-compare, #8b5cf6) 65%, transparent);
+  color: var(--text-primary);
+}
+
+.at-diff-pill.is-shared,
+.at-diff-cell.is-shared {
+  background: color-mix(in srgb, #2fa872 22%, transparent);
+  border: 1px solid color-mix(in srgb, #2fa872 58%, transparent);
+  color: var(--text-primary);
+}
+
+.at-diff-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.at-diff-cell {
+  min-width: 34px;
+  padding: 5px 6px;
+  border-radius: 999px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.at-diff-cell.is-empty {
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  opacity: 0.42;
+}
+
+.at-diff-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.at-diff-legend,
+.at-diff-shifts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.at-diff-pill,
+.at-diff-shift-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+}
+
+.at-diff-shift-chip {
+  background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+}
+
+.at-diff-shift-chip strong {
+  color: var(--accent-gold);
+}
+
+/* Gravador Rápido de Riffs & Motivos */
+.riff-recorder-dock:not([hidden]) {
+  max-width: 1040px;
+  width: 100%;
+  margin: 6px auto 2px;
+  padding: 12px 16px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.at-riff-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.at-riff-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+}
+
+.at-riff-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.at-riff-controls .is-recording {
+  background: rgba(214, 58, 58, 0.24) !important;
+  border-color: rgba(235, 92, 92, 0.78) !important;
+  color: var(--text-primary) !important;
+}
+
+.at-riff-bpm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+}
+
+.at-riff-bpm input[type="range"] {
+  width: 68px;
+  accent-color: var(--accent-gold);
+}
+
+.at-riff-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.at-riff-step {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+  padding: 5px 9px;
+  border-radius: 12px !important;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.at-riff-step strong {
+  font-size: 0.8rem;
+}
+
+.at-riff-step small {
+  font-size: 0.66rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.at-riff-step.is-playing {
+  border-color: var(--accent-gold);
+  background: color-mix(in srgb, var(--accent-gold) 24%, var(--bg-panel));
+}
+
+@media (max-width: 780px) {
+  .at-diff-selectors {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* === SAYR_STAGE3_ASSIGNMENT_MIDI_V108 === */
+/* Faixa de Missão da Tarefa (Modo Aluno) acima do braço */
+.at-assignment-banner:not([hidden]) {
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto 8px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--accent-gold) 10%, var(--bg-elevated));
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 45%, var(--border-subtle));
+  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.at-asg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.at-asg-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.at-asg-title-wrap strong {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.18rem;
+  color: var(--text-primary);
+}
+
+.at-asg-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.at-asg-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.at-asg-modal-card {
+  width: min(640px, calc(100vw - 24px)) !important;
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+}
+
+.at-asg-modal-card textarea {
+  width: 100%;
+  border-radius: 16px !important;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--bg-control) 65%, transparent);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.84rem;
+}
+
+.at-asg-context-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-gold) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 42%, transparent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}

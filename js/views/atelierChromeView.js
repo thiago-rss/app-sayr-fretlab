@@ -18,6 +18,9 @@ import {
 } from '../state/store.js';
 import { toggleScalePlayback } from './deckPanelsView.js';
 import { setSetlistDrawerOpen } from './stageSetlistView.js';
+import { CAGED_FORMS } from '../core/fingeringSystems.js';
+import { isRiffRecorderOpen, setRiffRecorderOpen } from './riffRecorderView.js';
+import { setAssignmentModalOpen } from './assignmentView.js';
 import { STUDY_LESSONS } from '../core/studyGuide.js';
 
 const POSITION_PRESETS = Object.freeze([
@@ -46,6 +49,8 @@ const STUDIO_TOOLS_MENU = Object.freeze([
   { tab: 'ear', ico: 'headphones', pt: 'Treino Auditivo', en: 'Ear Trainer' },
   { tab: 'glossary', ico: 'book', pt: 'Glossário Interativo', en: 'Interactive Glossary' },
   { tab: 'line', ico: 'mic', pt: 'Afinador & Line Mode (DI)', en: 'Tuner & Line Mode (DI)' },
+  { action: 'riff', ico: 'note', pt: 'Gravador de Riffs & Motivos', en: 'Riff & Motif Recorder' },
+  { action: 'assignment', ico: 'grad', pt: 'Criar Tarefa (Professor)', en: 'Create Assignment (Teacher)' },
   { action: 'setlist', ico: 'guitar', pt: 'Setlist de Palco (Pedal BT)', en: 'Stage Setlist (BT Pedal)' }
 ]);
 
@@ -152,15 +157,37 @@ export function renderAtelierChrome(state) {
     }
   }
 
-  // 2. Chaves de Posição acima do braço (I · 0–5 | II · 5–10 | III · 10–15)
+  // 2. Chaves de Posição + Sistemas 3NPS & CAGED acima do braço
   const posStrip = document.getElementById('atelierPosStrip');
   if (posStrip) {
-    const isPos = state.fretWindowOn;
-    posStrip.innerHTML = `
-      ${POSITION_PRESETS.map((p) => {
+    const fSys = state.fingeringSystem || 'none';
+    const isPos = state.fretWindowOn && fSys === 'none';
+    const shapeIdx = Number(state.fingeringShapeIdx || 0);
+
+    let shapePillsHtml = '';
+    if (fSys === '3nps') {
+      const count = Math.max(3, Math.min(8, scale.intervalsQ.length));
+      shapePillsHtml = Array.from({ length: count }, (_, idx) => `
+        <button type="button" class="atelier-pos-pill ${shapeIdx % count === idx ? 'is-active' : ''}" data-fing-shape="${idx}">3NPS · P${idx + 1}</button>
+      `).join('');
+    } else if (fSys === 'caged') {
+      shapePillsHtml = CAGED_FORMS.map((letter, idx) => `
+        <button type="button" class="atelier-pos-pill ${shapeIdx % 5 === idx ? 'is-active' : ''}" data-fing-shape="${idx}">CAGED · ${letter}</button>
+      `).join('');
+    } else {
+      shapePillsHtml = POSITION_PRESETS.map((p) => {
         const active = isPos && state.fretWindowStart === p.start;
         return `<button type="button" class="atelier-pos-pill ${active ? 'is-active' : ''}" data-pos-id="${p.id}" data-start="${p.start}" data-span="${p.span}">${isEn ? p.labelEn : p.labelPt}</button>`;
-      }).join('')}
+      }).join('');
+    }
+
+    posStrip.innerHTML = `
+      <div class="atelier-sys-switch" role="group" aria-label="Sistema de Digitação">
+        <button type="button" class="atelier-sys-btn ${fSys === 'none' ? 'is-active' : ''}" data-fing-sys="none">${isEn ? 'Positions' : 'Posições'}</button>
+        <button type="button" class="atelier-sys-btn ${fSys === '3nps' ? 'is-active' : ''}" id="btnSys3nps" data-fing-sys="3nps">3NPS</button>
+        <button type="button" class="atelier-sys-btn ${fSys === 'caged' ? 'is-active' : ''}" id="btnSysCaged" data-fing-sys="caged">CAGED</button>
+      </div>
+      ${shapePillsHtml}
       <button type="button" class="atelier-pos-play" id="btnAtelierPosPlay" title="${isEn ? 'Play Scale' : 'Tocar Escala'}" aria-label="Play Scale">${state.isPlayingScale ? '■' : '▶'}</button>
     `;
 
@@ -174,12 +201,36 @@ export function renderAtelierChrome(state) {
           toggleScalePlayback(getState());
           return;
         }
+        const sysBtn = /** @type {HTMLElement | null} */ (target.closest('button[data-fing-sys]'));
+        if (sysBtn) {
+          const nextSys = sysBtn.dataset.fingSys || 'none';
+          const st = getState();
+          if (nextSys === 'none') {
+            setState({ fingeringSystem: 'none' });
+          } else {
+            setState({
+              fingeringSystem: nextSys,
+              fingeringShapeIdx: 0,
+              fretDisplayMode: st.fretDisplayMode === 'clean' ? 'full' : (nextSys === '3nps' ? 'full' : 'octave'),
+              fretWindowOn: false,
+              fretZoomOverride: nextSys === '3nps' ? 22 : 12
+            });
+          }
+          return;
+        }
+        const shapeBtn = /** @type {HTMLElement | null} */ (target.closest('button[data-fing-shape]'));
+        if (shapeBtn) {
+          const idx = Number(shapeBtn.dataset.fingShape) || 0;
+          setState({ fingeringShapeIdx: idx });
+          return;
+        }
         const posBtn = /** @type {HTMLElement | null} */ (target.closest('button[data-pos-id]'));
         if (!posBtn) return;
         const start = Number(posBtn.dataset.start) || 0;
         const span = Number(posBtn.dataset.span) || 5;
         const zoomNeeded = start + span > 12 ? 22 : 12;
         setState({
+          fingeringSystem: 'none',
           fretDisplayMode: 'position',
           fretWindowOn: true,
           fretWindowStart: start,
@@ -227,6 +278,7 @@ export function renderAtelierChrome(state) {
         <button type="button" class="atelier-clarity-chip ${state.fretDisplayMode === 'full' ? 'is-active' : ''}" data-clarity="full">0–22</button>
         <span class="atelier-clarity-sep" aria-hidden="true"></span>
         <button type="button" class="atelier-clarity-chip ${state.notationOpen ? 'is-active' : ''}" data-dock-act="toggleNotation">${iconSvg('staff', 13)} ${isEn ? 'Staff' : 'Pauta'}</button>
+        <button type="button" class="atelier-clarity-chip ${isRiffRecorderOpen() ? 'is-active' : ''}" id="btnClarityRiff" data-dock-act="toggleRiff">${iconSvg('note', 13)} ${isEn ? 'Riff Rec' : 'Riffs'}</button>
         <div class="atelier-tools-anchor">
           <button type="button" class="atelier-clarity-chip ${toolsMenuOpen || (isOpen && auxTool) ? 'is-active' : ''}" id="btnAtelierTools" data-dock-act="toggleTools" aria-expanded="${toolsMenuOpen}">
             ${iconSvg('sliders', 13)} ${isEn ? 'Tools' : 'Ferramentas'} ▾
@@ -271,7 +323,7 @@ export function renderAtelierChrome(state) {
         const clarityBtn = /** @type {HTMLElement | null} */ (target.closest('button[data-clarity]'));
         if (clarityBtn) {
           toolsMenuOpen = false;
-          setState(resolveFretDisplayPatch(clarityBtn.dataset.clarity, st));
+          setState({ ...resolveFretDisplayPatch(clarityBtn.dataset.clarity, st), fingeringSystem: 'none' });
           return;
         }
 
@@ -310,6 +362,14 @@ export function renderAtelierChrome(state) {
           renderAtelierChrome(getState());
         } else if (act === 'closeTools') {
           toolsMenuOpen = false;
+          renderAtelierChrome(getState());
+        } else if (act === 'riff' || act === 'toggleRiff') {
+          toolsMenuOpen = false;
+          setRiffRecorderOpen(!isRiffRecorderOpen());
+          renderAtelierChrome(getState());
+        } else if (act === 'assignment') {
+          toolsMenuOpen = false;
+          setAssignmentModalOpen(true);
           renderAtelierChrome(getState());
         } else if (act === 'setlist') {
           toolsMenuOpen = false;

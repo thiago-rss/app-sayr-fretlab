@@ -82,6 +82,14 @@ export function renderHeaderMenuDrawer(state) {
           </span>
         </button>
 
+        <button type="button" class="hm-tile" id="btnOpenAssignmentMenu" data-hm-action="openAssignment">
+          <span class="hm-tile-icon">${iconSvg('grad', 17)}</span>
+          <span class="hm-tile-text">
+            <strong>${state.lang === 'en' ? 'Create Assignment' : 'Criar Tarefa (Professor)'}</strong>
+            <small>${state.lang === 'en' ? 'Share .sayrpack or link' : 'Exportar .sayrpack ou link'}</small>
+          </span>
+        </button>
+
         <button type="button" class="hm-tile" id="btnOpenSetlistMenu" data-hm-action="openSetlist">
           <span class="hm-tile-icon">${iconSvg('guitar', 17)}</span>
           <span class="hm-tile-text">

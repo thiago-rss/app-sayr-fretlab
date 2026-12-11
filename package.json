@@ -1,14 +1,19 @@
 {
   "name": "sayr-fretlab",
-  "version": "10.5.0",
+  "version": "11.0.0",
   "private": true,
   "type": "module",
-  "description": "Sayr FretLab — Atelier Edition (v10.5.0: 4 Focused Compartmental Popovers, Zero Nested Scrollbars, Oud Visualizer Parity & 16 Sculptural Forms)",
+  "description": "Sayr FretLab — Atelier Edition (v11.0.0): Sculptural 6/7/8-String Modal & Microtonal Guitar Studio with 16 Themes/Forms, 3NPS/CAGED, Chord Builder, Modal Diff A/B, Riff Recorder, Web MIDI/MPE, AudioWorklet DSP & Sayr Hub",
   "scripts": {
     "check": "node scripts/check.mjs",
     "test:integrity": "node scripts/check.mjs",
     "test:smoke": "node scripts/smoke-browser.mjs",
     "test:all": "node scripts/check.mjs && node scripts/smoke-browser.mjs",
     "serve": "python3 -m http.server 8080"
+  },
+  "homepage": "https://thiago-rss.github.io/app-sayr-fretlab/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thiago-rss/app-sayr-fretlab.git"
   }
 }

@@ -35,6 +35,9 @@ import {
   setState
 } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
+import { midiMpeBridge } from '../audio/midiMpeBridge.js';
+import { isAudioWorkletCapable } from '../audio/workletPitchBridge.js';
+import { GUITAR_ARTISTIC_FORMS } from './guitarFormRenderer.js';
 import { startLineMode } from './lineModeView.js';
 import { toggleRhythmPlayback } from './rhythmView.js';
 import { showToast } from './toastView.js';
@@ -43,7 +46,8 @@ import { showToast } from './toastView.js';
 const popUi = {
   fineTuneOpen: false,
   atlasOpen: false,
-  fxOpen: false
+  fxOpen: false,
+  midiOpen: false
 };
 
 function groupScalesBySubfamily(scales, lang) {
@@ -391,6 +395,15 @@ export function renderDeckPanel(state) {
           </div>
         </div>
 
+        <div class="at-field">
+          <label for="selArtisticForm">${isEn ? 'Instrument Artistic Form' : 'Forma Artística do Instrumento'}</label>
+          <select id="selArtisticForm">
+            <option value="auto" ${(!state.artisticFormPref || state.artisticFormPref === 'auto') ? 'selected' : ''}>${isEn ? 'Automatic (follow active theme)' : 'Automática (acompanhar tema ativo)'}</option>
+            ${GUITAR_ARTISTIC_FORMS.map((f) => `<option value="${f.id}" ${state.artisticFormPref === f.id ? 'selected' : ''}>${escapeHtml(isEn ? f.nameEn : f.namePt)}</option>`).join('')}
+          </select>
+        </div>
+
+
         <div class="at-pop-section">
           <span class="at-section-kicker">${isEn ? 'LAYERS & ERGONOMICS' : 'CAMADAS & ERGONOMIA'}</span>
           <div class="at-chip-wrap" style="margin-top:8px">
@@ -400,6 +413,7 @@ export function renderDeckPanel(state) {
             <button type="button" class="btn-mini ${state.voicingOverlayOn ? 'active-mini' : ''}" data-action="toggleVoicingOverlay">${iconSvg('note', 13)} Voicings</button>
             <button type="button" class="btn-mini ${state.scalaOverlayOn ? 'active-mini' : ''}" data-action="toggleScalaOverlay">${iconSvg('flask', 13)} Scala (.scl)</button>
             <button type="button" class="btn-mini ${state.leftHanded ? 'active-mini' : ''}" data-action="toggleLeftHand">${state.leftHanded ? (isEn ? 'Left-Handed' : 'Canhoto') : (isEn ? 'Right-Handed' : 'Destro')}</button>
+            <button type="button" class="btn-mini ${state.colorblindMode ? 'active-mini' : ''}" id="btnToggleColorblind" data-action="toggleColorblind">${iconSvg('eye', 13)} ${isEn ? 'Colorblind Shapes' : 'Formas & Daltonismo'}</button>
           </div>
         </div>
 
@@ -439,6 +453,43 @@ export function renderDeckPanel(state) {
       { id: 'acoustic', pt: 'Acústico', en: 'Acoustic' },
       { id: 'swell', pt: 'Ambient', en: 'Ambient' }
     ];
+
+    const midiSt = midiMpeBridge.getStatus();
+    const workletCapable = isAudioWorkletCapable();
+    const midiBody = popUi.midiOpen ? `
+      <div class="at-accordion-body" id="atMidiBody">
+        <div class="at-section-row" style="margin-bottom:10px">
+          <span class="soft-tag">${midiSt.connected ? (isEn ? 'Web MIDI Connected' : 'Web MIDI Conectado') : (midiSt.supported ? (isEn ? 'Disconnected' : 'Desconectado') : 'Web MIDI N/A')}</span>
+          <div class="pill-row">
+            <button type="button" class="btn-mini ${midiSt.connected ? 'active-mini' : ''}" data-action="midiConnect">${iconSvg('cable', 13)} ${midiSt.connected ? (isEn ? 'Reconnect' : 'Reconectar') : (isEn ? 'Connect MIDI' : 'Conectar MIDI')}</button>
+            <button type="button" class="btn-mini" data-action="midiTestNote" ${midiSt.connected && midiSt.selectedOutputId ? '' : 'disabled'}>${isEn ? 'Test Note' : 'Testar Nota'}</button>
+          </div>
+        </div>
+        ${midiSt.error ? `<p class="empty-hint" style="margin-bottom:8px">${escapeHtml(midiSt.error)}</p>` : ''}
+        <div class="at-pop-grid-2" style="margin-bottom:10px">
+          <div class="at-field">
+            <label for="selMidiOut">${isEn ? 'MIDI Output (MPE)' : 'Saída MIDI (MPE)'}</label>
+            <select id="selMidiOut">
+              <option value="">${midiSt.outputs.length ? (isEn ? 'Off' : 'Desativada') : (isEn ? 'No MIDI outputs' : 'Nenhuma saída MIDI')}</option>
+              ${midiSt.outputs.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === midiSt.selectedOutputId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="at-field">
+            <label for="selMidiIn">${isEn ? 'MIDI Input (Controller)' : 'Entrada MIDI (Controlador)'}</label>
+            <select id="selMidiIn">
+              <option value="">${midiSt.inputs.length ? (isEn ? 'Off' : 'Desativada') : (isEn ? 'No MIDI inputs' : 'Nenhuma entrada MIDI')}</option>
+              ${midiSt.inputs.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === midiSt.selectedInputId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="at-chip-wrap">
+          <button type="button" class="btn-mini ${midiSt.mpeEnabled ? 'active-mini' : ''}" id="btnToggleMpeMode" data-action="midiToggleMpe">MPE (Ch 2–16): ${midiSt.mpeEnabled ? 'ON' : 'OFF'}</button>
+          <button type="button" class="btn-mini ${midiSt.bendRangeSemitones === 2 ? 'active-mini' : ''}" data-action="midiBendRange" data-val="2">Bend ±2st</button>
+          <button type="button" class="btn-mini ${midiSt.bendRangeSemitones === 48 ? 'active-mini' : ''}" data-action="midiBendRange" data-val="48">MPE ±48st</button>
+          <button type="button" class="btn-mini ${midiSt.inputThruAudio ? 'active-mini' : ''}" data-action="midiToggleThru">MIDI Thru: ${midiSt.inputThruAudio ? 'ON' : 'OFF'}</button>
+        </div>
+      </div>
+    ` : '';
 
     const fxBody = popUi.fxOpen ? `
       <div class="at-accordion-body">
@@ -503,6 +554,14 @@ export function renderDeckPanel(state) {
         </div>
 
         <div class="at-accordion">
+          <button type="button" class="at-accordion-trigger" id="btnToggleMidi" data-action="toggleMidi" aria-expanded="${popUi.midiOpen}">
+            <span>${iconSvg('cable', 14)} ${isEn ? 'Web MIDI / MPE & Low-Latency DSP' : 'Web MIDI / MPE & DSP Baixa Latência'} · <small class="mono-tag">${workletCapable ? 'AudioWorklet' : 'Analyser'}</small></span>
+            <span>${popUi.midiOpen ? '▴' : '▾'}</span>
+          </button>
+          ${midiBody}
+        </div>
+
+        <div class="at-accordion">
           <button type="button" class="at-accordion-trigger" id="btnToggleFx" data-action="toggleFx" aria-expanded="${popUi.fxOpen}">
             <span>${iconSvg('sliders', 14)} ${isEn ? 'Studio Effects (Reverb · Delay · Tremolo)' : 'Efeitos de Estúdio (Reverb · Delay · Tremolo)'}</span>
             <span>${popUi.fxOpen ? '▴' : '▾'}</span>
@@ -550,6 +609,14 @@ export function renderDeckPanel(state) {
       setState({ fretOrientationMode: val, fretZoomOverride: null });
     } else if (id === 'selMicroMode') {
       setState({ microMode: val });
+    } else if (id === 'selArtisticForm') {
+      setState({ artisticFormPref: val || 'auto' });
+    } else if (id === 'selMidiOut') {
+      midiMpeBridge.setOutputPort(val);
+      renderDeckPanel(st);
+    } else if (id === 'selMidiIn') {
+      midiMpeBridge.setInputPort(val);
+      renderDeckPanel(st);
     }
   };
 
@@ -602,6 +669,23 @@ export function renderDeckPanel(state) {
       renderDeckPanel(st);
     } else if (action === 'toggleFx') {
       popUi.fxOpen = !popUi.fxOpen;
+      renderDeckPanel(st);
+    } else if (action === 'toggleMidi') {
+      popUi.midiOpen = !popUi.midiOpen;
+      renderDeckPanel(st);
+    } else if (action === 'midiConnect') {
+      midiMpeBridge.connect().then(() => renderDeckPanel(getState()));
+    } else if (action === 'midiTestNote') {
+      midiMpeBridge.sendNoteQ(96 + mod24(st.rootQ), { durationSec: 0.7, velocity: 0.8 });
+      showToast('MIDI MPE Note enviada', 'info');
+    } else if (action === 'midiToggleMpe') {
+      midiMpeBridge.setConfig({ mpeEnabled: !midiMpeBridge.mpeEnabled });
+      renderDeckPanel(st);
+    } else if (action === 'midiBendRange') {
+      midiMpeBridge.setConfig({ bendRangeSemitones: Number(btn.getAttribute('data-val')) || 2 });
+      renderDeckPanel(st);
+    } else if (action === 'midiToggleThru') {
+      midiMpeBridge.setConfig({ inputThruAudio: !midiMpeBridge.inputThruAudio });
       renderDeckPanel(st);
     } else if (action === 'openLiveTuner') {
       setState({ deckCompartment: null });
@@ -658,6 +742,8 @@ export function renderDeckPanel(state) {
       applyTuningById(btn.getAttribute('data-id'));
     } else if (action === 'toggleLeftHand') {
       setState({ leftHanded: !st.leftHanded });
+    } else if (action === 'toggleColorblind') {
+      setState({ colorblindMode: !st.colorblindMode });
     } else if (action === 'fwToggle') {
       const nextMode = st.fretWindowOn ? 'octave' : 'position';
       setState(resolveFretDisplayPatch(nextMode, st));

@@ -3,7 +3,7 @@
   "scope": "./",
   "name": "Sayr FretLab — Modal Guitar Lab (Sayr Audio Labs)",
   "short_name": "Sayr FretLab",
-  "description": "Laboratório PWA offline-first da Sayr Audio Labs para guitarra elétrica 6/7/8 cordas: experimentação modal, microtonal (24-TET & Scala .scl), scordatura, tensão física, harmonia não-tercial, MIDI/MusicXML, .sayrpack e escuta ao vivo YIN.",
+  "description": "Sayr FretLab (Atelier Edition v11.0.0) — Estúdio PWA offline-first da Sayr Audio Labs para guitarra 6/7/8 cordas: 24-TET & Scala .scl, 3NPS/CAGED, Construtor de Acordes, Comparador A/B, Gravador de Riffs, Web MIDI/MPE, AudioWorklet YIN, Luthieria A/B e .sayrpack.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
