@@ -14,6 +14,7 @@ import { t } from '../core/i18n.js';
 import { iconSvg } from '../core/uiIcons.js';
 import { escapeHtml } from '../core/securityGuard.js';
 import { buildEvolutionSparklineSvg, loadStudyHistory, recordStudyEvent } from '../core/studyProgressLog.js';
+import { getSrsReviewQueue, recordLessonReview } from '../core/spacedReview.js';
 import { getState, setState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 import { toggleEtudePlayback, stopEtudePlayback } from './etudeView.js';
@@ -266,11 +267,22 @@ export function renderStudyGuideView(state) {
             `).join('')}
           </div>
         </div>
+        <div class="sg-mission-box" id="sgSrsReviewBox">
+          <div class="at-card-kicker">${iconSvg('rhythm', 13)} ${isEn ? 'SPACED REPETITION (SRS)' : 'REVISÃO ESPAÇADA (SRS)'} · ${srsQueue.due.length} ${isEn ? 'due' : 'pendentes'}</div>
+          ${srsQueue.due.length
+            ? `<div class="pill-row" style="flex-wrap:wrap;margin-top:8px">
+                ${srsQueue.due.slice(0, 4).map((it) => `<button type="button" class="btn-mini active-mini" data-sg-action="reviewLesson" data-id="${it.lessonId}">${escapeHtml(isEn ? it.titleEn : it.titlePt)}</button>`).join('')}
+              </div>`
+            : `<p class="empty-hint" style="margin-top:8px">${srsQueue.trackedCount
+                ? (isEn ? `All caught up! Next review in ${srsQueue.upcoming[0]?.daysUntilDue || 1}d.` : `Em dia! Próxima revisão em ${srsQueue.upcoming[0]?.daysUntilDue || 1} dia(s).`)
+                : (isEn ? 'Complete a lesson to activate spaced repetition.' : 'Conclua uma lição para ativar a fila de revisão espaçada.')}</p>`}
+        </div>
       </div>
     `;
   } else {
     // Sub-aba 3: Meu Progresso (barras por nível + histórico sparkline)
     const history = loadStudyHistory();
+    const srsQueue = getSrsReviewQueue(STUDY_LESSONS);
     const earTotal = Number(state.earStats?.total || 0);
     const earAcc = earTotal > 0 ? Math.round((Number(state.earStats.correct || 0) / earTotal) * 100) : 0;
 
@@ -435,6 +447,7 @@ export function renderStudyGuideView(state) {
       if (markedNow) cur.add(id);
       else cur.delete(id);
       if (markedNow) {
+        recordLessonReview(id, 4);
         recordStudyEvent({
           kind: 'lesson_done',
           scaleName: lessonTitle.slice(0, 32),
@@ -456,7 +469,16 @@ export function renderStudyGuideView(state) {
       showToast(isEn ? `Applied: ${lessonTitle}` : `Aplicado no braço: ${lessonTitle}`, 'success');
     } else if (act === 'playExample') {
       playLessonExample(btn.getAttribute('data-id'));
-    } else if (act === 'openTool') {
+    } else if (act === 'reviewLesson') {
+      const rid = btn.getAttribute('data-id');
+      if (rid) {
+        recordLessonReview(rid, 4);
+        sgUi.selectedLessonId = rid;
+        sgUi.subTab = 'guide';
+        applyLessonPreset(rid, null);
+        renderStudyGuideView(getState());
+      }
+        } else if (act === 'openTool') {
       applyLessonPreset(btn.getAttribute('data-id'), btn.getAttribute('data-tool'));
     }
   };

@@ -42,6 +42,7 @@ import { decodeSessionHash } from './core/sessionCodec.js';
 import { guardDeepLinkHash } from './core/securityGuard.js';
 import { renderThemeDrawer, cycleNextTheme, updateThemeHeaderButton } from './views/themeDrawerView.js';
 import { renderHeaderMenuDrawer } from './views/headerMenuView.js';
+import { initHandsFreePedalBridge } from './views/studioUtilitiesModalView.js';
 import { renderAtelierChrome } from './views/atelierChromeView.js';
 import { renderModalComparatorCard } from './views/modalDiffView.js';
 import { onPhraseEventsUpdated, renderRiffRecorderDock } from './views/riffRecorderView.js';
@@ -779,6 +780,7 @@ function boot() {
   bindResponsiveViewportListener();
   initMobilePwaInstall();
   initAudioDeviceWatcher();
+  initHandsFreePedalBridge();
   renderAll(initial);
   registerServiceWorker();
 }

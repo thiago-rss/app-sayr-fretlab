@@ -33,7 +33,12 @@ export const UI_ICONS = Object.freeze({
   fretboard: '<rect x="3" y="6" width="18" height="12" rx="2"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="13" y1="6" x2="13" y2="18"/><line x1="17" y1="6" x2="17" y2="18"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="14" x2="21" y2="14"/>',
   rhythm: '<circle cx="12" cy="12" r="8.5"/><polyline points="12 7 12 12 15.5 14"/>',
   spark: '<path d="M12 3 14.2 9.8 21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/>',
-  warn: '<path d="M12 4 21 19.5H3L12 4Z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="16.8" r="0.7" fill="currentColor" stroke="none"/>'
+  warn: '<path d="M12 4 21 19.5H3L12 4Z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="16.8" r="0.7" fill="currentColor" stroke="none"/>',
+  keyboard: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6.5 10h1.5M10.5 10h1.5M14.5 10h1.5M6.5 14h11"/>',
+  download: '<path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/>',
+  zen: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/>',
+  oud: '<ellipse cx="9.5" cy="14.5" rx="5.5" ry="6.2"/><circle cx="9.5" cy="14" r="1.7"/><path d="M13.5 10.2 20 3.7"/><path d="M18.2 3.2 21 5.9"/>',
+  melograph: '<path d="M4 19.5h16"/><path d="M4 4.5v15"/><path d="M6 15c2.2-5 4.2-6 6-2s3.8 1.5 6-5.5"/>'
 });
 
 /**

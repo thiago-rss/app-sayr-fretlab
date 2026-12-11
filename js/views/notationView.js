@@ -8,6 +8,8 @@ import { t } from '../core/i18n.js';
 import { getActiveScale, getActiveVoicing, getState, setState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 import { exportEventsToMidi, exportEventsToMusicXML, triggerFileDownload } from '../core/exportEngine.js';
+import { parseMusicXml24Tet } from '../core/musicXmlImporter.js';
+import { showToast } from './toastView.js';
 import { highlightFretboardEtudeEvent } from './fretboardView.js';
 
 function computeNotationSvgH(numStrings) {
@@ -187,6 +189,8 @@ export function renderNotationPanel(state) {
       ${phraseBtns}
       <button type="button" class="btn-mini" data-not-action="exportMidi" ${hasExportable ? '' : 'disabled'}>${t(state.lang, 'exportMidiBtn')}</button>
       <button type="button" class="btn-mini" data-not-action="exportXml" ${hasExportable ? '' : 'disabled'}>${t(state.lang, 'exportXmlBtn')}</button>
+      <button type="button" class="btn-mini" data-not-action="importXml">${state.lang === 'en' ? 'Import XML' : 'Importar XML'}</button>
+      <input type="file" id="inpImportMusicXml" accept=".musicxml,.xml,application/xml,text/xml" hidden />
       <button type="button" class="btn-mini" data-not-action="closeNotation" aria-label="Close">✕</button>
     </div>
   `;
@@ -340,6 +344,26 @@ export function renderNotationPanel(state) {
       setState({ notationOpen: false });
     } else if (act === 'clearPhrase') {
       setState({ phraseEvents: [] });
+    } else if (act === 'importXml') {
+      const inp = /** @type {HTMLInputElement | null} */ (panel.querySelector('#inpImportMusicXml'));
+      if (inp) {
+        inp.onchange = () => {
+          const file = inp.files?.[0];
+          if (!file) return;
+          file.text().then((txt) => {
+            const cur = getState();
+            const parsed = parseMusicXml24Tet(txt, cur.customStringsQ);
+            if (!parsed.ok) {
+              showToast(cur.lang === 'en' ? 'Invalid MusicXML file' : 'Arquivo MusicXML inválido', 'warn');
+              return;
+            }
+            setState({ phraseEvents: parsed.events, notationMode: 'phrase', notationOpen: true });
+            showToast(cur.lang === 'en' ? `Imported ${parsed.events.length} notes (${parsed.title})` : `Importadas ${parsed.events.length} notas (${parsed.title})`, 'success');
+          }).catch(() => {});
+          inp.value = '';
+        };
+        inp.click();
+      }
     } else if (act === 'exportMidi' || act === 'exportXml') {
       const st = getState();
       const events = collectActiveNotationEvents(st);

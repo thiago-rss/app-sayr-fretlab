@@ -83,7 +83,14 @@ const CORE_ASSETS = [
   './js/views/etudeView.js',
   './js/views/rhythmView.js',
   './js/views/tensionView.js',
-  './js/views/dossierView.js'
+  './js/views/dossierView.js',
+  './js/core/musicXmlImporter.js',
+  './js/core/spacedReview.js',
+  './js/core/rhythmTransport.js',
+  './js/core/handsFreePedal.js',
+  './js/core/improvArcEngine.js',
+  './js/core/manualContent.js',
+  './js/views/studioUtilitiesModalView.js'
 ];
 
 self.addEventListener('install', (event) => {

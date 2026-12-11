@@ -9,6 +9,10 @@ import { lcm } from '../core/theory24.js';
 import { t } from '../core/i18n.js';
 import { getActiveRhythm, getState, setState } from '../state/store.js';
 import { rhythmEngine } from '../audio/rhythmEngine.js';
+import { createTapTempoTracker, createSpeedTrainer } from '../core/rhythmTransport.js';
+
+const tapTracker = createTapTempoTracker({ minBpm: 48, maxBpm: 200 });
+const speedTrainer = createSpeedTrainer({ enabled: false, stepBpm: 4, everyCycles: 2, targetBpm: 140 });
 
 const HIT_CYCLE = ['D', 'T', 'K', '-'];
 const POLY_CHOICES = [3, 4, 5, 6, 7, 9, 11];
@@ -59,7 +63,11 @@ export function renderRhythmView(state) {
           </select>
         </div>
 
-        <button type="button" class="btn-mini" data-r-action="resetPattern">${t(state.lang, 'rhythmResetPattern')}</button>
+        <button type="button" class="btn-mini" data-r-action="tapTempo">Tap BPM</button>
+        <button type="button" class="btn-mini ${speedTrainer.getConfig().enabled ? 'active-mini' : ''}" data-r-action="toggleSpeedTrainer">
+          ${isEn ? 'Speed Trainer' : 'Speed Trainer'} ${speedTrainer.getConfig().enabled ? ('+' + speedTrainer.getConfig().stepBpm + '->' + speedTrainer.getConfig().targetBpm) : 'OFF'}
+        </button>
+                <button type="button" class="btn-mini" data-r-action="resetPattern">${t(state.lang, 'rhythmResetPattern')}</button>
       </div>
 
       <p class="rhythm-note">${isEn ? activeRhythm.noteEn : activeRhythm.notePt}</p>
@@ -140,7 +148,18 @@ export function renderRhythmView(state) {
         rhythmId: nextR.id,
         rhythmSteps: keep ? state.rhythmSteps : [...nextR.steps]
       });
-    } else if (act === 'resetPattern') {
+    } else if (act === 'tapTempo') {
+      const nextBpm = tapTracker.tap(Date.now());
+      if (nextBpm) {
+        setState({ rhythmBpm: nextBpm });
+        updateRhythmBadge(getState());
+      }
+    } else if (act === 'toggleSpeedTrainer') {
+      const cfg = speedTrainer.getConfig();
+      const target = Math.min(200, Math.max(state.rhythmBpm + 20, cfg.targetBpm));
+      speedTrainer.update({ enabled: !cfg.enabled, targetBpm: target });
+      renderRhythmView(getState());
+        } else if (act === 'resetPattern') {
       const r = getActiveRhythm();
       setState({ rhythmSteps: [...r.steps] });
     } else if (act === 'cycleStep') {
@@ -218,6 +237,14 @@ export function toggleRhythmPlayback() {
     },
     (mainStep, polyStep) => {
       highlightRhythmStep(mainStep, polyStep);
+      if (mainStep === 0) {
+        const cur = getState();
+        const bumped = speedTrainer.onCycleComplete(cur.rhythmBpm);
+        if (bumped && bumped !== cur.rhythmBpm) {
+          setState({ rhythmBpm: bumped });
+          updateRhythmBadge(getState());
+        }
+      }
     }
   );
 }
