@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-fretlab-v11.1.0';
+const CACHE_NAME = 'sayr-fretlab-v11.2.0';
 
 const CORE_ASSETS = [
   './',

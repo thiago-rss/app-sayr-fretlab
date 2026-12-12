@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -69,12 +70,14 @@ function startStaticServer() {
 
 function launchChrome(bin) {
   return new Promise((resolve, reject) => {
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sayr-fret-smoke-'));
     const args = [
-      '--headless=new',
-      '--disable-gpu',
-      '--no-sandbox',
-      '--disable-dev-shm-usage',
-      '--remote-debugging-port=0',
+        '--headless=new',
+        '--disable-gpu',
+        '--no-sandbox',
+        '--disable-dev-shm-usage',
+        `--user-data-dir=${userDataDir}`,
+        '--remote-debugging-port=0',
       '--window-size=1366,840',
       'about:blank'
     ];
@@ -90,7 +93,7 @@ function launchChrome(bin) {
       const m = stderrBuf.match(/DevTools listening on (ws:\/\/127\.0\.0\.1:(\d+)\/[^\s]+)/);
       if (m) {
         clearTimeout(timeout);
-        resolve({ proc, debugPort: Number(m[2]) });
+        resolve({ proc, debugPort: Number(m[2]), userDataDir });
       }
     });
     proc.on('error', (err) => {
@@ -161,7 +164,7 @@ async function connectPageCdp(debugPort) {
 async function main() {
   const chromeBin = findChromeBinary();
   const { server, url } = await startStaticServer();
-  const { proc, debugPort } = await launchChrome(chromeBin);
+  const { proc, debugPort, userDataDir } = await launchChrome(chromeBin);
   let cdp = null;
 
   try {
@@ -238,9 +241,7 @@ async function main() {
     // 2B. 16 Abstract Themes & 4 Architectures (data-shape) E2E
     const themeFlow = await cdp.evalJs(`(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      document.getElementById('btnHeaderMenu')?.click();
-      await wait(180);
-      document.querySelector('#headerMenuDrawer button[data-hm-action="openThemes"]')?.click();
+      document.getElementById('btnTopTheme')?.click();
       await wait(180);
       const count16 = document.querySelectorAll('#themeDrawer .sayr-theme-card').length;
       document.querySelector('#themeDrawer button[data-id="fez_ivory"]')?.click();
@@ -821,6 +822,7 @@ async function main() {
   } finally {
     try { cdp?.ws?.close(); } catch {}
     try { proc.kill('SIGTERM'); } catch {}
+    try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
     server.close();
   }
 }

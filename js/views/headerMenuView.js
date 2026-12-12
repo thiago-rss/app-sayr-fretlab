@@ -13,6 +13,15 @@ import { cycleNextTheme } from './themeDrawerView.js';
 import { isPwaInstallAvailable, triggerPwaInstall } from './mobileNavView.js';
 import { openStudioUtilityModal } from './studioUtilitiesModalView.js';
 
+const FRET_MENU_COPY = {
+  pt: { langSec: 'Idioma', viewSec: 'Visual & Sessão', studioSec: 'Estúdio & Ajuda', assign: 'Criar Tarefa (Professor)', improv: 'Improviso', pedal: 'Pedal MIDI', manual: 'Manual', tutorial: 'Tutorial', shortcuts: 'Atalhos (?)', diag: 'Diagnóstico' },
+  en: { langSec: 'Language', viewSec: 'View & Session', studioSec: 'Studio & Help', assign: 'Create Assignment', improv: 'Improv Coach', pedal: 'MIDI Pedal', manual: 'Manual', tutorial: 'Tutorial', shortcuts: 'Shortcuts (?)', diag: 'Diagnostics' },
+  es: { langSec: 'Idioma', viewSec: 'Vista y Sesión', studioSec: 'Estudio y Ayuda', assign: 'Crear Tarea (Profesor)', improv: 'Improvisación', pedal: 'Pedal MIDI', manual: 'Manual', tutorial: 'Tutorial', shortcuts: 'Atajos (?)', diag: 'Diagnóstico' },
+  fr: { langSec: 'Langue', viewSec: 'Vue et Session', studioSec: 'Studio et Aide', assign: 'Créer un Devoir', improv: 'Improvisation', pedal: 'Pédale MIDI', manual: 'Manuel', tutorial: 'Tutoriel', shortcuts: 'Raccourcis (?)', diag: 'Diagnostic' },
+  ar: { langSec: 'اللغة', viewSec: 'العرض والجلسة', studioSec: 'الاستوديو والمساعدة', assign: 'إنشاء واجب (أستاذ)', improv: 'مدرب التقسيم', pedal: 'دواسة MIDI', manual: 'الدليل', tutorial: 'جولة سريعة', shortcuts: 'الاختصارات (?)', diag: 'التشخيص' },
+  tr: { langSec: 'Dil', viewSec: 'Görünüm ve Oturum', studioSec: 'Stüdyo ve Yardım', assign: 'Ödev Oluştur (Öğretmen)', improv: 'Doğaçlama', pedal: 'MIDI Pedal', manual: 'Kılavuz', tutorial: 'Eğitim', shortcuts: 'Kısayollar (?)', diag: 'Tanılama' }
+};
+
 export function renderHeaderMenuDrawer(state) {
   const btn = document.getElementById('btnHeaderMenu');
   if (btn) {
@@ -32,188 +41,108 @@ export function renderHeaderMenuDrawer(state) {
 
   const th = getThemeById(state.theme);
   const isEn = state.lang === 'en';
+  const mc = FRET_MENU_COPY[state.lang] || FRET_MENU_COPY.pt;
   const themeName = isEn ? th.nameEn : th.namePt;
   const canInstall = isPwaInstallAvailable();
   const oudUrl = buildOudHubUrl(state);
   const meloUrl = buildMelographHubUrl(state);
 
   drawer.innerHTML = `
-    <div class="panel header-menu-panel">
-      <div class="compartment-head">
+    <div class="panel header-menu-panel sayr-unified-menu">
+      <div class="sayr-pop-top">
         <span class="control-label">${t(state.lang, 'headerMenuTitle')}</span>
-        <button type="button" class="btn-mini" data-hm-action="close">${t(state.lang, 'compClose')}</button>
+        <button type="button" class="btn-mini sayr-pop-close" data-hm-action="close" aria-label="${t(state.lang, 'compClose')}">✕</button>
       </div>
 
-      <div class="hm-section-label">${isEn ? 'Studio & Study' : 'Estúdio & Estudo'}</div>
-      <div class="header-menu-grid">
-        <button type="button" class="hm-tile" data-hm-action="openPalette">
-          <span class="hm-tile-icon">${iconSvg('search', 16)}</span>
-          <span class="hm-tile-text">
-            <strong>${t(state.lang, 'cpBtnHeader')}</strong>
-            <small>${t(state.lang, 'hmPaletteSub')}</small>
-          </span>
-        </button>
+      <div class="hm-section-label">${mc.langSec}</div>
+      <div class="sayr-lang-pills-6" role="group" aria-label="Language (6)">
+        ${SUPPORTED_LANGS.map((code) => `<button type="button" class="sayr-lang-pill-btn ${state.lang === code ? 'is-active' : ''}" data-hm-lang="${code}" title="${LANG_META[code].native}">${LANG_META[code].short}</button>`).join('')}
+      </div>
 
-        <button type="button" class="hm-tile" id="btnOpenSetlistMenu" data-hm-action="openSetlist">
-          <span class="hm-tile-icon">${iconSvg('guitar', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${t(state.lang, 'hmSetlistTitle')}</strong>
-            <small>${t(state.lang, 'hmSetlistSub')}</small>
-          </span>
+      <div class="hm-section-divider"></div>
+      <div class="hm-section-label">${mc.viewSec}</div>
+      <div class="sayr-menu-list">
+        <button type="button" class="sayr-menu-row" data-hm-action="toggleZen">
+          <span class="sayr-row-ico">${iconSvg('zen', 15)}</span>
+          <span class="sayr-row-label">${t(state.lang, 'hmZenTitle')}</span>
+          <kbd class="sayr-row-kbd">Z</kbd>
         </button>
-
-        <button type="button" class="hm-tile" data-hm-action="openGlossary">
-          <span class="hm-tile-icon">${iconSvg('book', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${t(state.lang, 'hmGlossaryTitle')}</strong>
-            <small>${t(state.lang, 'hmGlossarySub')}</small>
-          </span>
+        <button type="button" class="sayr-menu-row" data-hm-action="openSnapshots">
+          <span class="sayr-row-ico">${iconSvg('link', 15)}</span>
+          <span class="sayr-row-label">${t(state.lang, 'snapBtnHeader')}</span>
         </button>
-
-        <button type="button" class="hm-tile" data-hm-action="openImprov">
-          <span class="hm-tile-icon">${iconSvg('spark', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${isEn ? 'Modal Improv Coach' : 'Coach de Improviso (4 Atos)'}</strong>
-            <small>${isEn ? 'Exposition -> Peak -> Cadence' : 'Exposição -> Clímax -> Resolução'}</small>
-          </span>
+        <button type="button" class="sayr-menu-row" id="btnOpenAssignmentMenu" data-hm-action="openAssignment">
+          <span class="sayr-row-ico">${iconSvg('grad', 15)}</span>
+          <span class="sayr-row-label">${mc.assign}</span>
         </button>
-
-        <button type="button" class="hm-tile" data-hm-action="openPedal">
-          <span class="hm-tile-icon">${iconSvg('bolt', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${isEn ? 'Hands-Free Pedal' : 'Pedal Mãos-Livres (MIDI/BT)'}</strong>
-            <small>${isEn ? 'Map MIDI CC/PC & Bluetooth HID' : 'Mapear pedal MIDI e Bluetooth'}</small>
-          </span>
-        </button>
-
-                <button type="button" class="hm-tile" id="btnOpenAssignmentMenu" data-hm-action="openAssignment">
-          <span class="hm-tile-icon">${iconSvg('grad', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${isEn ? 'Create Assignment' : 'Criar Tarefa (Professor)'}</strong>
-            <small>${isEn ? 'Share .sayrpack or link' : 'Exportar .sayrpack ou link'}</small>
-          </span>
+        <button type="button" class="sayr-menu-row" data-hm-action="openPalette">
+          <span class="sayr-row-ico">${iconSvg('search', 15)}</span>
+          <span class="sayr-row-label">${t(state.lang, 'cpBtnHeader')}</span>
+          <kbd class="sayr-row-kbd">⌘K</kbd>
         </button>
       </div>
 
       <div class="hm-section-divider"></div>
-      <div class="hm-section-label">${isEn ? 'Preferences' : 'Preferências'}</div>
-      <div class="header-menu-grid">
-        <button type="button" class="hm-tile" data-hm-action="toggleZen">
-          <span class="hm-tile-icon">${iconSvg('zen', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${t(state.lang, 'hmZenTitle')}</strong>
-            <small>${t(state.lang, 'hmZenSub')}</small>
-          </span>
+      <div class="hm-section-label">${mc.studioSec}</div>
+      <div class="sayr-menu-grid-2">
+        <button type="button" class="sayr-menu-compact-btn" id="btnOpenSetlistMenu" data-hm-action="openSetlist">
+          <span class="sayr-row-ico">${iconSvg('guitar', 14)}</span>
+          <span>${t(state.lang, 'hmSetlistTitle')}</span>
         </button>
-
-        <button type="button" class="hm-tile" data-hm-action="openThemes">
-          <span class="hm-tile-icon">${iconSvg('palette', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${t(state.lang, 'hmDesignTitle')}</strong>
-            <small>${themeName}</small>
-          </span>
+        <button type="button" class="sayr-menu-compact-btn" data-hm-action="openGlossary">
+          <span class="sayr-row-ico">${iconSvg('book', 14)}</span>
+          <span>${t(state.lang, 'hmGlossaryTitle')}</span>
         </button>
-
-        <button type="button" class="hm-tile" data-hm-action="cycleTheme">
-          <span class="hm-tile-icon">${iconSvg('spark', 16)}</span>
-          <span class="hm-tile-text">
-            <strong>${t(state.lang, 'themeCycleBtn')}</strong>
-            <small>${t(state.lang, 'themeGalleryHint')}</small>
-          </span>
+        <button type="button" class="sayr-menu-compact-btn" data-hm-action="openImprov">
+          <span class="sayr-row-ico">${iconSvg('spark', 14)}</span>
+          <span>${mc.improv}</span>
         </button>
-
-        <div class="hm-tile sayr-lang-tile" role="group" aria-label="Language (6)">
-          <span class="hm-tile-icon">${iconSvg('globe', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${LANG_META[state.lang]?.native || 'Português'}</strong>
-            <div class="sayr-lang-pills">
-              ${SUPPORTED_LANGS.map((code) => `<button type="button" class="btn-mini ${state.lang === code ? 'active-mini' : ''}" data-hm-lang="${code}">${LANG_META[code].short}</button>`).join('')}
-            </div>
-          </span>
-        </div>
-      </div>
-
-      <div class="hm-section-divider"></div>
-      <div class="hm-section-label">${isEn ? 'Session & App' : 'Sessão & Aplicativo'}</div>
-      <div class="header-menu-grid">
-        <button type="button" class="hm-tile" data-hm-action="openSnapshots">
-          <span class="hm-tile-icon">${iconSvg('link', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${t(state.lang, 'snapBtnHeader')}</strong>
-            <small>${t(state.lang, 'hmSnapshotsSub')}</small>
-          </span>
+        <button type="button" class="sayr-menu-compact-btn" data-hm-action="openPedal">
+          <span class="sayr-row-ico">${iconSvg('bolt', 14)}</span>
+          <span>${mc.pedal}</span>
         </button>
-
-        <button type="button" class="hm-tile" data-hm-action="openManual">
-          <span class="hm-tile-icon">${iconSvg('book', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${isEn ? 'Instruction Manual (8 Ch.)' : 'Manual de Instruções (8 Cap.)'}</strong>
-            <small>${isEn ? 'Searchable studio guide' : 'Guia completo com busca'}</small>
-          </span>
+        <button type="button" class="sayr-menu-compact-btn" data-hm-action="openManual">
+          <span class="sayr-row-ico">${iconSvg('book', 14)}</span>
+          <span>${mc.manual}</span>
         </button>
-
-        <button type="button" class="hm-tile" data-hm-action="openOnboarding">
-          <span class="hm-tile-icon">${iconSvg('compass', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${isEn ? 'Guided Tutorial' : 'Como usar o app (Tutorial)'}</strong>
-            <small>${isEn ? 'Quick 3-step walkthrough' : 'Passo a passo em 3 etapas'}</small>
-          </span>
+        <button type="button" class="sayr-menu-compact-btn" data-hm-action="openOnboarding">
+          <span class="sayr-row-ico">${iconSvg('compass', 14)}</span>
+          <span>${mc.tutorial}</span>
         </button>
-
-        <button type="button" class="hm-tile" data-hm-action="openDiagnostics">
-          <span class="hm-tile-icon">${iconSvg('chart', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${isEn ? 'Studio Diagnostics' : 'Diagnóstico do Estúdio'}</strong>
-            <small>${isEn ? 'Audio, Worklet, MIDI & PWA' : 'Áudio, Worklet, MIDI e PWA'}</small>
-          </span>
+        <button type="button" class="sayr-menu-compact-btn" data-hm-action="openShortcuts">
+          <span class="sayr-row-ico">${iconSvg('keyboard', 14)}</span>
+          <span>${mc.shortcuts}</span>
         </button>
-
-                <button type="button" class="hm-tile" data-hm-action="openShortcuts">
-          <span class="hm-tile-icon">${iconSvg('keyboard', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>${t(state.lang, 'hmShortcutsTitle')}</strong>
-            <small>${t(state.lang, 'hmShortcutsSub')}</small>
-          </span>
+        <button type="button" class="sayr-menu-compact-btn" data-hm-action="openDiagnostics">
+          <span class="sayr-row-ico">${iconSvg('chart', 14)}</span>
+          <span>${mc.diag}</span>
         </button>
-
         ${canInstall ? `
-          <button type="button" class="hm-tile is-accent" data-hm-action="installPwa">
-            <span class="hm-tile-icon">${iconSvg('download', 17)}</span>
-            <span class="hm-tile-text">
-              <strong>${t(state.lang, 'pwaInstallBtn')}</strong>
-              <small>PWA Offline</small>
-            </span>
+          <button type="button" class="sayr-menu-compact-btn is-accent sayr-span-2" data-hm-action="installPwa">
+            <span class="sayr-row-ico">${iconSvg('download', 14)}</span>
+            <span>${t(state.lang, 'pwaInstallBtn')}</span>
           </button>
         ` : ''}
       </div>
 
       <div class="hm-section-divider"></div>
       <div class="hm-section-label">Sayr Audio Labs Hub</div>
-      <div class="header-menu-grid">
+      <div class="sayr-hub-row">
         ${oudUrl ? `
-          <a class="hm-tile hm-tile-link" id="hmLinkHubOud" href="${escapeHtml(oudUrl)}" target="_blank" rel="noopener noreferrer">
-            <span class="hm-tile-icon">${iconSvg('oud', 17)}</span>
-            <span class="hm-tile-text">
-              <strong>Oud Visualizer</strong>
-              <small>${isEn ? 'Open current scale & theme' : 'Abrir escala e tema atuais'}</small>
-            </span>
+          <a class="sayr-hub-pill" id="hmLinkHubOud" href="${escapeHtml(oudUrl)}" target="_blank" rel="noopener noreferrer" title="Oud Visualizer">
+            <span class="sayr-row-ico">${iconSvg('oud', 14)}</span>
+            <span>Oud</span>
           </a>
         ` : ''}
         ${meloUrl ? `
-          <a class="hm-tile hm-tile-link" id="hmLinkHubMelograph" href="${escapeHtml(meloUrl)}" target="_blank" rel="noopener noreferrer">
-            <span class="hm-tile-icon">${iconSvg('melograph', 17)}</span>
-            <span class="hm-tile-text">
-              <strong>Sayr Melograph</strong>
-              <small>${isEn ? 'Intonation lab (24/53-TET)' : 'Afinação microtonal ao vivo'}</small>
-            </span>
+          <a class="sayr-hub-pill" id="hmLinkHubMelograph" href="${escapeHtml(meloUrl)}" target="_blank" rel="noopener noreferrer" title="Sayr Melograph">
+            <span class="sayr-row-ico">${iconSvg('melograph', 14)}</span>
+            <span>Melograph</span>
           </a>
         ` : ''}
-        <a class="hm-tile hm-tile-link" id="hmLinkHubPortal" href="./hub.html" target="_blank" rel="noopener noreferrer">
-          <span class="hm-tile-icon">${iconSvg('compass', 17)}</span>
-          <span class="hm-tile-text">
-            <strong>Sayr Hub</strong>
-            <small>${isEn ? 'All Sayr Audio Labs studios' : 'Portal dos estúdios Sayr'}</small>
-          </span>
+        <a class="sayr-hub-pill" id="hmLinkHubPortal" href="./hub.html" target="_blank" rel="noopener noreferrer" title="Sayr Audio Labs Hub">
+          <span class="sayr-row-ico">${iconSvg('compass', 14)}</span>
+          <span>Hub</span>
         </a>
       </div>
     </div>
