@@ -11,6 +11,7 @@ import { analyzeHarmonicBeating } from '../core/acousticBeatEngine.js';
 import { t } from '../core/i18n.js';
 import { getActiveScale, getState, setState } from '../state/store.js';
 import { pitchDetector } from '../audio/pitchDetector.js';
+import { buildMelographHubUrl } from '../core/sessionCodec.js';
 import { synthEngine } from '../audio/synthEngine.js';
 import {
   clearFretboardLiveTrail,
@@ -136,6 +137,7 @@ export function renderLiveStageHud(state) {
       </div>
 
       <div class="stage-hud-actions">
+        <a class="btn-mini" id="btnLineOpenMelograph" href="${buildMelographHubUrl(state)}" target="_blank" rel="noopener noreferrer">Sayr Melograph ↗</a>
         <button type="button" class="btn-mini ${isTuner ? 'active-mini' : ''}" data-sh-action="setHudMode" data-val="tuner">${t(state.lang, 'hudModeTuner')}</button>
         <button type="button" class="btn-mini ${isStrobe ? 'active-mini' : ''}" data-sh-action="setHudMode" data-val="strobe">${t(state.lang, 'hudModeStrobe')}</button>
         <button type="button" class="btn-mini ${hudMode === 'microbend' ? 'active-mini' : ''}" data-sh-action="setHudMode" data-val="microbend">${t(state.lang, 'hudModeBend')}</button>
