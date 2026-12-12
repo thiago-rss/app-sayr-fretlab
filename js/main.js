@@ -642,9 +642,59 @@ function bindGlobalControls() {
     });
   });
 
-  if (!window.__saClickOutsideBound) {
+// === SAYR ANCHORED DECK POSITIONER (Patch B1) ===
+  if (!window.__saDeckAnchorBound) {
+    window.__saDeckAnchorBound = true;
+    const positionAnchoredDeckPopover = () => {
+      const shell = document.getElementById('deckShell');
+      const panel = document.getElementById('deckPanel');
+      if (!shell || !panel || shell.hidden) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (vw <= 720) {
+        panel.style.left = '';
+        panel.style.top = '';
+        panel.style.maxHeight = '';
+        return;
+      }
+      const cmdBar = document.getElementById('atelierCommandBar');
+      const activeBtn = cmdBar?.querySelector('.is-active, [aria-expanded="true"]');
+      const barRect = cmdBar ? cmdBar.getBoundingClientRect() : null;
+      const btnRect = activeBtn ? activeBtn.getBoundingClientRect() : barRect;
+      const panelW = Math.min(468, vw - 24);
+      const top = Math.max(66, Math.round((barRect ? barRect.bottom : 114) + 8));
+      let left = Math.round((vw - panelW) / 2);
+      if (btnRect) {
+        const btnCenter = btnRect.left + btnRect.width / 2;
+        if (btnCenter > vw * 0.56) {
+          left = Math.round(btnRect.right - panelW);
+        } else {
+          left = Math.round(btnRect.left);
+        }
+      }
+      left = Math.max(12, Math.min(left, vw - panelW - 12));
+      panel.style.top = top + 'px';
+      panel.style.left = left + 'px';
+      panel.style.maxHeight = Math.max(240, vh - top - 16) + 'px';
+    };
+    const shellEl = document.getElementById('deckShell');
+    const panelEl = document.getElementById('deckPanel');
+    if (shellEl && typeof MutationObserver === 'function') {
+      const mo = new MutationObserver(() => requestAnimationFrame(positionAnchoredDeckPopover));
+      mo.observe(shellEl, { attributes: true, attributeFilter: ['hidden'] });
+      if (panelEl) mo.observe(panelEl, { childList: true });
+    }
+    window.addEventListener('resize', positionAnchoredDeckPopover);
+    document.addEventListener('click', (ev) => {
+      if (ev.target instanceof Element && ev.target.closest('#atelierCommandBar')) {
+        requestAnimationFrame(positionAnchoredDeckPopover);
+      }
+    });
+  }
+
+    if (!window.__saClickOutsideBound) {
     window.__saClickOutsideBound = true;
-    const SAFE_DRAWER_SELECTOR = '#atelierCommandBar, #deckPanel, #headerMenuDrawer, #themeDrawer, #snapshotsDrawer, #setlistDrawer, #btnTopControls, #btnStageScalePicker, #btnHeaderMenu, #btnTopTheme, #btnTopLegend, #atelierToolsPopover, #btnAtelierTools, [data-mob-nav]';
+    const SAFE_DRAWER_SELECTOR = '#atelierCommandBar, #deckPanel, #headerMenuDrawer, #themeDrawer, #snapshotsDrawer, #setlistDrawer, #btnTopControls, #btnStageScalePicker, #btnHeaderMenu, #btnTopTheme, #btnTopLegend, #atelierToolsPopover, #btnAtelierTools, #scaleCatalogModal, [data-mob-nav]';
     document.addEventListener('click', (ev) => {
       const st = getState();
       const hasOpenDrawer = Boolean(

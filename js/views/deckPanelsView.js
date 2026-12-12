@@ -25,7 +25,9 @@ import { t } from '../core/i18n.js';
 import { iconSvg } from '../core/uiIcons.js';
 import { escapeHtml } from '../core/securityGuard.js';
 import {
+  getActiveChord,
   getActiveScale,
+  getActiveVoicing,
   findTuningById,
   getActiveTuning,
   getEffectiveFretZoom,
@@ -46,6 +48,8 @@ import { showToast } from './toastView.js';
 const popUi = {
   fineTuneOpen: false,
   atlasOpen: false,
+  scaleSubTab: 'scales',
+  chordDisplayMode: 'voicing',
   fxOpen: false,
   midiOpen: false
 };
@@ -64,6 +68,184 @@ function groupScalesBySubfamily(scales, lang) {
     if (!ordered.has(key) && groups.has(key)) ordered.set(key, groups.get(key));
   });
   return ordered;
+}
+
+
+const CHORD_FAMILY_LABELS = {
+  triad: { pt: 'Tríades Essenciais', en: 'Essential Triads' },
+  tetrad: { pt: 'Tétrades & Sétimas', en: 'Tetrads & Sevenths' },
+  suspended: { pt: 'Suspensos & Add9', en: 'Suspended & Add9' },
+  jazz: { pt: 'Jazz & Estendidos', en: 'Jazz & Extended' },
+  nonTercial: { pt: 'Quartais, Quintais & Modais', en: 'Quartal, Quintal & Modal' },
+  microtonal: { pt: 'Microtonais 24-TET (Maqam)', en: 'Microtonal 24-TET (Maqam)' },
+  cluster: { pt: 'Clusters Secundais', en: 'Secundal Clusters' },
+  postTonal: { pt: 'Pós-Tonais (Set Theory)', en: 'Post-Tonal (Set Theory)' }
+};
+
+function buildChordSelectOptionsHtml(state) {
+  const isEn = state.lang !== 'pt';
+  const groups = new Map();
+  DB.chords.forEach((c) => {
+    const fam = c.family || 'triad';
+    if (!groups.has(fam)) groups.set(fam, []);
+    groups.get(fam).push(c);
+  });
+  const famOrder = ['triad', 'tetrad', 'suspended', 'jazz', 'microtonal', 'nonTercial', 'cluster', 'postTonal'];
+  const parts = [];
+  famOrder.forEach((fam) => {
+    const list = groups.get(fam);
+    if (!list || !list.length) return;
+    const lblObj = CHORD_FAMILY_LABELS[fam] || { pt: fam, en: fam };
+    parts.push(`<optgroup label="${escapeHtml(isEn ? lblObj.en : lblObj.pt)}">`);
+    list.forEach((c) => {
+      const name = isEn ? c.nameEn : c.namePt;
+      const isMicro = c.intervalsQ.some((q) => q % 2 !== 0);
+      const sel = c.id === state.chordId ? 'selected' : '';
+      parts.push(`<option value="${c.id}" ${sel}>${escapeHtml(name)}${isMicro ? ' [24-TET]' : ''}</option>`);
+    });
+    parts.push('</optgroup>');
+  });
+  return parts.join('');
+}
+
+function closeScaleCatalogModal() {
+  popUi.atlasOpen = false;
+  document.getElementById('scaleCatalogModal')?.remove();
+  const btn = document.getElementById('btnToggleAtlas');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function renderScaleCatalogModal(state) {
+  let backdrop = document.getElementById('scaleCatalogModal');
+  if (!popUi.atlasOpen) {
+    backdrop?.remove();
+    return;
+  }
+  const isEn = state.lang !== 'pt';
+  const filteredScales = getFilteredScales(state);
+  const categoryBtns = DB.categories.map((cat) => {
+    const label = isEn ? cat.labelEn : cat.labelPt;
+    const count = DB.scales.filter((s) => {
+      if (cat.id !== 'all' && s.category !== cat.id) return false;
+      const isMicro = scaleIsMicrotonal(s);
+      if (state.temperamentFilter === '24tet' && !isMicro) return false;
+      if (state.temperamentFilter === '12tet' && isMicro) return false;
+      return true;
+    }).length;
+    return `<button type="button" class="btn-mini ${state.category === cat.id ? 'active-mini' : ''}" data-cat-action="category" data-val="${cat.id}">${escapeHtml(label)} <span class="cat-count">${count}</span></button>`;
+  }).join('');
+
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'scaleCatalogModal';
+    backdrop.className = 'sayr-catalog-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    document.body.appendChild(backdrop);
+  }
+
+  backdrop.innerHTML = `
+    <div class="sayr-catalog-sheet panel" id="scaleCatalogSheet">
+      <div class="sayr-catalog-head">
+        <div class="at-popover-title">
+          ${iconSvg('book', 17)}
+          <h3>${isEn ? 'Visual Scale & Mode Catalog' : 'Catálogo Visual de Escalas & Modos'}</h3>
+          <span class="mono-tag" id="catalogModalCount">${filteredScales.length} / ${DB.scales.length}</span>
+        </div>
+        <button type="button" class="at-popover-close" data-cat-action="closeCatalog" aria-label="${isEn ? 'Close' : 'Fechar'}">✕</button>
+      </div>
+
+      <div class="sayr-catalog-toolbar">
+        <input type="search" id="inpCatalogModalSearch" class="search-input sayr-catalog-search" placeholder="${escapeHtml(t(state.lang, 'searchPlaceholder'))}" value="${escapeHtml(state.scaleSearch || '')}" autocomplete="off" />
+        <div class="pill-row">
+          <button type="button" class="btn-mini ${state.temperamentFilter === 'all' ? 'active-mini' : ''}" data-cat-action="tempFilter" data-val="all">${t(state.lang, 'tempAll')}</button>
+          <button type="button" class="btn-mini ${state.temperamentFilter === '12tet' ? 'active-mini' : ''}" data-cat-action="tempFilter" data-val="12tet">12-TET</button>
+          <button type="button" class="btn-mini ${state.temperamentFilter === '24tet' ? 'active-mini' : ''}" data-cat-action="tempFilter" data-val="24tet">24-TET</button>
+        </div>
+      </div>
+
+      <div class="at-chip-wrap sayr-catalog-cats">${categoryBtns}</div>
+
+      <div class="sayr-catalog-body" id="scaleAtlasBody">
+        ${buildScaleAtlasBodyHtml(filteredScales, state)}
+      </div>
+    </div>
+  `;
+
+  backdrop.onclick = (ev) => {
+    if (ev.target === backdrop) {
+      closeScaleCatalogModal();
+      return;
+    }
+    const target = ev.target instanceof Element ? ev.target : null;
+    if (!target) return;
+    const catBtn = target.closest('button[data-cat-action]');
+    const st = getState();
+    if (catBtn) {
+      const act = catBtn.getAttribute('data-cat-action');
+      if (act === 'closeCatalog') {
+        closeScaleCatalogModal();
+      } else if (act === 'tempFilter') {
+        const tf = catBtn.getAttribute('data-val') || 'all';
+        const nextF = getFilteredScales({ ...st, temperamentFilter: tf });
+        const keep = nextF.some((s) => s.id === st.scaleId);
+        setState({ temperamentFilter: tf, customScaleIntervalsQ: null, scalaOverlayOn: false, scaleId: keep ? st.scaleId : (nextF[0]?.id || st.scaleId) });
+        renderScaleCatalogModal(getState());
+      } else if (act === 'category') {
+        const cat = catBtn.getAttribute('data-val') || 'all';
+        const nextF = getFilteredScales({ ...st, category: cat });
+        const keep = nextF.some((s) => s.id === st.scaleId);
+        setState({ category: cat, customScaleIntervalsQ: null, scalaOverlayOn: false, scaleId: keep ? st.scaleId : (nextF[0]?.id || st.scaleId) });
+        renderScaleCatalogModal(getState());
+      }
+      return;
+    }
+    const pickBtn = target.closest('button[data-action="pickScale"]');
+    if (pickBtn) {
+      const id = pickBtn.getAttribute('data-id');
+      if (id) {
+        if (st.isPlayingScale) synthEngine.stopAll();
+        const revealPatch = st.fretDisplayMode === 'clean' ? resolveFretDisplayPatch('position', st) : {};
+        setState({
+          ...revealPatch,
+          scaleId: id,
+          customScaleIntervalsQ: null,
+          scalaOverlayOn: false,
+          voicingOverlayOn: false,
+          isPlayingScale: false,
+          inspectedNote: null,
+          deckCompartment: null
+        });
+        closeScaleCatalogModal();
+      }
+      return;
+    }
+    const clearBtn = target.closest('button[data-action="clearFilters"]');
+    if (clearBtn) {
+      setState({ category: 'all', temperamentFilter: 'all', scaleSearch: '' });
+      renderScaleCatalogModal(getState());
+    }
+  };
+
+  backdrop.oninput = (ev) => {
+    const tEl = ev.target;
+    if (tEl instanceof HTMLInputElement && tEl.id === 'inpCatalogModalSearch') {
+      setState({ scaleSearch: tEl.value });
+      const nextList = getFilteredScales(getState());
+      const cntEl = document.getElementById('catalogModalCount');
+      if (cntEl) cntEl.textContent = `${nextList.length} / ${DB.scales.length}`;
+    }
+  };
+
+  if (!window.__saCatalogEscBound) {
+    window.__saCatalogEscBound = true;
+    window.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && popUi.atlasOpen) {
+        ev.preventDefault();
+        closeScaleCatalogModal();
+      }
+    });
+  }
 }
 
 function buildScaleSelectOptionsHtml(filteredScales, state) {
@@ -162,6 +344,7 @@ export function refreshScaleBrowserInPlace(state) {
 }
 
 export function renderDeckPanel(state) {
+  if (popUi.atlasOpen) renderScaleCatalogModal(state);
   const shell = document.getElementById('deckShell');
   const panel = document.getElementById('deckPanel');
   if (!panel) return;
@@ -281,8 +464,8 @@ export function renderDeckPanel(state) {
   // POPOVER 2: ESCALA / MODO
   // =========================================================================
   else if (openComp === 'scale') {
-    titleIcon = 'note';
-    titleText = isEn ? 'Scale, Mode & Temperament' : 'Escala, Modo & Temperamento';
+    titleIcon = popUi.scaleSubTab === 'chords' ? 'spark' : 'note';
+    titleText = isEn ? 'Scales, Modes & Chords' : 'Escalas, Modos & Acordes';
     const scaleOptions = buildScaleSelectOptionsHtml(filteredScales, state);
 
     const categoryBtns = DB.categories.map((cat) => {
@@ -301,44 +484,90 @@ export function renderDeckPanel(state) {
       `;
     }).join('');
 
-    const atlasBody = popUi.atlasOpen ? `
-      <div class="at-accordion-body at-atlas-scroll" id="scaleAtlasBody">
-        ${buildScaleAtlasBodyHtml(filteredScales, state)}
+    const activeChord = getActiveChord();
+    const activeVoicing = getActiveVoicing();
+    const rootName = NOTE_NAMES_24[mod24(state.rootQ)] || 'C';
+    const chordOptions = buildChordSelectOptionsHtml(state);
+    const voicingCount = state.computedVoicings?.length || 0;
+    const curVoicingNum = voicingCount ? ((state.selectedVoicingIdx || 0) + 1) : 0;
+    const isArpFullMode = popUi.chordDisplayMode === 'all' && Boolean(state.customScaleIntervalsQ);
+    const chordIntervalsLabel = (activeChord?.intervalsQ || [0]).map((q) => intervalQToLabel(q)).join(' – ');
+
+    const scalesTabHtml = `
+      <div class="at-pop-grid-2">
+        <div class="at-field">
+          <label for="selScale">${isEn ? 'Active Scale / Mode' : 'Escala / Modo Ativo'}</label>
+          <select id="selScale">${scaleOptions}</select>
+        </div>
+        <div class="at-field">
+          <label for="inpScaleSearch">${isEn ? 'Quick Search' : 'Busca Rápida'} <span class="mono-tag" id="scaleMatchCount">${filteredScales.length} ${t(state.lang, 'scalesUnit')}</span></label>
+          <input type="search" id="inpScaleSearch" class="search-input" placeholder="${escapeHtml(t(state.lang, 'searchPlaceholder'))}" value="${escapeHtml(state.scaleSearch || '')}" autocomplete="off" />
+        </div>
       </div>
-    ` : '';
+
+      <div class="at-pop-section">
+        <div class="at-section-row">
+          <span class="at-section-kicker">${isEn ? 'TEMPERAMENT & FAMILIES' : 'TEMPERAMENTO & FAMÍLIAS'}</span>
+          <div class="pill-row">
+            <button type="button" class="btn-mini ${state.temperamentFilter === 'all' ? 'active-mini' : ''}" data-action="tempFilter" data-val="all">${t(state.lang, 'tempAll')}</button>
+            <button type="button" class="btn-mini ${state.temperamentFilter === '12tet' ? 'active-mini' : ''}" data-action="tempFilter" data-val="12tet">12-TET</button>
+            <button type="button" class="btn-mini ${state.temperamentFilter === '24tet' ? 'active-mini' : ''}" data-action="tempFilter" data-val="24tet">24-TET</button>
+          </div>
+        </div>
+        <div class="at-chip-wrap">${categoryBtns}</div>
+      </div>
+
+      <button type="button" class="at-accordion-trigger sayr-catalog-launch-btn" id="btnToggleAtlas" data-action="toggleAtlas" aria-expanded="${popUi.atlasOpen}">
+        <span>${iconSvg('book', 14)} ${isEn ? 'Open Visual Scale Catalog' : 'Explorar Catálogo Visual'} (${filteredScales.length})</span>
+        <span class="sayr-launch-hint">${isEn ? 'Full Grid ↗' : 'Grade Ampla ↗'}</span>
+      </button>
+    `;
+
+    const chordsTabHtml = `
+      <div class="at-field">
+        <label for="selDeckChord">${isEn ? 'Chord Dictionary' : 'Dicionário Completo de Acordes'} <span class="mono-tag">${DB.chords.length}</span></label>
+        <select id="selDeckChord">${chordOptions}</select>
+      </div>
+
+      <div class="sayr-chord-mode-row" role="group" aria-label="${isEn ? 'Chord Display Mode' : 'Modo de Exibição do Acorde'}">
+        <button type="button" class="btn-mini ${!isArpFullMode ? 'active-mini' : ''}" data-action="chordModeVoicing">${isEn ? '1 Note / String (Voicing)' : '1 Nota / Corda (Voicing)'}</button>
+        <button type="button" class="btn-mini ${isArpFullMode ? 'active-mini' : ''}" data-action="chordModeAll">${isEn ? 'Full Neck Arpeggio' : 'Arpejo Completo'}</button>
+        <button type="button" class="btn-mini" data-action="openChordBuilderTab">${iconSvg('spark', 13)} ${isEn ? 'Chord Builder' : 'Construir Acorde'}</button>
+      </div>
+
+      <div class="sayr-chord-info-box">
+        <div class="sayr-chord-info-head">
+          <strong dir="ltr">${escapeHtml(rootName + (activeChord?.symbol || ''))}</strong>
+          <span class="mono-tag" dir="ltr">${escapeHtml(chordIntervalsLabel)}</span>
+        </div>
+        <p class="sayr-chord-desc">${escapeHtml(isEn ? (activeChord?.noteEn || '') : (activeChord?.notePt || ''))}</p>
+      </div>
+
+      <div class="sayr-chord-actions-row">
+        <button type="button" class="btn-primary" data-action="deckStrumChord" ${activeVoicing ? '' : 'disabled'}>▶ ${isEn ? 'Strum' : 'Rasguear'}</button>
+        <button type="button" class="btn-mini" data-action="deckArpChord">${iconSvg('note', 13)} ${isEn ? 'Arpeggiate' : 'Arpejar'}</button>
+        ${voicingCount > 1 ? `
+          <div class="sayr-voicing-pager">
+            <button type="button" class="btn-mini" data-action="deckPrevVoicing" aria-label="Anterior">◀</button>
+            <span class="mono-tag">${curVoicingNum}/${voicingCount}</span>
+            <button type="button" class="btn-mini" data-action="deckNextVoicing" aria-label="Próximo">▶</button>
+          </div>
+        ` : ''}
+        <button type="button" class="btn-mini" data-action="deckClearChord">${isEn ? 'Clear' : 'Limpar'}</button>
+      </div>
+    `;
 
     bodyHtml = `
       <div class="at-pop-body" id="compScale">
-        <div class="at-pop-grid-2">
-          <div class="at-field">
-            <label for="selScale">${isEn ? 'Active Scale / Mode' : 'Escala / Modo Ativo'}</label>
-            <select id="selScale">${scaleOptions}</select>
-          </div>
-          <div class="at-field">
-            <label for="inpScaleSearch">${isEn ? 'Quick Search' : 'Busca Rápida'} <span class="mono-tag" id="scaleMatchCount">${filteredScales.length} ${t(state.lang, 'scalesUnit')}</span></label>
-            <input type="search" id="inpScaleSearch" class="search-input" placeholder="${escapeHtml(t(state.lang, 'searchPlaceholder'))}" value="${escapeHtml(state.scaleSearch || '')}" autocomplete="off" />
-          </div>
-        </div>
-
-        <div class="at-pop-section">
-          <div class="at-section-row">
-            <span class="at-section-kicker">${isEn ? 'TEMPERAMENT & FAMILIES' : 'TEMPERAMENTO & FAMÍLIAS'}</span>
-            <div class="pill-row">
-              <button type="button" class="btn-mini ${state.temperamentFilter === 'all' ? 'active-mini' : ''}" data-action="tempFilter" data-val="all">${t(state.lang, 'tempAll')}</button>
-              <button type="button" class="btn-mini ${state.temperamentFilter === '12tet' ? 'active-mini' : ''}" data-action="tempFilter" data-val="12tet">12-TET</button>
-              <button type="button" class="btn-mini ${state.temperamentFilter === '24tet' ? 'active-mini' : ''}" data-action="tempFilter" data-val="24tet">24-TET</button>
-            </div>
-          </div>
-          <div class="at-chip-wrap">${categoryBtns}</div>
-        </div>
-
-        <div class="at-accordion">
-          <button type="button" class="at-accordion-trigger" id="btnToggleAtlas" data-action="toggleAtlas" aria-expanded="${popUi.atlasOpen}">
-            <span>${iconSvg('book', 14)} ${isEn ? 'Visual Scale Catalog' : 'Explorar Catálogo Visual'} (${filteredScales.length})</span>
-            <span>${popUi.atlasOpen ? '▴' : '▾'}</span>
+        <div class="sayr-scale-subtabs" role="tablist">
+          <button type="button" role="tab" class="sayr-subtab-btn ${popUi.scaleSubTab !== 'chords' ? 'is-active' : ''}" data-action="setScaleSubTab" data-val="scales" aria-selected="${popUi.scaleSubTab !== 'chords'}">
+            ${iconSvg('note', 13)} ${isEn ? 'Scales & Modes' : 'Escalas & Modos'} <span class="cat-count">${DB.scales.length}</span>
           </button>
-          ${atlasBody}
+          <button type="button" role="tab" class="sayr-subtab-btn ${popUi.scaleSubTab === 'chords' ? 'is-active' : ''}" data-action="setScaleSubTab" data-val="chords" aria-selected="${popUi.scaleSubTab === 'chords'}">
+            ${iconSvg('spark', 13)} ${isEn ? 'Chords' : 'Acordes'} <span class="cat-count">${DB.chords.length}</span>
+          </button>
         </div>
+        ${popUi.scaleSubTab === 'chords' ? chordsTabHtml : scalesTabHtml}
       </div>
     `;
   }
@@ -594,7 +823,34 @@ export function renderDeckPanel(state) {
     if (id === 'selScale') {
       stopPlaybackIfNeeded();
       const reveal = st.fretDisplayMode === 'clean' ? resolveFretDisplayPatch('position', st) : {};
-      setState({ ...reveal, scaleId: val, customScaleIntervalsQ: null, scalaOverlayOn: false, inspectedNote: null });
+      setState({ ...reveal, scaleId: val, customScaleIntervalsQ: null, scalaOverlayOn: false, voicingOverlayOn: false, inspectedNote: null });
+    } else if (id === 'selDeckChord') {
+      stopPlaybackIfNeeded();
+      const chosen = DB.chords.find((c) => c.id === val) || DB.chords[0];
+      const reveal = st.fretDisplayMode === 'clean' ? resolveFretDisplayPatch('position', st) : {};
+      if (popUi.chordDisplayMode === 'all' && chosen) {
+        setState({
+          ...reveal,
+          harmonyMode: 'catalog',
+          chordId: chosen.id,
+          voicingOverlayOn: false,
+          customScaleIntervalsQ: [...chosen.intervalsQ],
+          customScaleNamePt: chosen.namePt,
+          customScaleNameEn: chosen.nameEn,
+          selectedVoicingIdx: 0,
+          inspectedNote: null
+        });
+      } else {
+        setState({
+          ...reveal,
+          harmonyMode: 'catalog',
+          chordId: val,
+          customScaleIntervalsQ: null,
+          voicingOverlayOn: true,
+          selectedVoicingIdx: 0,
+          inspectedNote: null
+        });
+      }
     } else if (id === 'selRoot') {
       const nextRoot = Number(val);
       if (st.droneOn) synthEngine.updateDrone(true, nextRoot, st.droneFifth);
@@ -666,7 +922,64 @@ export function renderDeckPanel(state) {
       renderDeckPanel(st);
     } else if (action === 'toggleAtlas') {
       popUi.atlasOpen = !popUi.atlasOpen;
-      renderDeckPanel(st);
+      if (popUi.atlasOpen) {
+        setState({ deckCompartment: null });
+        renderScaleCatalogModal(getState());
+      } else {
+        closeScaleCatalogModal();
+      }
+    } else if (action === 'setScaleSubTab') {
+      const tab = btn.getAttribute('data-val') === 'chords' ? 'chords' : 'scales';
+      popUi.scaleSubTab = tab;
+      if (tab === 'chords' && !st.voicingOverlayOn && !st.customScaleIntervalsQ) {
+        const reveal = st.fretDisplayMode === 'clean' ? resolveFretDisplayPatch('position', st) : {};
+        setState({ ...reveal, harmonyMode: 'catalog', voicingOverlayOn: true });
+      } else {
+        renderDeckPanel(st);
+      }
+    } else if (action === 'chordModeVoicing') {
+      popUi.chordDisplayMode = 'voicing';
+      const reveal = st.fretDisplayMode === 'clean' ? resolveFretDisplayPatch('position', st) : {};
+      setState({ ...reveal, harmonyMode: 'catalog', customScaleIntervalsQ: null, voicingOverlayOn: true });
+    } else if (action === 'chordModeAll') {
+      popUi.chordDisplayMode = 'all';
+      const ch = getActiveChord();
+      const reveal = st.fretDisplayMode === 'clean' ? resolveFretDisplayPatch('position', st) : {};
+      setState({
+        ...reveal,
+        harmonyMode: 'catalog',
+        voicingOverlayOn: false,
+        customScaleIntervalsQ: ch ? [...ch.intervalsQ] : null,
+        customScaleNamePt: ch?.namePt || 'Acorde',
+        customScaleNameEn: ch?.nameEn || 'Chord'
+      });
+    } else if (action === 'openChordBuilderTab') {
+      setState({ deckCompartment: null, activeTab: 'harmony', workspaceOpen: true });
+    } else if (action === 'deckStrumChord') {
+      const v = getActiveVoicing();
+      if (v) synthEngine.strumVoicing(v);
+    } else if (action === 'deckArpChord') {
+      const v = getActiveVoicing();
+      if (v) {
+        synthEngine.arpeggiateVoicing(v);
+      } else {
+        const ch = getActiveChord();
+        (ch?.intervalsQ || []).forEach((q, idx) => {
+          setTimeout(() => synthEngine.pluckQ(96 + mod24(st.rootQ + q), { duration: 1.1, velocity: 0.35 }), idx * 140);
+        });
+      }
+    } else if (action === 'deckPrevVoicing' || action === 'deckNextVoicing') {
+      const len = st.computedVoicings?.length || 0;
+      if (len > 1) {
+        const delta = action === 'deckNextVoicing' ? 1 : -1;
+        const nextIdx = ((st.selectedVoicingIdx || 0) + delta + len) % len;
+        setState({ voicingOverlayOn: true, customScaleIntervalsQ: null, selectedVoicingIdx: nextIdx });
+        const v = getState().computedVoicings[nextIdx];
+        if (v) synthEngine.strumVoicing(v);
+      }
+    } else if (action === 'deckClearChord') {
+      popUi.chordDisplayMode = 'voicing';
+      setState({ voicingOverlayOn: false, customScaleIntervalsQ: null });
     } else if (action === 'toggleFx') {
       popUi.fxOpen = !popUi.fxOpen;
       renderDeckPanel(st);

@@ -2701,3 +2701,245 @@ body.atelier-workspace-open #tabDossier:not([hidden]) #dossierPanel {
     max-width: calc(100vw - 20px) !important;
   }
 }
+
+
+/* === SAYR ANCHORED DECK POPOVERS & 2-COL THEME GALLERY (Patch B1) === */
+/* 1. Galeria de 16 Temas em 2 colunas confortáveis dentro do popover flutuante */
+#themeDrawer.theme-drawer {
+  width: min(504px, calc(100vw - 24px)) !important;
+  max-width: 504px !important;
+}
+#themeDrawer .sayr-theme-grid-16 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+#themeDrawer .sayr-theme-card {
+  min-width: 0;
+  padding: 9px 11px !important;
+  gap: 10px !important;
+}
+#themeDrawer .sayr-theme-meta {
+  min-width: 0;
+  flex: 1;
+}
+#themeDrawer .sayr-theme-meta strong,
+#themeDrawer .sayr-theme-meta small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 460px) {
+  #themeDrawer .sayr-theme-grid-16 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* 2. Compartimentos da Barra de Comando como Popover Flutuante Ancorado (sem fundo escuro/blur modal) */
+#deckShell:not([hidden]) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 88 !important;
+  display: block !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+}
+#deckShell #deckPanel {
+  position: fixed !important;
+  top: 124px;
+  left: 50%;
+  width: min(468px, calc(100vw - 24px)) !important;
+  max-height: calc(100dvh - 144px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto !important;
+  border-radius: var(--radius-lg, 20px) !important;
+  padding: 15px 18px 17px !important;
+  background: color-mix(in srgb, var(--bg-elevated) 96%, transparent) !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(26px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(155%) !important;
+}
+#deckShell .at-popover-header {
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+#deckShell .at-pop-body {
+  gap: 12px;
+}
+@media (max-width: 720px) {
+  #deckShell #deckPanel {
+    top: 62px !important;
+    left: 10px !important;
+    right: 10px !important;
+    width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 82px) !important;
+  }
+}
+
+
+/* === SAYR FULL SCALE CATALOG MODAL & CHORDS DICTIONARY (Patch B1.2) === */
+.sayr-scale-subtabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-control) 72%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+.sayr-subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.sayr-subtab-btn.is-active {
+  background: color-mix(in srgb, var(--accent-gold) 20%, var(--bg-elevated));
+  border-color: var(--accent-gold);
+  color: var(--text-primary);
+}
+.sayr-catalog-launch-btn {
+  width: 100%;
+  border-radius: 14px !important;
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 45%, var(--border-subtle)) !important;
+  background: color-mix(in srgb, var(--accent-gold) 10%, var(--bg-control)) !important;
+}
+.sayr-launch-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+.sayr-chord-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sayr-chord-info-box {
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--bg-control) 72%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+.sayr-chord-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+.sayr-chord-info-head strong {
+  font-size: 14px;
+  color: var(--accent-gold);
+}
+.sayr-chord-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.sayr-chord-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.sayr-voicing-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+.sayr-catalog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 165;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 3vh, 28px) 16px;
+  background: rgba(8, 7, 6, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.sayr-catalog-sheet {
+  width: min(1080px, calc(100vw - 28px));
+  max-height: min(88dvh, 840px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 22px 20px !important;
+  border-radius: var(--radius-lg, 22px) !important;
+  background: color-mix(in srgb, var(--bg-elevated) 97%, transparent) !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 32px 72px -12px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  overflow: hidden;
+}
+.sayr-catalog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.sayr-catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.sayr-catalog-search {
+  flex: 1 1 260px;
+  min-width: 200px;
+}
+.sayr-catalog-cats {
+  flex-shrink: 0;
+}
+.sayr-catalog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline-end: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sayr-catalog-body .atlas-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+  gap: 8px;
+}
+.sayr-catalog-body .atlas-card {
+  padding: 10px 12px;
+}
+@media (max-width: 640px) {
+  .sayr-catalog-sheet {
+    width: calc(100vw - 16px);
+    max-height: 92dvh;
+    padding: 14px 14px 16px !important;
+  }
+  .sayr-catalog-body .atlas-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}

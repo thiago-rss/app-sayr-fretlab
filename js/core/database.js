@@ -3686,6 +3686,329 @@ export const DB = {
   ],
   "chords": [
     {
+      "id": "chord_maj",
+      "family": "triad",
+      "namePt": "Tríade Maior (1–3–5)",
+      "nameEn": "Major Triad (1–3–5)",
+      "symbol": "",
+      "intervalsQ": [
+        0,
+        8,
+        14
+      ],
+      "notePt": "Tríade maior estável, base de modos Jônio, Lídio, Mixolídio e Maqam Ajam.",
+      "noteEn": "Stable major triad, core of Ionian, Lydian, Mixolydian, and Maqam Ajam."
+    },
+    {
+      "id": "chord_min",
+      "family": "triad",
+      "namePt": "Tríade Menor (1–♭3–5)",
+      "nameEn": "Minor Triad (1–♭3–5)",
+      "symbol": "m",
+      "intervalsQ": [
+        0,
+        6,
+        14
+      ],
+      "notePt": "Tríade menor natural, base de Eólio, Dórico, Frígio, Nahawand e Kurd.",
+      "noteEn": "Natural minor triad, core of Aeolian, Dorian, Phrygian, Nahawand, and Kurd."
+    },
+    {
+      "id": "chord_power5",
+      "family": "triad",
+      "namePt": "Quinta Aberta / Power 5 (1–5)",
+      "nameEn": "Open Fifth / Power 5 (1–5)",
+      "symbol": "5",
+      "intervalsQ": [
+        0,
+        14
+      ],
+      "notePt": "Intervalo neutro sem terça: ideal para bordões, riffs pesados e superposição modal livre.",
+      "noteEn": "Third-less open fifth: ideal for drones, heavy riffs, and modal superimposition."
+    },
+    {
+      "id": "chord_dim",
+      "family": "triad",
+      "namePt": "Tríade Diminuta (1–♭3–♭5)",
+      "nameEn": "Diminished Triad (1–♭3–♭5)",
+      "symbol": "dim",
+      "intervalsQ": [
+        0,
+        6,
+        12
+      ],
+      "notePt": "Tríade tensa de terças menores empilhadas, típica do modo Lócrio e passagens cromáticas.",
+      "noteEn": "Tense stacked minor-third triad, characteristic of Locrian and chromatic passing harmony."
+    },
+    {
+      "id": "chord_aug",
+      "family": "triad",
+      "namePt": "Tríade Aumentada (1–3–♯5)",
+      "nameEn": "Augmented Triad (1–3–♯5)",
+      "symbol": "aug",
+      "intervalsQ": [
+        0,
+        8,
+        16
+      ],
+      "notePt": "Tríade simétrica de terças maiores (Escala de Tons Inteiros e Lídio Aumentado).",
+      "noteEn": "Symmetrical major-third triad (Whole-Tone and Lydian Augmented color)."
+    },
+    {
+      "id": "chord_sus2",
+      "family": "suspended",
+      "namePt": "Suspenso 2 (1–2–5)",
+      "nameEn": "Suspended 2 (1–2–5)",
+      "symbol": "sus2",
+      "intervalsQ": [
+        0,
+        4,
+        14
+      ],
+      "notePt": "Sonoridade aberta e luminosa sem terça, muito usada em ambientação modal e dedilhados.",
+      "noteEn": "Open, bright third-less color ideal for modal ambiences and arpeggios."
+    },
+    {
+      "id": "chord_sus4",
+      "family": "suspended",
+      "namePt": "Suspenso 4 (1–4–5)",
+      "nameEn": "Suspended 4 (1–4–5)",
+      "symbol": "sus4",
+      "intervalsQ": [
+        0,
+        10,
+        14
+      ],
+      "notePt": "Tensão suspensa de 4ª justa que pede resolução ou flutua em vamps modais.",
+      "noteEn": "Suspended perfect-4th tension for resolution or floating modal vamps."
+    },
+    {
+      "id": "chord_7sus4",
+      "family": "suspended",
+      "namePt": "Dominante Suspenso (1–4–5–♭7)",
+      "nameEn": "Dominant 7sus4 (1–4–5–♭7)",
+      "symbol": "7sus4",
+      "intervalsQ": [
+        0,
+        10,
+        14,
+        20
+      ],
+      "notePt": "Acorde dominante modal característico de Mixolídio e Jazz Fusion.",
+      "noteEn": "Modal dominant voicing central to Mixolydian and modern Jazz Fusion."
+    },
+    {
+      "id": "chord_add9",
+      "family": "suspended",
+      "namePt": "Maior com 9ª (1–2–3–5)",
+      "nameEn": "Major add9 (1–2–3–5)",
+      "symbol": "add9",
+      "intervalsQ": [
+        0,
+        4,
+        8,
+        14
+      ],
+      "notePt": "Tríade maior enriquecida com a 9ª maior sem a 7ª — brilho acústico e moderno.",
+      "noteEn": "Major triad enriched with the major 9th without a 7th — crisp modern shimmer."
+    },
+    {
+      "id": "chord_madd9",
+      "family": "suspended",
+      "namePt": "Menor com 9ª (1–2–♭3–5)",
+      "nameEn": "Minor add9 (1–2–♭3–5)",
+      "symbol": "m(add9)",
+      "intervalsQ": [
+        0,
+        4,
+        6,
+        14
+      ],
+      "notePt": "Cor menor melancólica e cinematográfica com fricção suave entre 2ª e ♭3ª.",
+      "noteEn": "Cinematic minor color with a poignant rub between the 9th and minor 3rd."
+    },
+    {
+      "id": "chord_maj7",
+      "family": "tetrad",
+      "namePt": "Maior com 7ª Maior (1–3–5–7)",
+      "nameEn": "Major 7th (1–3–5–7)",
+      "symbol": "maj7",
+      "intervalsQ": [
+        0,
+        8,
+        14,
+        22
+      ],
+      "notePt": "Tétrade maior de repouso sofisticado (Jônio, Lídio, Bossa Nova e Jazz).",
+      "noteEn": "Lush major-7th tonic stability (Ionian, Lydian, Bossa Nova, and Jazz)."
+    },
+    {
+      "id": "chord_min7",
+      "family": "tetrad",
+      "namePt": "Menor com 7ª (1–♭3–5–♭7)",
+      "nameEn": "Minor 7th (1–♭3–5–♭7)",
+      "symbol": "m7",
+      "intervalsQ": [
+        0,
+        6,
+        14,
+        20
+      ],
+      "notePt": "Tétrade menor versátil para Dórico, Eólio, Frígio e progressões II–V–I.",
+      "noteEn": "Versatile minor-7th voicing for Dorian, Aeolian, Phrygian, and II–V–I harmony."
+    },
+    {
+      "id": "chord_dom7",
+      "family": "tetrad",
+      "namePt": "Sétima da Dominante (1–3–5–♭7)",
+      "nameEn": "Dominant 7th (1–3–5–♭7)",
+      "symbol": "7",
+      "intervalsQ": [
+        0,
+        8,
+        14,
+        20
+      ],
+      "notePt": "Tétrade com trítono ativo (3–♭7): motor de tensão em Blues, Mixolídio e cadências.",
+      "noteEn": "Active tritone dominant (3–♭7): harmonic engine of Blues, Mixolydian, and cadences."
+    },
+    {
+      "id": "chord_m7b5",
+      "family": "tetrad",
+      "namePt": "Meio-Diminuto (1–♭3–♭5–♭7)",
+      "nameEn": "Half-Diminished (1–♭3–♭5–♭7)",
+      "symbol": "ø7",
+      "intervalsQ": [
+        0,
+        6,
+        12,
+        20
+      ],
+      "notePt": "Acorde II de cadências menores (Lócrio / Lócrio ♮2).",
+      "noteEn": "Minor-key II chord (Locrian and Locrian ♮2)."
+    },
+    {
+      "id": "chord_dim7",
+      "family": "tetrad",
+      "namePt": "Diminuto com 7ª (1–♭3–♭5–♭♭7)",
+      "nameEn": "Diminished 7th (1–♭3–♭5–♭♭7)",
+      "symbol": "°7",
+      "intervalsQ": [
+        0,
+        6,
+        12,
+        18
+      ],
+      "notePt": "Tétrade simétrica que se repete a cada 3 casas — ponte modulatória universal.",
+      "noteEn": "Symmetrical tetrad repeating every 3 frets — universal modulatory pivot."
+    },
+    {
+      "id": "chord_mmaj7",
+      "family": "tetrad",
+      "namePt": "Menor com 7ª Maior (1–♭3–5–7)",
+      "nameEn": "Minor Major 7th (1–♭3–5–7)",
+      "symbol": "m(maj7)",
+      "intervalsQ": [
+        0,
+        6,
+        14,
+        22
+      ],
+      "notePt": "Cor dramática da Menor Melódica, Menor Harmônica e Nahawand.",
+      "noteEn": "Dramatic color of Melodic Minor, Harmonic Minor, and Nahawand."
+    },
+    {
+      "id": "chord_6",
+      "family": "tetrad",
+      "namePt": "Maior com 6ª (1–3–5–6)",
+      "nameEn": "Major 6th (1–3–5–6)",
+      "symbol": "6",
+      "intervalsQ": [
+        0,
+        8,
+        14,
+        18
+      ],
+      "notePt": "Repouso clássico sem atrito de semitom, comum em Swing, Choro e Gypsy Jazz.",
+      "noteEn": "Warm tonic resolution without semitone clash, staple of Swing and Gypsy Jazz."
+    },
+    {
+      "id": "chord_min6",
+      "family": "tetrad",
+      "namePt": "Menor com 6ª (1–♭3–5–6)",
+      "nameEn": "Minor 6th (1–♭3–5–6)",
+      "symbol": "m6",
+      "intervalsQ": [
+        0,
+        6,
+        14,
+        18
+      ],
+      "notePt": "Tônica menor com a 6ª maior característica do Dórico e Menor Melódica.",
+      "noteEn": "Minor tonic carrying the signature natural 6th of Dorian and Melodic Minor."
+    },
+    {
+      "id": "chord_7b9",
+      "family": "jazz",
+      "namePt": "Dominante 7(♭9) — Hijaz / Flamenco",
+      "nameEn": "Dominant 7(♭9) — Hijaz / Flamenco",
+      "symbol": "7(♭9)",
+      "intervalsQ": [
+        0,
+        2,
+        8,
+        14,
+        20
+      ],
+      "notePt": "Dominante alterado de máxima gravidade sobre Frígio Dominante, Hijaz e Diminuta.",
+      "noteEn": "High-gravity altered dominant for Phrygian Dominant, Hijaz, and Diminished scales."
+    },
+    {
+      "id": "chord_maj7_sharp11",
+      "family": "jazz",
+      "namePt": "Lídio Maj7(♯11) — Jazz / Nordestino",
+      "nameEn": "Lydian Maj7(♯11)",
+      "symbol": "maj7(♯11)",
+      "intervalsQ": [
+        0,
+        8,
+        12,
+        14,
+        22
+      ],
+      "notePt": "Acorde Lídio completo combinando 3ª maior, ♯4/♯11 luminosa e 7ª maior.",
+      "noteEn": "Full Lydian color combining major 3rd, luminous ♯11, and major 7th."
+    },
+    {
+      "id": "chord_rast7",
+      "family": "microtonal",
+      "namePt": "Tétrade Neutra Rast 24-TET (1–3½♭–5–7½♭)",
+      "nameEn": "Rast Neutral 7th 24-TET (1–3½♭–5–7½♭)",
+      "symbol": "Rast7",
+      "intervalsQ": [
+        0,
+        7,
+        14,
+        21
+      ],
+      "notePt": "Tétrade neutra microtonal de Maqam Rast com 3ª e 7ª neutras em quartos de tom.",
+      "noteEn": "Microtonal Maqam Rast tetrad featuring quarter-tone neutral 3rd and 7th."
+    },
+    {
+      "id": "chord_sikah",
+      "family": "microtonal",
+      "namePt": "Acorde Sikah 24-TET (1–3½♭–5½♭)",
+      "nameEn": "Sikah Neutral Triad 24-TET (1–3½♭–5½♭)",
+      "symbol": "Sikah",
+      "intervalsQ": [
+        0,
+        7,
+        13
+      ],
+      "notePt": "Estrutura neutra microtonal de Maqam Sikah / Huzam (terça e quinta neutras).",
+      "noteEn": "Microtonal neutral triad of Maqam Sikah / Huzam (neutral 3rd and 5th)."
+    },
+    {
       "id": "quartal_3",
       "family": "nonTercial",
       "namePt": "Quartal de 3 Vozes (1–4–♭7)",
