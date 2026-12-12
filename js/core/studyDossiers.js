@@ -842,5 +842,257 @@ export const STUDY_DOSSIERS = {
     "experimentPt": "Depois de dominar 7/8, troque o ciclo para Malfuf (3+3+2) e ouça imediatamente o balanço do baião brasileiro!",
     "experimentEn": "Once comfortable in 7/8, switch the rhythm to Malfuf (3+3+2) and feel the unmistakable pulse of Brazilian baião!",
     "repertoire": "Pink Floyd — Money (7/4) · Balkan Rachenitsa · Hermeto Pascoal · Tool"
+  },
+  "sg_41_center_acoustic_beating": {
+    "tagsPt": [
+      "Nível 2",
+      "Batimento Hz",
+      "5ª Pura 3/2"
+    ],
+    "tagsEn": [
+      "Level 2",
+      "Beat Rate Hz",
+      "Pure 5th 3/2"
+    ],
+    "structurePt": "O travamento do centro (Qarar) e da 5ª justa (3/2 = 701.96¢) é o alicerce físico da escuta modal: sem centro estável, microtons perdem referência.",
+    "structureEn": "Locking the tonic center (Qarar) and pure 5th (3/2 = 701.96¢) is the physical foundation of modal hearing — without a steady center, microtones lose reference.",
+    "temperamentPt": "Em Entonação Justa 5-limit (.scl), a 5ª justa é +2¢ mais larga e a 3ª maior -13.7¢ mais doce que o 12-TET de fábrica.",
+    "temperamentEn": "In 5-limit Just Intonation (.scl), the pure 5th sits +2¢ wider and the major 3rd -13.7¢ sweeter than factory 12-TET.",
+    "pitfallPt": "Armadilha comum: apertar demais a corda atrás do traste, subindo o pitch em +8¢ a +15¢ e reintroduzindo batimento rápido.",
+    "pitfallEn": "Common pitfall: squeezing too hard behind the fret, pushing pitch +8¢ to +15¢ sharp and bringing back fast beating.",
+    "experimentPt": "Abra o Sayr Melograph pelo botão do HUD em modo Estrobo e observe o batimento em Hz cair abaixo de 0.3 Hz.",
+    "experimentEn": "Open Sayr Melograph from the HUD button in Strobe view and watch the beat readout drop below 0.3 Hz.",
+    "repertoire": "Sayr Melograph Lab · Ali Jihad Racy · Bach Cello Suites (5ªs puras)"
+  },
+  "sg_42_zahfa_hazza_neutral_third": {
+    "tagsPt": [
+      "Nível 2",
+      "Zahfa +50¢",
+      "Hazza"
+    ],
+    "tagsEn": [
+      "Level 2",
+      "Zahfa +50¢",
+      "Hazza"
+    ],
+    "structurePt": "O Jins Rast (C–D–E½♭–F–G) tem sua alma na 3ª neutra (350¢), ponto de equilíbrio solar entre a 3ª menor (300¢) e a maior (400¢).",
+    "structureEn": "Jins Rast (C–D–E½♭–F–G) draws its soul from the neutral 3rd (350¢), a luminous balance between minor (300¢) and major (400¢).",
+    "temperamentPt": "Na guitarra com trastes 12-TET, a 3ª neutra nasce do micro-bend preciso de +50¢ a partir da 3ª menor (E♭) ou em braço fretless.",
+    "temperamentEn": "On a 12-TET fretted guitar, the neutral 3rd emerges from a precise +50¢ micro-bend off the minor 3rd (E♭) or on a fretless neck.",
+    "pitfallPt": "Armadilha comum: aplicar vibrato rápido de rock sobre o micro-bend, perdendo o centro do quarto de tom.",
+    "pitfallEn": "Common pitfall: adding wide rock vibrato onto a quarter-tone bend and obscuring the neutral pitch center.",
+    "experimentPt": "Compare a mesma frase em Modo Traste Micro-Bend e depois com o medidor de ±50¢ no Modo Linha DI.",
+    "experimentEn": "Compare the same phrase in Micro-Bend mode and then monitor your ±50¢ accuracy in Line/DI Mode.",
+    "repertoire": "Umm Kulthum — Inta Omri · Munir Bashir · David Fiuczynski"
+  },
+  "sg_43_regional_dialects_cairo_istanbul": {
+    "tagsPt": [
+      "Nível 2",
+      "24-TET",
+      "53-TET"
+    ],
+    "tagsEn": [
+      "Level 2",
+      "24-TET",
+      "53-TET"
+    ],
+    "structurePt": "Bayati (árabe) e Uşşak (otomano) compartilham o mesmo contorno melódico em Ré, mas divergem na altura exata do 2º grau (E½♭).",
+    "structureEn": "Arabic Bayati and Ottoman Uşşak share the same melodic contour on D, yet diverge in the exact height of the 2nd degree (E½♭).",
+    "temperamentPt": "O 24-TET centra o 2º grau em 150¢; o sistema otomano 53-TET (Koma ≈ 22.64¢) posiciona o Segâh/Uşşak em torno de 160–175¢ com flexão descendente.",
+    "temperamentEn": "24-TET centers the 2nd degree at 150¢; Ottoman 53-TET (1 koma ≈ 22.64¢) places Uşşak closer to 160–175¢ with downward inflection.",
+    "pitfallPt": "Armadilha comum: tratar a grafia de 'meio-bemol' como uma constante fixa rígida em vez de um dialeto vivo.",
+    "pitfallEn": "Common pitfall: treating the half-flat symbol as a rigid constant rather than a living regional dialect.",
+    "experimentPt": "Use o botão Ouvir Escala alternando entre 24-TET padrão e o preset Scala turkish_53_ussak para treinar o ouvido.",
+    "experimentEn": "Toggle Listen Scale between standard 24-TET and the turkish_53_ussak Scala preset to train instant dialect recognition.",
+    "repertoire": "Yurdal Tokcan · Necati Çelik · Naseer Shamma · Farid al-Atrash"
+  },
+  "sg_44_jazb_gravity_huzam": {
+    "tagsPt": [
+      "Nível 2",
+      "Huzam",
+      "Sikah"
+    ],
+    "tagsEn": [
+      "Level 2",
+      "Huzam",
+      "Sikah"
+    ],
+    "structurePt": "Maqam Huzam inicia sobre a nota Sikah (E½♭), unindo Jins Sikah (E½♭–F–G) na base e Jins Hijaz (G–A♭–B–C) a partir do 3º grau.",
+    "structureEn": "Maqam Huzam begins on Sikah (E½♭), joining Jins Sikah (E½♭–F–G) at the base with Jins Hijaz (G–A♭–B–C) from the 3rd degree.",
+    "temperamentPt": "Como a própria tônica é um quarto de tom (E½♭), manter o drone ligado é essencial para recalibrar toda a percepção de repouso.",
+    "temperamentEn": "Because the tonic itself is a quarter-tone (E½♭), keeping the drone active is crucial to recalibrate your sense of rest.",
+    "pitfallPt": "Armadilha comum: deixar o ouvido puxar a resolução final para C (Rast) em vez de aceitar E½♭ como centro verdadeiro.",
+    "pitfallEn": "Common pitfall: letting your ear resolve down to C (Rast) instead of accepting E½♭ as the true home note.",
+    "experimentPt": "Pratique frases curtas que terminam sempre com um leve apoio descendente F → E½♭.",
+    "experimentEn": "Practice short phrases that always settle via a gentle downward F → E½♭ inflection.",
+    "repertoire": "Warda — Batwanes Beek · Sabah Fakhri · Trio Joubran"
+  },
+  "sg_45_blues_septimal_blue_notes": {
+    "tagsPt": [
+      "Nível 3",
+      "Blues 7-Limit",
+      "Micro-Bend"
+    ],
+    "tagsEn": [
+      "Level 3",
+      "7-Limit Blues",
+      "Micro-Bend"
+    ],
+    "structurePt": "As chamadas 'blue notes' do Delta Blues não são erros de afinação, mas afinidades naturais com a série harmônica de limite-7 (7/6 e 7/4).",
+    "structureEn": "Delta Blues 'blue notes' are not tuning accidents — they reflect natural alignment with 7-limit harmonics (7/6 and 7/4).",
+    "temperamentPt": "Em ji_7limit_septimal, a 7ª harmônica 7/4 (968.8¢) soa 31¢ abaixo da 7ª menor do piano, criando um dominante denso e orgânico.",
+    "temperamentEn": "In ji_7limit_septimal, the harmonic 7th 7/4 (968.8¢) sits 31¢ below equal temperament, creating a rich, organic dominant.",
+    "pitfallPt": "Armadilha comum: puxar o bend da 3ª menor até a 3ª maior completa (400¢) por hábito mecânico.",
+    "pitfallEn": "Common pitfall: over-bending the minor 3rd all the way to a full major 3rd (400¢) out of muscle memory.",
+    "experimentPt": "Toque um riff lento em Lá Blues parando o bend exatamente na metade do caminho (+50¢) e compare com a terça do Maqam Rast.",
+    "experimentEn": "Play a slow A Blues lick stopping your bend halfway (+50¢) and compare it directly against the Maqam Rast 3rd.",
+    "repertoire": "Robert Johnson · Derek Trucks · Ali Farka Touré · Tinariwen"
+  },
+  "sg_46_andalusia_flamenco_cadence": {
+    "tagsPt": [
+      "Nível 3",
+      "Flamenco",
+      "Frígio Dom."
+    ],
+    "tagsEn": [
+      "Level 3",
+      "Flamenco",
+      "Phrygian Dom."
+    ],
+    "structurePt": "O modo Flamenco Andaluz (Frígio Dominante com 3ª menor de passagem) une o brilho da 3ª maior (G♯) ao peso cadencial do Fá natural (♭2) sobre Mi.",
+    "structureEn": "Andalusian Flamenco mode (Phrygian Dominant with passing minor 3rd) fuses major-3rd brightness (G♯) with ♭2 cadential gravity (F → E).",
+    "temperamentPt": "Em 12-TET funciona diretamente na guitarra padrão; quando combinado com leve bend no F natural, aproxima-se do Hijaz mediterrâneo.",
+    "temperamentEn": "Works directly in 12-TET on standard guitar; adding a subtle touch of inflection on F brings it close to Mediterranean Hijaz.",
+    "pitfallPt": "Armadilha comum: tratar a escala como um exercício linear de subida e descida sem acentuar a resolução F → E.",
+    "pitfallEn": "Common pitfall: running the scale up and down mechanically without leaning into the F → E resolution.",
+    "experimentPt": "Ative o Vamp em Mi e alterne passagens rápidas de palheta alternada com acordes abertos de Mi e Fá com cordas soltas.",
+    "experimentEn": "Launch the E Vamp and alternate brisk alternate-picked runs with open-string E and F voicings.",
+    "repertoire": "Paco de Lucía — Entre Dos Aguas · Vicente Amigo · Al Di Meola"
+  },
+  "sg_47_modal_jazz_dorian_quartal": {
+    "tagsPt": [
+      "Nível 3",
+      "Jazz Modal",
+      "Quartal"
+    ],
+    "tagsEn": [
+      "Level 3",
+      "Modal Jazz",
+      "Quartal"
+    ],
+    "structurePt": "O modo Dórico (1–2–♭3–4–5–6–♭7) empilhado em quartas justas produz voicings abertos e modernos sem a obrigação funcional de V7 → I.",
+    "structureEn": "The Dorian mode (1–2–♭3–4–5–6–♭7) stacked in fourths yields open, modern voicings free from functional V7 → I gravity.",
+    "temperamentPt": "Em afinação All Fourths (E–A–D–G–C–F), todos os voicings quartais mantêm exatamente a mesma geometria em qualquer corda.",
+    "temperamentEn": "In All Fourths tuning (E–A–D–G–C–F), every quartal voicing retains identical geometry across every string set.",
+    "pitfallPt": "Armadilha comum: tocar frases de menor natural (com B♭) em cima do acorde Dórico, apagando sua nota característica (B).",
+    "pitfallEn": "Common pitfall: slipping into natural minor (B♭) over a Dorian vamp and erasing its signature major 6th (B).",
+    "experimentPt": "Deslize o shape quartal diatonicamente por todo o modo D Dórico sobre o ciclo 5/4.",
+    "experimentEn": "Slide the quartal shape diatonically across D Dorian over the 5/4 cycle.",
+    "repertoire": "Miles Davis — So What · McCoy Tyner · Allan Holdsworth · Anouar Brahem"
+  },
+  "sg_48_brazil_armorial_baiao": {
+    "tagsPt": [
+      "Nível 3",
+      "Armorial",
+      "Lídio ♭7"
+    ],
+    "tagsEn": [
+      "Level 3",
+      "Armorial",
+      "Lydian ♭7"
+    ],
+    "structurePt": "A escala Nordeste Armorial (Lídio ♭7: 1–2–3–♯4–5–6–♭7) funde o brilho do modo Lídio com o balanço nordestino do Mixolídio.",
+    "structureEn": "The Brazilian Armorial scale (Lydian ♭7: 1–2–3–♯4–5–6–♭7) blends Lydian brightness with Northeastern Mixolydian drive.",
+    "temperamentPt": "É o reflexo 12-TET mais fiel da série harmônica natural (8:9:10:11:12:13:14), casando organicamente com bordões em Drop D.",
+    "temperamentEn": "It is the closest 12-TET mirror of the natural harmonic series (8:9:10:11:12:13:14), ringing organically over Drop D drones.",
+    "pitfallPt": "Armadilha comum: deixar o pulso 3+3+2 (Malfuf/Baião) virar um 4/4 quadrado sem acentuar a síncope central.",
+    "pitfallEn": "Common pitfall: flattening the 3+3+2 (Malfuf/Baião) groove into a square 4/4 without accenting the central syncopation.",
+    "experimentPt": "Alterne notas na 1ª/2ª cordas com o bordão da 6ª corda solta em Ré usando o padrão String Skip.",
+    "experimentEn": "Alternate upper-string melodies with the open low-D 6th string using the String Skip pattern.",
+    "repertoire": "Quinteto Armorial · Antônio Nóbrega · Hermeto Pascoal · Luiz Gonzaga"
+  },
+  "sg_49_silk_road_raga_bhairav": {
+    "tagsPt": [
+      "Nível 4",
+      "Rota da Seda",
+      "Raga Bhairav"
+    ],
+    "tagsEn": [
+      "Level 4",
+      "Silk Road",
+      "Raga Bhairav"
+    ],
+    "structurePt": "Raga Bhairav (1–♭2–3–4–5–♭6–7) divide a oitava em dois tetracordes idênticos com 2ª aumentada, criando simetria solene de aurora.",
+    "structureEn": "Raga Bhairav (1–♭2–3–4–5–♭6–7) splits the octave into two identical augmented-2nd tetrachords, evoking solemn dawn symmetry.",
+    "temperamentPt": "Na prática indiana, Komal Re (♭2) e Komal Dha (♭6) recebem Andolan — um balanço microtonal lento que dá vida própria a cada grau.",
+    "temperamentEn": "In Indian practice, Komal Re (♭2) and Komal Dha (♭6) receive Andolan — a slow microtonal sway that brings each degree to life.",
+    "pitfallPt": "Armadilha comum: tocar o Raga rápido demais logo no início, ignorando a exposição lenta (Alap) sobre o drone.",
+    "pitfallEn": "Common pitfall: rushing into fast runs right away instead of unfolding a patient Alap over the drone.",
+    "experimentPt": "Experimente ligar a visualização de Harmônicos Naturais e usar a afinação C Standard para máxima ressonância de bordão.",
+    "experimentEn": "Enable Natural Harmonics overlay in C Standard tuning for deep, resonant sympathetic sustain.",
+    "repertoire": "Ravi Shankar · Nikhil Banerjee · John McLaughlin (Shakti)"
+  },
+  "sg_50_classical_dulab_samai_10_8": {
+    "tagsPt": [
+      "Nível 4",
+      "Sama'i 10/8",
+      "Dulab"
+    ],
+    "tagsEn": [
+      "Level 4",
+      "Sama'i 10/8",
+      "Dulab"
+    ],
+    "structurePt": "O Sama'i é a grande forma instrumental clássica (4 Khanas + estribilho Taslim), sustentada pelo ciclo 10/8 (3+2+2+3) do Iqa' Sama'i Thaqil.",
+    "structureEn": "The Sama'i is the flagship classical instrumental form (4 Khanas + Taslim refrain), carried by the 10/8 (3+2+2+3) Sama'i Thaqil cycle.",
+    "temperamentPt": "Em Maqam Bayati em Ré (D Standard), as cordas soltas de Ré e Lá reforçam naturalmente o Qarar e o 5º grau durante a melodia.",
+    "temperamentEn": "In D Maqam Bayati (D Standard), open D and A strings naturally reinforce the Qarar and 5th throughout the melody.",
+    "pitfallPt": "Armadilha comum: perder o último grupo de 3 pulsos (8–9–10), entrando adiantado no compasso seguinte.",
+    "pitfallEn": "Common pitfall: cutting short the final 3-pulse group (8–9–10) and rushing into the next downbeat.",
+    "experimentPt": "Crie uma frase de 2 compassos (Taslim) e depois module a cor melódica por 2 compassos (Khana) antes de retornar ao tema.",
+    "experimentEn": "Compose a 2-bar refrain (Taslim), then shift melodic color for 2 bars (Khana) before returning home.",
+    "repertoire": "Ibrahim al-Aryan — Sama'i Bayati · Tatyos Efendi · Simon Shaheen"
+  },
+  "sg_51_compound_suznak_ghammaz": {
+    "tagsPt": [
+      "Nível 4",
+      "Suznak",
+      "Modulação"
+    ],
+    "tagsEn": [
+      "Level 4",
+      "Suznak",
+      "Modulation"
+    ],
+    "structurePt": "Maqam Suznak une o Jins Rast inferior (C–D–E½♭–F–G) ao Jins Hijaz superior (G–A♭–B–C), usando o Ghammaz (G) como dobradiça.",
+    "structureEn": "Maqam Suznak joins lower Jins Rast (C–D–E½♭–F–G) with upper Jins Hijaz (G–A♭–B–C), hinging directly on the Ghammaz (G).",
+    "temperamentPt": "Requer alternância consciente entre o microtom E½♭ na região grave e a 2ª aumentada A♭–B na região aguda.",
+    "temperamentEn": "Requires deliberate switching between the lower neutral E½♭ and the upper A♭–B augmented 2nd.",
+    "pitfallPt": "Armadilha comum: misturar E natural na parte de baixo ou B♭ na parte de cima, diluindo o contraste entre os dois Ajnas.",
+    "pitfallEn": "Common pitfall: mixing E natural below or B♭ above, blurring the stark contrast between the two Ajnas.",
+    "experimentPt": "Use o Radar Modal após explorar Suznak para descobrir pontes instantâneas para Maqam Rast, Hijaz e Nawa Athar.",
+    "experimentEn": "Open Modal Radar after exploring Suznak to uncover instant bridges into Maqam Rast, Hijaz, and Nawa Athar.",
+    "repertoire": "Sayyid Darwish · Riyad al-Sunbati · Le Trio Joubran"
+  },
+  "sg_52_taqsim_four_acts_qafla": {
+    "tagsPt": [
+      "Nível 4",
+      "Taqsim 4 Atos",
+      "Qafla"
+    ],
+    "tagsEn": [
+      "Level 4",
+      "4-Act Taqsim",
+      "Qafla"
+    ],
+    "structurePt": "A narrativa clássica do Taqsim se divide em Istihlal (apresentação do Jins base), Intiqal (modulação), Dhirwa (clímax agudo) e Qafla (cadência final).",
+    "structureEn": "Classic Taqsim storytelling unfolds in four acts: Istihlal (base Jins), Intiqal (modulation), Dhirwa (upper climax), and Qafla (final cadence).",
+    "temperamentPt": "Em Maqam Saba (D–E½♭–F–G♭), a 4ª diminuta G♭ sobre o drone barítono em B Standard cria uma gravidade cadencial inconfundível.",
+    "temperamentEn": "In Maqam Saba (D–E½♭–F–G♭), the diminished 4th G♭ over a B Standard baritone drone creates unmistakable cadential weight.",
+    "pitfallPt": "Armadilha comum: esgotar o registro agudo nos primeiros 15 segundos em vez de guardar a Dhirwa para o ápice do solo.",
+    "pitfallEn": "Common pitfall: burning through the upper register in the first 15 seconds instead of saving Dhirwa for the solo's peak.",
+    "experimentPt": "Grave um take de 90 segundos no Gravador de Riffs ou no Sayr Melograph e revise o arco dinâmico do início à Qafla.",
+    "experimentEn": "Record a 90-second take in the Riff Recorder or Sayr Melograph and inspect your dynamic arc from opening to Qafla.",
+    "repertoire": "Munir Bashir · Farid al-Atrash · Yurdal Tokcan · Dhafer Youssef"
   }
 };

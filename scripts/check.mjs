@@ -437,6 +437,9 @@ for (const g of GLOSSARY_TERMS) {
     fail(`Glossary term ${g.id} incomplete bilingual fields`);
   }
 }
+if (STUDY_MODULES.length < 12 || STUDY_LESSONS.length < 52) {
+  fail(`Expected >= 12 chapters and >= 52 lessons, got ${STUDY_MODULES.length} chapters / ${STUDY_LESSONS.length} lessons`);
+}
 const validLvlIds = new Set(STUDY_LEVELS.map((lv) => lv.id));
 STUDY_LESSONS.forEach((l, idx) => {
   if (l.number !== idx + 1) fail(`Lesson ${l.id} has non-sequential number ${l.number} (expected ${idx + 1})`);
