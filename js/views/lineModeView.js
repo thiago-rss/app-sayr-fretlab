@@ -11,6 +11,7 @@ import { analyzeHarmonicBeating } from '../core/acousticBeatEngine.js';
 import { t } from '../core/i18n.js';
 import { getActiveScale, getState, setState } from '../state/store.js';
 import { pitchDetector } from '../audio/pitchDetector.js';
+import { mountAudioCalibrationPanel } from './audioCalibrationPanel.js';
 import { buildMelographHubUrl } from '../core/sessionCodec.js';
 import { synthEngine } from '../audio/synthEngine.js';
 import {
@@ -251,6 +252,8 @@ export function renderLineModeView(state) {
         </div>
       </div>
 
+      <div class="sayr-calib-mount" data-sayr-calib-mount="1"></div>
+
       ${state.lineModeRunning && state.lineInputMeta ? `
         <div class="line-meta-strip">
           <span class="mono-tag">● ${(state.lineInputMeta.sampleRate / 1000).toFixed(1)} kHz · ${state.lineInputMeta.channelCount}ch · ${state.lineChannel.toUpperCase()}</span>
@@ -410,6 +413,23 @@ export function renderLineModeView(state) {
       synthEngine.pluckQ(Number(btn.dataset.q), { duration: 2.2, velocity: 0.36 });
     }
   };
+
+  const calibMount = container.querySelector('[data-sayr-calib-mount="1"]');
+  if (calibMount) {
+    mountAudioCalibrationPanel(calibMount, {
+      lang: state.lang || 'pt',
+      showRoomControl: false,
+      getCaptureConfig: () => pitchDetector.getCaptureSignalConfig(),
+      setCaptureConfig: (p) => pitchDetector.setCaptureSignalConfig(p),
+      applyCapturePreset: (id) => pitchDetector.applyCapturePreset(id),
+      getMasterConfig: () => synthEngine.getMasterSignalConfig(),
+      setMasterConfig: (p) => synthEngine.setMasterSignalConfig(p),
+      applyMasterPreset: (id) => synthEngine.applyMasterFxPreset(id),
+      isListening: () => Boolean(getState().lineModeRunning),
+      calibrateNoiseFloor: () => pitchDetector.calibrateNoiseFloor(),
+      onCalibrationResult: (res) => { setState({ lineRmsGate: res.suggestedGate }); }
+    });
+  }
 }
 
 function getCurrentEtudeTargetEvent(state) {

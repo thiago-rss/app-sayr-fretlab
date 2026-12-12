@@ -7,6 +7,7 @@
  * - Adapts seamlessly to 16 kHz / 24 kHz Bluetooth HFP rates as well as 44.1 / 48 / 96 kHz interfaces
  */
 import { A4_Q, getReferenceA4, mod24, qToFreq, qToNoteName } from '../core/theory24.js';
+import { createCaptureConditioner, loadSavedSignalChainState, saveSignalChainState, normalizeCaptureConfig, runLiveNoiseFloorCalibration } from './audioSignalChain.js';
 import {
   disableLockScreenMediaSession,
   isBluetoothDeviceLabel,
@@ -268,6 +269,8 @@ class PitchDetectorService {
     this.splitter = null;
     this.gainNode = null;
     this.analyser = null;
+    this.captureConditioner = null;
+    this.captureSignalConfig = loadSavedSignalChainState().capture;
     this.timeBuf = null;
     this.rafId = null;
     this.running = false;
@@ -439,7 +442,9 @@ class PitchDetectorService {
     this.analyser.smoothingTimeConstant = 0;
 
     this.wireInputRouting();
-    this.gainNode.connect(hpf);
+    this.captureConditioner = createCaptureConditioner(this.ctx, this.captureSignalConfig);
+    this.gainNode.connect(this.captureConditioner.input);
+    this.captureConditioner.output.connect(hpf);
     hpf.connect(lpf);
     lpf.connect(this.analyser);
 
@@ -510,12 +515,44 @@ class PitchDetectorService {
     }
     this.source = null;
     this.gainNode = null;
+    try { this.captureConditioner?.disconnect(); } catch {}
+    this.captureConditioner = null;
     this.analyser = null;
     this.stabilizer.reset();
 
     // Restore stereo A2DP / mute-switch-friendly playback session on iOS
     setIOSAudioSessionType('playback');
     disableLockScreenMediaSession();
+  }
+
+  setCaptureSignalConfig(patch = {}) {
+    this.captureSignalConfig = normalizeCaptureConfig(patch, this.captureSignalConfig);
+    if (this.captureConditioner) this.captureConditioner.applyConfig(this.captureSignalConfig);
+    const saved = loadSavedSignalChainState();
+    saveSignalChainState({ capture: this.captureSignalConfig, master: saved.master }, { broadcast: true });
+    return { ...this.captureSignalConfig };
+  }
+
+  getCaptureSignalConfig() {
+    return { ...this.captureSignalConfig };
+  }
+
+  applyCapturePreset(presetId) {
+    if (this.captureConditioner) {
+      this.captureSignalConfig = this.captureConditioner.applyPreset(presetId);
+    } else {
+      this.captureSignalConfig = normalizeCaptureConfig({ presetId }, this.captureSignalConfig);
+    }
+    const saved = loadSavedSignalChainState();
+    saveSignalChainState({ capture: this.captureSignalConfig, master: saved.master }, { broadcast: true });
+    return { ...this.captureSignalConfig };
+  }
+
+  async calibrateNoiseFloor(opts = {}) {
+    const res = await runLiveNoiseFloorCalibration(this.analyser, opts);
+    this.rmsGate = res.suggestedGate;
+    this.setCaptureSignalConfig({ trimGain: res.recommendedTrimGain });
+    return res;
   }
 }
 

@@ -730,6 +730,24 @@ if (!hubHtml.includes('Content-Security-Policy')) fail('hub.html missing strict 
 if (!hubHtml.includes('app-oud-visualizer') || !hubHtml.includes('app-sayr-melograph') || !hubHtml.includes('app-sayr-fretlab')) fail('hub.html missing cross-app links for all 3 Sayr studios');
 ok('Validated v11.0 Release (hub.html Portal Vitrine, strict CSP & 3-studio Sayr Hub links)');
 
+// 5u. Unit-test Point 6 Universal Audio Registry & Signal Chain
+const regMod = await import('../js/audio/instrumentAudioRegistry.js');
+const chainMod = await import('../js/audio/audioSignalChain.js');
+const allProfs = regMod.listInstrumentAudioProfiles();
+regMod.registerInstrumentAudioProfile({ id: 'tanbur_test', family: 'plucked', namePt: 'Tanbur', minHz: 82, maxHz: 980, baseOctave: 3 });
+const tanbur = regMod.getInstrumentAudioProfile('tanbur_test');
+const removed = regMod.unregisterInstrumentAudioProfile('tanbur_test');
+const hfpSafe = regMod.resolveInstrumentCaptureSettings('guitar', 16000);
+const calHot = chainMod.analyzeNoiseFloorSamples([0.48, 0.52, 0.44]);
+const rt = chainMod.parseSignalChainState(chainMod.serializeSignalChainState({
+  capture: { ...chainMod.CAPTURE_PRESETS.ELECTRIC_DI, trimGain: 1.4 },
+  master: { ...chainMod.MASTER_FX_PRESETS.STAGE_CLARITY, eqHighDb: 2.0 }
+}));
+if (allProfs.length < 10 || tanbur.id !== 'tanbur_test' || !removed || hfpSafe.lpfHz > 7040 || calHot.quality !== 'HOT_CLIP' || Math.abs(rt.capture.trimGain - 1.4) > 0.01) {
+  fail('Point 6 Universal Audio Registry / Signal Chain contract failed');
+}
+ok('Unit-tested Point 6 Universal Audio Engine (' + allProfs.length + ' instruments, extensible registry, 16kHz HFP safe & noise calibration)');
+
 // 6. Validate sw.js CORE_ASSETS (including PNG icons) exist on disk
 const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const assetMatches = [...swSrc.matchAll(/'(\.\/[^']+)'/g)].map((m) => m[1]);

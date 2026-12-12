@@ -8,6 +8,7 @@
  * - Organic Breathing Modal Drone (Detuned Chorus + Slow Filter LFO) & Lush Stereo Modal Pad
  */
 import { qToFreq } from '../core/theory24.js';
+import { createMasterOutputRack, loadSavedSignalChainState, saveSignalChainState, normalizeMasterConfig } from './audioSignalChain.js';
 import {
   disableLockScreenMediaSession,
   mobileAudioGuard,
@@ -200,6 +201,8 @@ class SynthEngine {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
+    this.masterSignalRack = null;
+    this.masterSignalConfig = loadSavedSignalChainState().master;
     this.masterLimiter = null;
     this.guitarBus = null;
     this.preHighpass = null;
@@ -403,7 +406,9 @@ class SynthEngine {
       reverbHp.connect(this.reverbWet);
       this.reverbWet.connect(this.masterGain);
 
-      this.masterGain.connect(masterSmooth);
+      this.masterSignalRack = createMasterOutputRack(this.ctx, this.masterSignalConfig, { includeRoom: false, includeLimiter: false });
+      this.masterGain.connect(this.masterSignalRack.input);
+      this.masterSignalRack.output.connect(masterSmooth);
       masterSmooth.connect(this.masterLimiter);
       this.masterLimiter.connect(this.ctx.destination);
       this.applyToneFxToNodes();
@@ -1193,6 +1198,29 @@ class SynthEngine {
   stopScaleSequence() {
     this.scaleTimerIds.forEach((id) => clearTimeout(id));
     this.scaleTimerIds = [];
+  }
+
+  setMasterSignalConfig(patch = {}) {
+    this.masterSignalConfig = normalizeMasterConfig(patch, this.masterSignalConfig);
+    if (this.masterSignalRack) this.masterSignalRack.applyConfig(this.masterSignalConfig);
+    const saved = loadSavedSignalChainState();
+    saveSignalChainState({ capture: saved.capture, master: this.masterSignalConfig }, { broadcast: true });
+    return { ...this.masterSignalConfig };
+  }
+
+  getMasterSignalConfig() {
+    return { ...this.masterSignalConfig };
+  }
+
+  applyMasterFxPreset(presetId) {
+    if (this.masterSignalRack) {
+      this.masterSignalConfig = this.masterSignalRack.applyPreset(presetId);
+    } else {
+      this.masterSignalConfig = normalizeMasterConfig({ presetId }, this.masterSignalConfig);
+    }
+    const saved = loadSavedSignalChainState();
+    saveSignalChainState({ capture: saved.capture, master: this.masterSignalConfig }, { broadcast: true });
+    return { ...this.masterSignalConfig };
   }
 }
 

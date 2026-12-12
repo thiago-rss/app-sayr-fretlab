@@ -63,6 +63,8 @@ const CORE_ASSETS = [
   './js/audio/synthEngine.js',
   './js/audio/rhythmEngine.js',
   './js/audio/pitchDetector.js',
+  './js/audio/instrumentAudioRegistry.js',
+  './js/audio/audioSignalChain.js',
   './js/views/fretboardView.js',
   './js/views/deckPanelsView.js',
   './js/views/notationView.js',
@@ -90,7 +92,8 @@ const CORE_ASSETS = [
   './js/core/handsFreePedal.js',
   './js/core/improvArcEngine.js',
   './js/core/manualContent.js',
-  './js/views/studioUtilitiesModalView.js'
+  './js/views/studioUtilitiesModalView.js',
+  './js/views/audioCalibrationPanel.js'
 ];
 
 self.addEventListener('install', (event) => {
