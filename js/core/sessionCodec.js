@@ -15,7 +15,8 @@ const LEGACY_SNAPSHOTS_KEY = 'string_atlas_snapshots_v5';
 
 export const SAYR_HUB_URLS = Object.freeze({
   melograph: 'https://thiago-rss.github.io/app-sayr-melograph/',
-  oud: 'https://thiago-rss.github.io/app-oud-visualizer/'
+  oud: 'https://thiago-rss.github.io/app-oud-visualizer/',
+  portal: 'https://thiago-rss.github.io/sayr-audio-labs/'
 });
 
 function toBase64Url(obj) {

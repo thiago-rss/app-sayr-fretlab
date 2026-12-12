@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * workletPitchBridge.js — Conecta o AudioWorklet 'sayr-yin-capture' ao detector YIN com fallback seguro (v10.8.0)
+ * workletPitchBridge.js — Sayr Core AudioWorklet ('sayr-yin-capture') Bridge com fallback seguro para AnalyserNode
  */
 const WORKLET_URL = './js/audio/worklets/yinPitchWorklet.js';
 
@@ -53,7 +53,7 @@ export async function attachLowLatencyWorklet(ctx, { sourceNode, bufferSize = 40
 }
 
 /**
- * Envolve o singleton pitchDetector para habilitar captura via AudioWorklet automaticamente ao iniciar Line Mode.
+ * Envolve um detector de pitch baseado em singleton (ex.: Sayr FretLab) para habilitar AudioWorklet automaticamente.
  * @param {any} pitchDetector
  */
 export function enhancePitchDetectorWithWorklet(pitchDetector) {
@@ -68,8 +68,8 @@ export function enhancePitchDetectorWithWorklet(pitchDetector) {
   if (typeof origStart === 'function') {
     pitchDetector.start = async (...args) => {
       const res = await origStart(...args);
-      const ctx = pitchDetector.ctx || pitchDetector.audioCtx;
-      const tapNode = pitchDetector.gainNode || pitchDetector.analyser || pitchDetector.sourceNode;
+      const ctx = pitchDetector.ctx || pitchDetector.audioCtx || pitchDetector.context;
+      const tapNode = pitchDetector.gainNode || pitchDetector.analyser || pitchDetector.sourceNode || pitchDetector.inputNode;
       if (ctx && tapNode) {
         if (pitchDetector._workletHandle) {
           pitchDetector._workletHandle.dispose();

@@ -1,13 +1,16 @@
 // @ts-check
 /**
- * midiMpeBridge.js — Ponte Web MIDI / MPE Microtonal Bidirecional (v10.8.0)
- * - Saída: converte absQ (24-TET) ou Hz arbitrário em Note On + Pitch Bend 14-bit por canal MPE (Ch 2..16)
- * - Entrada: recebe Note On + Pitch Bend de controladores externos, acende o braço e dispara áudio interno
+ * midiMpeBridge.js — Sayr Core Ponte Web MIDI / MPE Microtonal Bidirecional (Zero-Dependency SSOT)
+ * - Saída: converte absQ (24-TET) ou Hz arbitrário (53-TET / Scala .scl / A4 custom) em Note On + Pitch Bend 14-bit por canal MPE (Ch 2..16)
+ * - Entrada: recebe Note On + Pitch Bend 14-bit de controladores externos e dispara callback com absQ, pcQ e freqHz exatos
  */
-import { mod24 } from '../core/theory24.js';
 
 const PITCH_BEND_CENTER = 8192;
 const PITCH_BEND_MAX = 16383;
+
+function mod24(n) {
+  return ((Math.round(n) % 24) + 24) % 24;
+}
 
 /**
  * Converte um valor absQ (C4 = 96, A4 = 114, 1 passo = 50 cents) em pacote MIDI/MPE exato.
@@ -20,13 +23,14 @@ export function qToMidiMpePacket(absQ, { bendRangeSemitones = 2, channel = 1, ve
 }
 
 /**
- * Converte uma frequência arbitrária em Hz (ex.: Scala .scl / EDO) em pacote MIDI/MPE exato.
+ * Converte uma frequência arbitrária em Hz (ex.: 24-TET, 53-TET, Scala .scl) em pacote MIDI/MPE exato.
  * @param {number} freqHz
  * @param {{ bendRangeSemitones?: number, channel?: number, velocity?: number, refA4Hz?: number }} [opts]
  */
 export function freqToMidiMpePacket(freqHz, { bendRangeSemitones = 2, channel = 1, velocity = 96, refA4Hz = 440 } = {}) {
-  const safeHz = Math.max(16, Math.min(12000, Number(freqHz) || refA4Hz));
-  const midiFloat = 69 + 12 * Math.log2(safeHz / refA4Hz);
+  const safeA4 = Number.isFinite(refA4Hz) && refA4Hz >= 380 && refA4Hz <= 480 ? refA4Hz : 440;
+  const safeHz = Math.max(16, Math.min(12000, Number(freqHz) || safeA4));
+  const midiFloat = 69 + 12 * Math.log2(safeHz / safeA4);
   return midiFloatToPacket(midiFloat, { bendRangeSemitones, channel, velocity });
 }
 
@@ -81,12 +85,13 @@ class MidiMpeBridge {
     this.mpeEnabled = true;
     this.bendRangeSemitones = 2;
     this.inputThruAudio = true;
+    this.refA4Hz = 440;
     this.allocator = new MpeChannelAllocator();
     /** @type {Map<number, number>} */
     this.inputBendByCh = new Map();
     /** @type {Set<() => void>} */
     this.listeners = new Set();
-    /** @type {((ev: { absQ: number, pcQ: number, velocity: number, midiNote: number }) => void) | null} */
+    /** @type {((ev: { absQ: number, pcQ: number, freqHz: number, velocity: number, midiNote: number, channel: number }) => void) | null} */
     this.onInputNote = null;
     this._boundInput = null;
     this._synthHooked = false;
@@ -101,6 +106,11 @@ class MidiMpeBridge {
     this.listeners.forEach((fn) => {
       try { fn(); } catch {}
     });
+  }
+
+  get selectedOutputName() {
+    const out = this._getOutputPort();
+    return out?.name || '';
   }
 
   getStatus() {
@@ -118,15 +128,17 @@ class MidiMpeBridge {
       inputs,
       selectedOutputId: this.selectedOutputId,
       selectedInputId: this.selectedInputId,
+      selectedOutputName: this.selectedOutputName,
       mpeEnabled: this.mpeEnabled,
       bendRangeSemitones: this.bendRangeSemitones,
-      inputThruAudio: this.inputThruAudio
+      inputThruAudio: this.inputThruAudio,
+      refA4Hz: this.refA4Hz
     };
   }
 
   async connect() {
     if (!this.supported) {
-      this.error = 'Web MIDI API indisponível neste navegador (use Chrome/Edge/Opera).';
+      this.error = 'Web MIDI API unavailable in this browser.';
       this._emit();
       return false;
     }
@@ -144,7 +156,7 @@ class MidiMpeBridge {
       return true;
     } catch (err) {
       this.connected = false;
-      this.error = err instanceof Error ? err.message : 'Permissão Web MIDI negada.';
+      this.error = err instanceof Error ? err.message : 'Web MIDI permission denied.';
       this._emit();
       return false;
     }
@@ -186,13 +198,16 @@ class MidiMpeBridge {
     this._emit();
   }
 
-  setConfig({ mpeEnabled, bendRangeSemitones, inputThruAudio } = {}) {
+  setConfig({ mpeEnabled, bendRangeSemitones, inputThruAudio, refA4Hz } = {}) {
     if (typeof mpeEnabled === 'boolean') this.mpeEnabled = mpeEnabled;
     if (bendRangeSemitones === 2 || bendRangeSemitones === 48) {
       this.bendRangeSemitones = bendRangeSemitones;
       this.sendRpnBendRange();
     }
     if (typeof inputThruAudio === 'boolean') this.inputThruAudio = inputThruAudio;
+    if (typeof refA4Hz === 'number' && Number.isFinite(refA4Hz) && refA4Hz >= 380 && refA4Hz <= 480) {
+      this.refA4Hz = refA4Hz;
+    }
     this._emit();
   }
 
@@ -231,7 +246,7 @@ class MidiMpeBridge {
     this._dispatchPacket(out, pkt, durationSec);
   }
 
-  sendNoteFreq(freqHz, { durationSec = 0.85, velocity = 0.72 } = {}) {
+  sendNoteFreq(freqHz, { durationSec = 0.85, velocity = 0.72, refA4Hz = this.refA4Hz } = {}) {
     const out = this._getOutputPort();
     if (!out || !Number.isFinite(freqHz)) return;
     const ch = this.allocator.next(this.mpeEnabled);
@@ -239,7 +254,8 @@ class MidiMpeBridge {
     const pkt = freqToMidiMpePacket(freqHz, {
       bendRangeSemitones: this.bendRangeSemitones,
       channel: ch,
-      velocity: vel127
+      velocity: vel127,
+      refA4Hz
     });
     this._dispatchPacket(out, pkt, durationSec);
   }
@@ -271,13 +287,17 @@ class MidiMpeBridge {
       const midiNote = data[1];
       const vel = data[2] / 127;
       const bendSemi = this.inputBendByCh.get(ch) || 0;
-      const absQ = Math.round((midiNote + bendSemi - 12) * 2);
+      const midiFloat = midiNote + bendSemi;
+      const absQ = Math.round((midiFloat - 12) * 2);
+      const freqHz = this.refA4Hz * Math.pow(2, (midiFloat - 69) / 12);
       if (this.onInputNote) {
         this.onInputNote({
           absQ,
           pcQ: mod24(absQ),
+          freqHz,
           velocity: vel,
-          midiNote
+          midiNote,
+          channel: ch
         });
       }
     }
@@ -286,13 +306,15 @@ class MidiMpeBridge {
   attachSynthOutput(synthEngine) {
     if (!synthEngine || this._synthHooked) return;
     this._synthHooked = true;
-    const origPluckQ = synthEngine.pluckQ.bind(synthEngine);
-    synthEngine.pluckQ = (q, opts = {}) => {
-      if (this.connected && this.selectedOutputId && !opts?.fromMidiIn) {
-        this.sendNoteQ(q, { durationSec: opts.duration || 0.85, velocity: opts.velocity || 0.36 });
-      }
-      return origPluckQ(q, opts);
-    };
+    if (typeof synthEngine.pluckQ === 'function') {
+      const origPluckQ = synthEngine.pluckQ.bind(synthEngine);
+      synthEngine.pluckQ = (q, opts = {}) => {
+        if (this.connected && this.selectedOutputId && !opts?.fromMidiIn) {
+          this.sendNoteQ(q, { durationSec: opts.duration || 0.85, velocity: opts.velocity || 0.36 });
+        }
+        return origPluckQ(q, opts);
+      };
+    }
     if (typeof synthEngine.pluckFreq === 'function') {
       const origPluckFreq = synthEngine.pluckFreq.bind(synthEngine);
       synthEngine.pluckFreq = (freq, opts = {}) => {
