@@ -136,3 +136,67 @@ export function parseAssignmentFromHash(hashStr) {
     return null;
   }
 }
+
+/**
+ * Sanitiza um relatório de sessão devolvido pelo aluno (.sayrpack).
+ * @param {any} raw
+ */
+export function sanitizeStudentReport(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const totalSteps = Math.max(0, Math.min(20, Math.trunc(Number(raw.totalSteps) || 0)));
+  const completedSteps = Math.max(0, Math.min(totalSteps || 20, Math.trunc(Number(raw.completedSteps) || 0)));
+  const fallbackPct = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
+  const scorePct = Math.max(0, Math.min(100, Math.round(Number.isFinite(Number(raw.scorePct)) ? Number(raw.scorePct) : fallbackPct)));
+  return {
+    assignmentId: sanitizeTextField(raw.assignmentId || '', 48),
+    assignmentTitle: sanitizeTextField(raw.assignmentTitle || 'Tarefa', 80),
+    studentName: sanitizeTextField(raw.studentName || 'Aluno', 60),
+    teacher: sanitizeTextField(raw.teacher || '', 60),
+    completedSteps,
+    totalSteps,
+    checkedItems: Array.isArray(raw.checkedItems)
+      ? raw.checkedItems.map((x) => sanitizeTextField(x, 96)).filter(Boolean).slice(0, 12)
+      : [],
+    scorePct,
+    practicedMinutes: Math.max(0, Math.min(360, Math.round(Number(raw.practicedMinutes) || 0))),
+    achievedBpm: Math.max(0, Math.min(260, Math.round(Number(raw.achievedBpm) || 0))),
+    notes: sanitizeTextField(raw.notes || '', 360),
+    submittedAt: sanitizeTextField(raw.submittedAt || new Date().toISOString(), 40)
+  };
+}
+
+/**
+ * Monta um bundle .sayrpack de Relatório de Sessão (Aluno -> Professor).
+ * @param {any} state
+ * @param {any} assignment
+ * @param {any} reportMeta
+ */
+export function buildStudentReportBundle(state, assignment, reportMeta = {}) {
+  const cleanAsg = sanitizeAssignment(assignment);
+  const checklist = cleanAsg?.checklist || [];
+  const checkedIndices = Array.isArray(reportMeta.checkedIndices) ? reportMeta.checkedIndices : [];
+  const checkedItems = checkedIndices
+    .map((idx) => checklist[idx])
+    .filter((s) => typeof s === 'string' && s.trim());
+  const studentReport = sanitizeStudentReport({
+    assignmentId: cleanAsg?.id || '',
+    assignmentTitle: cleanAsg?.title || reportMeta.assignmentTitle || 'Sessão de Estudo',
+    studentName: reportMeta.studentName || 'Aluno',
+    teacher: cleanAsg?.teacher || '',
+    completedSteps: checkedItems.length,
+    totalSteps: checklist.length,
+    checkedItems,
+    scorePct: checklist.length ? Math.round((checkedItems.length / checklist.length) * 100) : 100,
+    practicedMinutes: reportMeta.practicedMinutes ?? cleanAsg?.targetMinutes ?? 15,
+    achievedBpm: reportMeta.achievedBpm ?? state?.bpm ?? cleanAsg?.targetBpm ?? 96,
+    notes: reportMeta.notes || '',
+    submittedAt: new Date().toISOString()
+  });
+  const basePack = buildSayrPack({ ...state, activeAssignment: cleanAsg });
+  return {
+    ...basePack,
+    kind: 'student-report',
+    assignment: cleanAsg,
+    studentReport
+  };
+}

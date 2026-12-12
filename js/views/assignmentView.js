@@ -6,6 +6,7 @@ import { DB } from '../core/database.js';
 import { qToNoteName } from '../core/theory24.js';
 import {
   buildAssignmentBundle,
+  buildStudentReportBundle,
   encodeAssignmentLink,
   parseAssignmentFromHash,
   sanitizeAssignment
@@ -29,7 +30,11 @@ const asgUi = {
   /** @type {any} */
   activeAssignment: null,
   /** @type {Set<number>} */
-  checkedSteps: new Set()
+  checkedSteps: new Set(),
+  /** @type {any} */
+  studentReportPreview: null,
+  studentName: '',
+  studentNotes: ''
 };
 
 export function setAssignmentModalOpen(open) {
@@ -101,6 +106,7 @@ function renderAssignmentBanner(state) {
       <div class="pill-row">
         <span class="soft-tag" dir="ltr">${asg.targetBpm} BPM · ${asg.targetMinutes} min</span>
         <button type="button" class="btn-mini" data-asg-act="applyTarget">${iconSvg('fretboard', 13)} ${isEn ? 'Apply Setup' : 'Aplicar no Braço'}</button>
+        <button type="button" class="btn-mini" data-asg-act="exportReport">${iconSvg('book', 13)} ${isEn ? 'Export Report .sayrpack' : 'Relatório .sayrpack'}</button>
         <button type="button" class="btn-primary" data-asg-act="completeAsg">✓ ${isEn ? 'Finish' : 'Concluir'} (${doneSteps}/${totalSteps})</button>
         <button type="button" class="at-popover-close" data-asg-act="dismissBanner" aria-label="Fechar">✕</button>
       </div>
@@ -129,6 +135,18 @@ function renderAssignmentBanner(state) {
     } else if (act === 'applyTarget') {
       loadAssignmentIntoStage(asgUi.activeAssignment, true);
       showToast(isEn ? 'Assignment setup applied' : 'Configuração da tarefa aplicada', 'success');
+    } else if (act === 'exportReport') {
+      const stNow = getState();
+      const bundle = buildStudentReportBundle(stNow, asg, {
+        studentName: asgUi.studentName || (isEn ? 'Student' : 'Aluno'),
+        checkedIndices: [...asgUi.checkedSteps],
+        practicedMinutes: asg.targetMinutes || 15,
+        achievedBpm: stNow.bpm || asg.targetBpm || 96,
+        notes: asgUi.studentNotes || ''
+      });
+      const slug = (asg.title || 'sessao').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32);
+      triggerFileDownload(JSON.stringify(bundle, null, 2), `sayr-relatorio-${slug}.sayrpack`, 'application/json');
+      showToast(isEn ? 'Student report .sayrpack exported!' : 'Relatório do aluno (.sayrpack) exportado!', 'success');
     } else if (act === 'completeAsg') {
       const tun = getActiveTuning();
       recordStudyEvent({
@@ -182,6 +200,17 @@ function renderAssignmentModal(state) {
       </div>
 
       <div class="at-pop-body">
+        ${asgUi.studentReportPreview ? `
+          <div class="at-asg-context-pill">
+            <span>
+              <strong>${isEn ? 'Student Report' : 'Relatório do Aluno'}: ${escapeHtml(asgUi.studentReportPreview.studentName)}</strong>
+              · ${escapeHtml(asgUi.studentReportPreview.assignmentTitle)}
+              · ${asgUi.studentReportPreview.scorePct}% (${asgUi.studentReportPreview.completedSteps}/${asgUi.studentReportPreview.totalSteps})
+              · ${asgUi.studentReportPreview.achievedBpm || '—'} BPM
+              ${asgUi.studentReportPreview.notes ? ` · "${escapeHtml(asgUi.studentReportPreview.notes)}"` : ''}
+            </span>
+          </div>
+        ` : ''}
         <div class="at-pop-grid-2">
           <div class="at-field">
             <label for="inpAsgTitle">${isEn ? 'Assignment Title' : 'Título da Tarefa'}</label>
@@ -251,10 +280,21 @@ function renderAssignmentModal(state) {
       if (!f) return;
       const txt = await f.text();
       const parsed = parseSayrPack(txt);
-      if (!parsed.ok || !parsed.patch?.activeAssignment) {
+      if (!parsed.ok) {
+        showToast(isEn ? 'Invalid .sayrpack file' : 'Arquivo .sayrpack inválido', 'warn');
+        return;
+      }
+      if (parsed.patch?.studentReport) {
+        asgUi.studentReportPreview = parsed.patch.studentReport;
+        renderAssignmentModal(getState());
+        showToast(isEn ? 'Student report loaded for review!' : 'Relatório do aluno carregado para revisão!', 'success');
+        return;
+      }
+      if (!parsed.patch?.activeAssignment) {
         showToast(isEn ? 'No teacher assignment found in file' : 'Nenhuma tarefa encontrada neste .sayrpack', 'warn');
         return;
       }
+      asgUi.studentReportPreview = null;
       asgUi.modalOpen = false;
       loadAssignmentIntoStage(parsed.patch.activeAssignment, true);
       showToast(isEn ? 'Assignment loaded!' : 'Tarefa carregada no palco!', 'success');

@@ -127,6 +127,28 @@ export function parseSayrPack(rawText) {
     };
   }
 
+  if (parsed.studentReport && typeof parsed.studentReport === 'object') {
+    const sr = parsed.studentReport;
+    const totalSteps = Math.max(0, Math.min(20, Math.trunc(Number(sr.totalSteps) || 0)));
+    const completedSteps = Math.max(0, Math.min(totalSteps || 20, Math.trunc(Number(sr.completedSteps) || 0)));
+    patch.studentReport = {
+      assignmentId: sanitizeTextField(sr.assignmentId || '', 48),
+      assignmentTitle: sanitizeTextField(sr.assignmentTitle || parsed.assignment?.title || 'Tarefa', 80),
+      studentName: sanitizeTextField(sr.studentName || 'Aluno', 60),
+      teacher: sanitizeTextField(sr.teacher || parsed.assignment?.teacher || '', 60),
+      completedSteps,
+      totalSteps,
+      checkedItems: Array.isArray(sr.checkedItems)
+        ? sr.checkedItems.map((x) => sanitizeTextField(x, 96)).filter(Boolean).slice(0, 12)
+        : [],
+      scorePct: Math.max(0, Math.min(100, Math.round(Number(sr.scorePct) || 0))),
+      practicedMinutes: Math.max(0, Math.min(360, Math.round(Number(sr.practicedMinutes) || 0))),
+      achievedBpm: Math.max(0, Math.min(260, Math.round(Number(sr.achievedBpm) || 0))),
+      notes: sanitizeTextField(sr.notes || '', 360),
+      submittedAt: sanitizeTextField(sr.submittedAt || '', 40)
+    };
+  }
+
   let sclText = null;
   const rawScl = parsed.scala?.sclText || parsed.customSclText || null;
   if (typeof rawScl === 'string' && rawScl.trim()) {
@@ -137,6 +159,7 @@ export function parseSayrPack(rawText) {
   return {
     ok: true,
     schema: parsed.schema || 'legacy-backup',
+    kind: sanitizeTextField(parsed.kind || '', 32) || null,
     session: parsed.session && typeof parsed.session === 'object' ? parsed.session : null,
     sclText,
     patch
