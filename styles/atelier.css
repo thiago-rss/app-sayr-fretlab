@@ -2943,3 +2943,47 @@ body.atelier-workspace-open #tabDossier:not([hidden]) #dossierPanel {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* === ONDA M3: OUD PARITY CARDS, MOBILE SAFE PADDING & LIVE NECK MOTION === */
+/* Corrige contêineres/cartões multi-linha que usavam 999px e cortavam cantos no mobile */
+html:root .stage-footer-bar,
+html:root .stage-footer-bar[data-legend-hidden="true"],
+html:root .fretboard-legend,
+html:root #fretboardLegend,
+html:root .workspace-compartments {
+  border-radius: 20px !important;
+}
+
+/* Animação viva de nota tocada e corda ativa no braço */
+@keyframes sayrFretNotePulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.13); }
+  100% { transform: scale(1); }
+}
+#fretboardContainer .note-node.is-playing,
+#fretboardSvg .note-node.is-playing {
+  animation: sayrFretNotePulse 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#fretboardContainer[data-zahfa-touch="1"],
+#fretboardContainer[data-zahfa-touch="1"] svg {
+  touch-action: none !important;
+}
+
+@media (max-width: 768px) {
+  .sayr-app,
+  #sayrApp,
+  main.atelier-main {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html:root .atelier-dock-clarity {
+    border-radius: 18px !important;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .atelier-bottom-dock {
+    z-index: 85;
+  }
+}

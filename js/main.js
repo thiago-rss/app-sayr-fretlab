@@ -852,8 +852,20 @@ if (typeof window !== 'undefined') {
     const decoded = decodeSessionHash(h);
     if (decoded) applySnapshotPayload(decoded);
   });
-  window.addEventListener('pagehide', () => {
+  // === ONDA M3: RELEASE IOS AUDIO SESSION ON HIDE/FREEZE ===
+  const releaseIosSession = () => {
     try { stopAllAudioEngines(); } catch {}
     try { stopZahfaExpression(); stopAstrolabeAudio(); stopListenAndSee(); } catch {}
+    try {
+      const nav = /** @type {any} */ (navigator);
+      if (nav?.audioSession && nav.audioSession.type !== 'playback') {
+        nav.audioSession.type = 'playback';
+      }
+    } catch {}
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) releaseIosSession();
   });
+  window.addEventListener('freeze', releaseIosSession);
+  window.addEventListener('pagehide', releaseIosSession);
 }

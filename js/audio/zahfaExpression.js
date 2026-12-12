@@ -38,6 +38,11 @@ function syncZahfaButtonUi() {
   if (!btn) return;
   btn.classList.toggle('active-mini', zahfaEnabled);
   btn.setAttribute('aria-pressed', String(zahfaEnabled));
+  const stage = document.getElementById('fretboardContainer') || document.querySelector('#fretboardSvg, .fretboard-svg');
+  if (stage instanceof HTMLElement || stage instanceof SVGElement) {
+    stage.setAttribute('data-zahfa-touch', zahfaEnabled ? '1' : '0');
+    stage.style.touchAction = zahfaEnabled ? 'none' : '';
+  }
 }
 
 export function stopZahfaExpression() {
@@ -185,6 +190,13 @@ export function initZahfaExpression() {
       insp.innerHTML = `<span class="mono-tag" dir="ltr">〜 Glide: <strong>${qToNoteName(approxQ, true)}</strong> · ${targetHz.toFixed(1)} Hz · Snap ${snapped.deltaCents >= 0 ? '+' : ''}${snapped.deltaCents.toFixed(1)}¢ · Vibrato ±${hazzaCents}¢</span>`;
     }
   });
+
+  // === ONDA M3: MOBILE TOUCH-ACTION & SCROLL GUARD ===
+  container.addEventListener('touchmove', (ev) => {
+    if (zahfaEnabled || activeGlide) {
+      if (ev.cancelable) ev.preventDefault();
+    }
+  }, { passive: false });
 
   window.addEventListener('pointerup', stopZahfaExpression);
   window.addEventListener('pointercancel', stopZahfaExpression);
