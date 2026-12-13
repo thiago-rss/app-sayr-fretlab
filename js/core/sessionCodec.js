@@ -16,6 +16,7 @@ const LEGACY_SNAPSHOTS_KEY = 'string_atlas_snapshots_v5';
 export const SAYR_HUB_URLS = Object.freeze({
   melograph: 'https://thiago-rss.github.io/app-sayr-melograph/',
   oud: 'https://thiago-rss.github.io/app-oud-visualizer/',
+  microlab: 'https://thiago-rss.github.io/app-sayr-microlab/',
   portal: 'https://thiago-rss.github.io/sayr-audio-labs/'
 });
 
@@ -150,6 +151,28 @@ export function buildOudHubUrl(state) {
     lang: /^(pt|en|es|fr|ar|tr)$/.test(String(state?.lang || '')) ? state.lang : 'pt'
   };
   return safeExternalHref(`${SAYR_HUB_URLS.oud}#s=${toBase64Url(payload)}`);
+}
+
+/**
+ * Builds a validated HTTPS deep-link opening the current scale/root/A4 in Sayr MicroLab.
+ * @param {any} state
+ */
+export function buildMicrolabHubUrl(state) {
+  const scaleId = String(state?.scaleId || 'maqam_rast');
+  const entity = scaleId.replace(/^maqam_/, '') || 'rast';
+  const lang = /^(pt|en|es|fr|ar|tr)$/.test(String(state?.lang || '')) ? state.lang : 'pt';
+  const payload = {
+    v: 1,
+    e: entity,
+    r: (((Math.round(Number(state?.rootQ) || 0) % 24) + 24) % 24),
+    t: 'arabic_24tet',
+    a: Number(state?.refA4Hz) || 440,
+    th: String(state?.theme || 'damascus_oud').slice(0, 32),
+    arch: String(state?.architectureShape || 'fluid').slice(0, 24),
+    l: lang,
+    lang
+  };
+  return safeExternalHref(`${SAYR_HUB_URLS.microlab}#s=${toBase64Url(payload)}`);
 }
 
 export function loadSnapshots() {
