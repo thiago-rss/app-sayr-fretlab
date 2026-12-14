@@ -39,10 +39,18 @@ jobs:
       - name: Assemble clean static PWA bundle
         if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name != 'pull_request'
         run: |
+          rm -rf _site
           mkdir -p _site
           cp index.html hub.html manifest.json sw.js .nojekyll _site/
           cp -r assets styles js _site/
           if [ -d docs ]; then cp -r docs _site/; fi
+          EMPTY=$(find _site -type f -empty ! -name '.nojekyll')
+          if [ -n "$EMPTY" ]; then
+            echo "ERROR: Empty files found in _site:"
+            echo "$EMPTY"
+            exit 1
+          fi
+          echo "Staged $(find _site -type f | wc -l) files cleanly (0 empty assets)."
 
       - name: Upload Pages artifact
         if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name != 'pull_request'
