@@ -34,6 +34,7 @@ const CORE_ASSETS = [
   './js/core/scalaEngine.js',
   './js/core/sessionCodec.js',
   './js/core/securityGuard.js',
+  './js/core/sayrSyncBridge.js',
   './js/core/sayrPack.js',
   './js/core/acousticBeatEngine.js',
   './js/audio/zahfaExpression.js',

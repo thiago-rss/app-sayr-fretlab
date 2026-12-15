@@ -1,3 +1,4 @@
+import { createSayrSyncBridge } from './core/sayrSyncBridge.js';
 /**
  * String Atlas — Modal Guitar Lab Bootstrap v8.2
  * Pure Oud-Visualizer Compartment Ergonomics + Automatic Responsive Vertical Mobile Fretboard
@@ -868,4 +869,36 @@ if (typeof window !== 'undefined') {
   });
   window.addEventListener('freeze', releaseIosSession);
   window.addEventListener('pagehide', releaseIosSession);
+}
+
+
+const __fretSyncBridge = createSayrSyncBridge({
+  appId: 'fretlab',
+  onContextPatch: (patch) => {
+    if (!patch || typeof setState !== 'function') return;
+    const statePatch = {};
+    if (patch.lang) statePatch.lang = patch.lang;
+    if (patch.themeId) statePatch.theme = patch.themeId;
+    if (patch.archId) statePatch.architectureShape = patch.archId;
+    if (Number.isFinite(patch.a4Hz)) statePatch.refA4Hz = patch.a4Hz;
+    if (Number.isFinite(patch.rootQ)) statePatch.rootQ = patch.rootQ;
+    if (Object.keys(statePatch).length) setState(statePatch);
+  }
+});
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerup', () => {
+    if (typeof getState === 'function') {
+      const st = getState();
+      if (st) {
+        __fretSyncBridge.publishContext({
+          themeId: st.theme,
+          archId: st.architectureShape,
+          lang: st.lang,
+          a4Hz: st.refA4Hz,
+          rootQ: st.rootQ
+        });
+      }
+    }
+  }, { passive: true });
+  window.addEventListener('pagehide', () => __fretSyncBridge.close(), { once: true });
 }
