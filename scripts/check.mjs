@@ -121,6 +121,7 @@ const jsFiles = [
   'js/views/headerMenuView.js',
   'js/views/toastView.js',
   'js/views/radarView.js',
+  'js/views/physicsLabView.js',
   'js/views/scalaView.js',
   'js/views/mobileNavView.js',
   'js/views/vampView.js',

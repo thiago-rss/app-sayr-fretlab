@@ -11,7 +11,8 @@ import {
 import { extractShareablePayload } from './sessionCodec.js';
 import { sanitizeCustomTuning } from './customTunings.js';
 
-export const SAYRPACK_SCHEMA = 'sayrpack/v1';
+import { SAYRPACK_SCHEMA as CORE_SAYRPACK_SCHEMA, LEGACY_OUDPACK_SCHEMA } from './sayrpackCodec.js';
+export const SAYRPACK_SCHEMA = CORE_SAYRPACK_SCHEMA;
 
 /**
  * Serializes current Sayr FretLab studio state, scordaturas, snapshots & progress into sayrpack/v1.
@@ -62,7 +63,7 @@ export function parseSayrPack(rawText) {
 
   const isSayrPack = parsed.schema === SAYRPACK_SCHEMA;
   const isLegacyBackup = parsed.app === 'string-atlas' || parsed.app === 'sayr-fretlab';
-  const isOudPack = parsed.schema === 'oudpack/v1';
+  const isOudPack = parsed.schema === LEGACY_OUDPACK_SCHEMA;
 
   if (!isSayrPack && !isLegacyBackup && !isOudPack) {
     return { ok: false, error: 'Unrecognized Sayr pack or backup format' };

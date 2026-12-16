@@ -16,6 +16,7 @@ import {
 import { t } from '../core/i18n.js';
 import { getActiveScale, getState, setState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
+import { createPhysicsLabView } from './physicsLabView.js';
 
 function polarXY(cx, cy, r, idx24) {
   // 0 (C) at 12 o'clock (-90 deg), clockwise
@@ -295,8 +296,30 @@ export function renderRadarView(state) {
           </div>
         </div>
       </div>
+      <div id="fretPhysicsLabHost" class="sayr-phys-card"></div>
     </div>
   `;
+
+  const physHost = container.querySelector('#fretPhysicsLabHost');
+  if (physHost instanceof HTMLElement) {
+    const a4Hz = Number(state.a4Hz) || 440;
+    const rootQ = Number(state.rootQ) || 0;
+    const baseHz = a4Hz * Math.pow(2, ((rootQ - 18) * 50) / 1200);
+    const rootPc = Math.round((((rootQ % 24) + 24) % 24) / 2) % 12;
+    const scaleCents = (activeScale?.intervalsQ || []).map((q) => ((((Number(q) || 0) % 24) + 24) % 24) * 50);
+    createPhysicsLabView(physHost, {
+      lang: state.lang,
+      baseHz,
+      a4Hz,
+      rootPc,
+      scaleCents,
+      onPlayFreq: (freqHz) => {
+        if (Number.isFinite(freqHz) && freqHz > 40 && freqHz < 2800) {
+          synthEngine.pluckFreq(freqHz, { duration: 1.4, velocity: 0.34 });
+        }
+      }
+    });
+  }
 
   container.onclick = (e) => {
     const node = e.target.closest('[data-radar-pc]');

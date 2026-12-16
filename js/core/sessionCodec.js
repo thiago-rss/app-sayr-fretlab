@@ -9,34 +9,16 @@ import {
   safeParseUntrustedJson,
   sanitizeTextField
 } from './securityGuard.js';
+import { SAYR_STUDIO_URLS, encodeBase64UrlJson, decodeBase64UrlUtf8 } from './sayrUrlCodec.js';
 
 const SNAPSHOTS_KEY = 'sayr_fretlab_snapshots_v9';
 const LEGACY_SNAPSHOTS_KEY = 'string_atlas_snapshots_v5';
 
-export const SAYR_HUB_URLS = Object.freeze({
-  melograph: 'https://thiago-rss.github.io/app-sayr-melograph/',
-  oud: 'https://thiago-rss.github.io/app-oud-visualizer/',
-  microlab: 'https://thiago-rss.github.io/app-sayr-microlab/',
-  iqa: 'https://thiago-rss.github.io/app-sayr-iqa/',
-  portal: 'https://thiago-rss.github.io/sayr-audio-labs/'
-});
+export const SAYR_HUB_URLS = SAYR_STUDIO_URLS;
 
-function toBase64Url(obj) {
-  const json = JSON.stringify(obj);
-  const bytes = new TextEncoder().encode(json);
-  let bin = '';
-  bytes.forEach((b) => { bin += String.fromCharCode(b); });
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
+function toBase64Url(obj) { return encodeBase64UrlJson(obj); }
 
-function fromBase64Url(encoded) {
-  let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
-  while (b64.length % 4 !== 0) b64 += '=';
-  const bin = atob(b64);
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  const json = new TextDecoder().decode(bytes);
-  return safeParseUntrustedJson(json, { maxBytes: 8192, fallback: null });
-}
+function fromBase64Url(encoded) { return safeParseUntrustedJson(decodeBase64UrlUtf8(encoded), { maxBytes: 8192, fallback: null }); }
 
 export function extractShareablePayload(state) {
   return {
