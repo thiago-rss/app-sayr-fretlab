@@ -97,7 +97,8 @@ const CORE_ASSETS = [
   './js/views/studioUtilitiesModalView.js',
   './js/views/audioCalibrationPanel.js',
   './js/core/sayrpackCodec.js',
-  './js/core/bibliographyRegistry.js'
+  './js/core/bibliographyRegistry.js',
+  './js/audio/fieldReportEngine.js'
 ];
 
 self.addEventListener('install', (event) => {
