@@ -1852,7 +1852,7 @@ export const STUDY_LESSONS = [
     "titleEn": "Modal Brazil: Northeastern Armorial (Lydian ♭7) & Malfuf/Baião Pulse",
     "summaryPt": "Explore o parentesco acústico entre a rabeca nordestina (Lídio ♭7 / escala acústica) e a célula 3+3+2 do Malfuf/Baião.",
     "summaryEn": "Explore the acoustic kinship between Northeastern Brazilian rabeca (Lydian ♭7 / acoustic scale) and the 3+3+2 Malfuf/Baião pulse.",
-    "taskPt": "Ligue o ciclo Malfuf (3+3+2) em Drop D e crie motivos que alternem o F♯/G♯ (♯4) e o C natural (♭7) contra o bordão em Ré.",
+    "taskPt": "Ligue o ciclo Malfuf (3+3+2) em Drop D e crie motivos que alternem o G♯ (♯4) e o C natural (♭7), apoiados na 3ª maior F♯, contra o bordão em Ré.",
     "taskEn": "Start the Malfuf (3+3+2) cycle in Drop D and weave motifs alternating ♯4 and ♭7 against the low D drone.",
     "earTipPt": "A combinação ♯4 + ♭7 ecoa os harmônicos naturais 11 e 7, ligando o sertão brasileiro às raízes mouriscas e ibéricas.",
     "earTipEn": "The ♯4 + ♭7 combination echoes natural harmonics 11 and 7, linking Brazilian sertão music to Iberian and Moorish modal roots.",

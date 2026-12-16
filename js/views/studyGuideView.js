@@ -6,6 +6,7 @@
  * - 3 Sub-abas limpas: Guia da Lição (Missão Prática | Aprofundamento + Ver no Glossário) · Praticar · Meu Progresso
  */
 import { DB } from '../core/database.js';
+import { resolveBibliographyForLesson, getBibliographyHeading, formatCitationText } from '../core/bibliographyRegistry.js';
 import { getGlossaryTermById } from '../core/glossary.js';
 import { STUDY_LESSONS, STUDY_LEVELS, STUDY_MODULES } from '../core/studyGuide.js';
 import { STUDY_DOSSIERS } from '../core/studyDossiers.js';
@@ -217,6 +218,18 @@ export function renderStudyGuideView(state) {
         <div class="sg-rep-strip">
           <strong>${escapeHtml(t(state.lang, 'repertoireTitle'))}:</strong>
           <span>${escapeHtml(dossier.repertoire || '—')}</span>
+        </div>
+        <div class="sg-biblio-strip">
+          <div class="at-card-kicker">${iconSvg('book', 13)} ${escapeHtml(getBibliographyHeading(state.lang))}</div>
+          <ul class="sg-biblio-list">
+            ${resolveBibliographyForLesson({
+              studioId: 'fretlab',
+              lessonId: typeof activeLesson !== 'undefined' ? (activeLesson?.id || '') : (state?.studyLessonId || ''),
+              moduleId: typeof activeLesson !== 'undefined' ? (activeLesson?.moduleId || '') : '',
+              textHint: [dossier.structurePt, dossier.temperamentPt, dossier.repertoire].join(' '),
+              maxItems: 3
+            }).map((ref) => `<li class="sg-biblio-item"><strong>${escapeHtml(formatCitationText(ref))}</strong> <span>${escapeHtml(isEn ? ref.noteEn : ref.notePt)}</span></li>`).join('')}
+          </ul>
         </div>
       ` : `<p class="empty-hint">—</p>`);
 

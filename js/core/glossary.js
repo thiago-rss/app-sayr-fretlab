@@ -1,5 +1,5 @@
 /**
- * String Atlas Technical & Theoretical Bilingual Glossary (PT/EN) — v8.4
+ * Sayr FretLab Technical & Theoretical Bilingual Glossary (PT/EN) — v8.4
  * 39 curated entries across 5 domains.
  */
 
@@ -64,8 +64,8 @@ export const GLOSSARY_TERMS = [
     "termEn": "24-TET (Quarter-Tone System)",
     "defPt": "Divide a oitava em 24 passos iguais de 50 cents — inserindo exatamente uma altura intermediária (quarto de tom) entre cada dois trastes adjacentes da guitarra.",
     "defEn": "Divides the octave into 24 equal steps of 50 cents — placing one exact quarter-tone midway between every pair of standard guitar frets.",
-    "guitarTipPt": "Base teórica moderna dos Maqamat árabes no String Atlas. Na guitarra 12-TET, acesse os quartos de tom por Micro-Bend (+50¢), Slide/Fretless ou trastes microtonais.",
-    "guitarTipEn": "Modern backbone of Arabic Maqamat in String Atlas. Reach quarter-tones on a 12-TET neck via +50¢ Micro-Bends, Slide/Fretless, or 24-TET refretted grids.",
+    "guitarTipPt": "Base teórica moderna dos Maqamat árabes no Sayr FretLab. Na guitarra 12-TET, acesse os quartos de tom por Micro-Bend (+50¢), Slide/Fretless ou trastes microtonais.",
+    "guitarTipEn": "Modern backbone of Arabic Maqamat in Sayr FretLab. Reach quarter-tones on a 12-TET neck via +50¢ Micro-Bends, Slide/Fretless, or 24-TET refretted grids.",
     "audioDemo": {
       "type": "interval",
       "baseQ": 96,
@@ -386,8 +386,8 @@ export const GLOSSARY_TERMS = [
     "symbol": "Grau-Assinatura",
     "termPt": "Grau Característico",
     "termEn": "Characteristic Degree",
-    "defPt": "A nota (ou par de notas) que diferencia imediatamente um modo de seus vizinhos mais próximos — destacada em coral/carmesim no braço do String Atlas.",
-    "defEn": "The signature pitch (or pair) that immediately distinguishes a mode from its closest neighbors — highlighted in coral/crimson on the String Atlas fretboard.",
+    "defPt": "A nota (ou par de notas) que diferencia imediatamente um modo de seus vizinhos mais próximos — destacada em coral/carmesim no braço do Sayr FretLab.",
+    "defEn": "The signature pitch (or pair) that immediately distinguishes a mode from its closest neighbors — highlighted in coral/crimson on the Sayr FretLab fretboard.",
     "guitarTipPt": "Ao improvisar, aterrisse nos marcadores característicos sobre tempos fortes para revelar na hora a identidade do modo.",
     "guitarTipEn": "Land on characteristic-degree markers on strong beats so the mode’s identity rings unmistakably right away.",
     "audioDemo": null,
@@ -570,8 +570,8 @@ export const GLOSSARY_TERMS = [
     "termEn": "Scordatura (Alternate Tuning)",
     "defPt": "Alteração deliberada da afinação padrão das cordas para destravar novas ressonâncias de cordas soltas, extensões graves (B/A Standard) ou simetrias geométricas no braço.",
     "defEn": "Deliberate departure from standard tuning to unlock sympathetic open-string resonance, low baritone range (B/A Standard), or symmetric fretboard geometry.",
-    "guitarTipPt": "No String Atlas, todas as 39 afinações (6, 7 e 8 cordas) recalculam automaticamente braço, voicings, etudes, tablatura, afinador e tensão física.",
-    "guitarTipEn": "In String Atlas, all 39 tunings (6/7/8 strings) automatically recalculate neck maps, voicings, etudes, tab, tuner, and string tension.",
+    "guitarTipPt": "No Sayr FretLab, todas as 39 afinações (6, 7 e 8 cordas) recalculam automaticamente braço, voicings, etudes, tablatura, afinador e tensão física.",
+    "guitarTipEn": "In Sayr FretLab, all 39 tunings (6/7/8 strings) automatically recalculate neck maps, voicings, etudes, tab, tuner, and string tension.",
     "audioDemo": null,
     "jumpAction": null
   },
@@ -652,8 +652,8 @@ export const GLOSSARY_TERMS = [
     "symbol": ".mid · .musicxml",
     "termPt": "MIDI 24-TET (Pitch Bend / MPE) & MusicXML 4.0",
     "termEn": "24-TET MIDI (Pitch Bend / MPE) & MusicXML 4.0",
-    "defPt": "Padrões de exportação do String Atlas: arquivos .mid usam RPN ±2st + Pitch Bend (+50¢) e canais individuais por voz nos Vamps; arquivos .musicxml incluem acidentes <alter>±0.5</alter> e tablatura 6/7/8 cordas.",
-    "defEn": "String Atlas export formats: .mid files emit RPN ±2st +50¢ Pitch Bend and per-voice channels on Vamps; .musicxml exports quarter-tone <alter>±0.5</alter> + 6/7/8-string TAB.",
+    "defPt": "Padrões de exportação do Sayr FretLab: arquivos .mid usam RPN ±2st + Pitch Bend (+50¢) e canais individuais por voz nos Vamps; arquivos .musicxml incluem acidentes <alter>±0.5</alter> e tablatura 6/7/8 cordas.",
+    "defEn": "Sayr FretLab export formats: .mid files emit RPN ±2st +50¢ Pitch Bend and per-voice channels on Vamps; .musicxml exports quarter-tone <alter>±0.5</alter> + 6/7/8-string TAB.",
     "guitarTipPt": "Abra o compartimento Partitura & Tab (ou Etudes / Vamps) para baixar seus estudos prontos para DAW, MuseScore 4 ou Guitar Pro 8.",
     "guitarTipEn": "Open Staff & Tab (or Etudes / Vamps) to export ready-to-use files straight into your DAW, MuseScore 4, or Guitar Pro 8.",
     "audioDemo": null,
