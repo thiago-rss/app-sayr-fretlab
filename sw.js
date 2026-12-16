@@ -100,7 +100,13 @@ const CORE_ASSETS = [
   './js/core/bibliographyRegistry.js',
   './js/audio/fieldReportEngine.js',
   './js/core/sayrUrlCodec.js',
-  './js/views/physicsLabView.js'
+  './js/views/physicsLabView.js',
+  './js/audio/worklets/onsetDetectorWorklet.js',
+  './js/audio/workletOnsetBridge.js',
+  './js/audio/audioCaptureBus.js',
+  './js/audio/worklets/masterClockWorklet.js',
+  './js/audio/workletClockBridge.js',
+  './js/audio/sayrDspEngine.js'
 ];
 
 self.addEventListener('install', (event) => {

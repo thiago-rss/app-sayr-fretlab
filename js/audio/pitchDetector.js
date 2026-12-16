@@ -8,6 +8,7 @@
  */
 import { A4_Q, getReferenceA4, mod24, qToFreq, qToNoteName } from '../core/theory24.js';
 import { createCaptureConditioner, loadSavedSignalChainState, saveSignalChainState, normalizeCaptureConfig, runLiveNoiseFloorCalibration } from './audioSignalChain.js';
+import { estimatePitchYinCore } from './audioCaptureBus.js';
 import {
   disableLockScreenMediaSession,
   isBluetoothDeviceLabel,
@@ -53,78 +54,17 @@ export function buildConstraintFallbackChain({ mode = 'line', deviceId = '', cha
 }
 
 /**
- * YIN fundamental frequency estimator with parabolic interpolation.
+ * YIN fundamental frequency estimator delegated to sayr-core audioCaptureBus.js (SSOT).
  * Adapts cleanly to any browser/Bluetooth sample rate (16 kHz .. 96 kHz).
  */
 export function detectPitchYIN(buf, sampleRate, rmsGate = 0.012) {
-  const n = buf.length;
-  let sumSq = 0;
-  for (let i = 0; i < n; i += 1) {
-    sumSq += buf[i] * buf[i];
-  }
-  const rms = Math.sqrt(sumSq / n);
-  if (rms < rmsGate) {
-    return { freq: null, rms, clarity: 0 };
-  }
-
-  const maxTau = Math.min(Math.floor(n / 2) - 2, Math.ceil(sampleRate / MIN_FREQ_HZ));
-  const minTau = Math.max(2, Math.floor(sampleRate / MAX_FREQ_HZ));
-  if (maxTau <= minTau + 2) {
-    return { freq: null, rms, clarity: 0 };
-  }
-
-  const diff = new Float32Array(maxTau);
-  const cmnd = new Float32Array(maxTau);
-
-  cmnd[0] = 1;
-  let runningSum = 0;
-  for (let tau = 1; tau < maxTau; tau += 1) {
-    let s = 0;
-    const limit = n - maxTau;
-    for (let i = 0; i < limit; i += 1) {
-      const d = buf[i] - buf[i + tau];
-      s += d * d;
-    }
-    diff[tau] = s;
-    runningSum += s;
-    cmnd[tau] = runningSum > 0 ? (s * tau) / runningSum : 1;
-  }
-
-  let tauEstimate = -1;
-  for (let tau = minTau; tau < maxTau - 1; tau += 1) {
-    if (cmnd[tau] < YIN_THRESHOLD) {
-      while (tau + 1 < maxTau - 1 && cmnd[tau + 1] < cmnd[tau]) {
-        tau += 1;
-      }
-      tauEstimate = tau;
-      break;
-    }
-  }
-
-  if (tauEstimate === -1) {
-    return { freq: null, rms, clarity: 0 };
-  }
-
-  const x0 = tauEstimate > 1 ? tauEstimate - 1 : tauEstimate;
-  const x2 = tauEstimate + 1 < maxTau ? tauEstimate + 1 : tauEstimate;
-  let betterTau = tauEstimate;
-  if (x0 !== tauEstimate && x2 !== tauEstimate) {
-    const s0 = cmnd[x0];
-    const s1 = cmnd[tauEstimate];
-    const s2 = cmnd[x2];
-    const denom = 2 * (2 * s1 - s2 - s0);
-    if (Math.abs(denom) > 1e-9) {
-      betterTau = tauEstimate + (s2 - s0) / denom;
-    }
-  }
-
-  const freq = sampleRate / betterTau;
-  if (!Number.isFinite(freq) || freq < MIN_FREQ_HZ || freq > MAX_FREQ_HZ) {
-    return { freq: null, rms, clarity: 0 };
-  }
-
-  const clarity = Math.max(0, Math.min(1, 1 - cmnd[tauEstimate]));
-  return { freq, rms, clarity };
+  const res = estimatePitchYinCore(buf, sampleRate, {
+    minFreqHz: MIN_FREQ_HZ,
+    maxFreqHz: MAX_FREQ_HZ,
+    rmsGate,
+    threshold: YIN_THRESHOLD
+  });
+  return { freq: res.freq, rms: res.rms, clarity: res.clarity };
 }
 
 /**

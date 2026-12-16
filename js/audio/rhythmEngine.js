@@ -3,12 +3,12 @@
  * Synthesizes Arabic percussion (Dum, Tak, Ka) on Track A + independent Polymetric pulse on Track B.
  */
 import { synthEngine } from './synthEngine.js';
+import { createSampleAccurateClock } from './workletClockBridge.js';
 
 class RhythmEngine {
   constructor() {
     this.isPlaying = false;
-    this.timerId = null;
-    this.nextNoteTime = 0;
+    this.clock = null;
     this.mainStep = 0;
     this.polyStep = 0;
     this.noiseBuffer = null;
@@ -41,74 +41,69 @@ class RhythmEngine {
     this.isPlaying = true;
     this.mainStep = 0;
     this.polyStep = 0;
-    this.nextNoteTime = ctx.currentTime + 0.04;
 
-    this.timerId = setInterval(() => this.scheduler(), 25);
+    const initCfg = this.getConfig ? this.getConfig() : {};
+    this.clock = createSampleAccurateClock(ctx, {
+      bpm: initCfg.bpm || 110,
+      subdivision: initCfg.subdivision || 2,
+      onTick: ({ audioTime }) => this._handleClockTick(ctx, audioTime)
+    });
+    this.clock.start();
   }
 
   stop() {
     this.isPlaying = false;
-    if (this.timerId !== null) {
-      clearInterval(this.timerId);
-      this.timerId = null;
+    if (this.clock) {
+      this.clock.dispose();
+      this.clock = null;
     }
   }
 
   resyncClock() {
-    if (!this.isPlaying || !synthEngine.ctx) return;
-    const now = synthEngine.ctx.currentTime;
-    if (this.nextNoteTime < now - 0.2) {
-      this.nextNoteTime = now + 0.04;
-    }
+    if (!this.isPlaying || !this.clock) return;
+    this.clock.resync();
   }
 
-  scheduler() {
+  _handleClockTick(ctx, audioTime) {
     if (!this.isPlaying || !this.getConfig) return;
-    const ctx = synthEngine.ensureContext();
     if (ctx.state !== 'running') return;
-    if (this.nextNoteTime < ctx.currentTime - 0.28) {
-      this.nextNoteTime = ctx.currentTime + 0.04;
+    const cfg = this.getConfig();
+    const steps = cfg.steps && cfg.steps.length ? cfg.steps : ['D', '-', 'T', '-'];
+    const sub = cfg.subdivision || 2;
+    const bpm = Math.max(40, Math.min(240, cfg.bpm || 110));
+    if (this.clock) {
+      this.clock.setBpm(bpm);
+      this.clock.setSubdivision(sub);
     }
-    const scheduleAheadTime = 0.12;
 
-    while (this.nextNoteTime < ctx.currentTime + scheduleAheadTime) {
-      const cfg = this.getConfig();
-      const steps = cfg.steps && cfg.steps.length ? cfg.steps : ['D', '-', 'T', '-'];
-      const sub = cfg.subdivision || 2;
-      const bpm = Math.max(40, Math.min(240, cfg.bpm || 110));
-      const stepDur = 60 / bpm / sub;
+    const t = Math.max(ctx.currentTime, Number.isFinite(audioTime) ? audioTime : ctx.currentTime);
+    const curMain = this.mainStep % steps.length;
+    const hit = steps[curMain];
 
-      const curMain = this.mainStep % steps.length;
-      const hit = steps[curMain];
+    if (hit === 'D') this.triggerDum(ctx, t, curMain === 0 ? 0.52 : 0.42);
+    else if (hit === 'T') this.triggerTak(ctx, t, 0.34);
+    else if (hit === 'K') this.triggerKa(ctx, t, 0.18);
 
-      if (hit === 'D') this.triggerDum(ctx, this.nextNoteTime, curMain === 0 ? 0.52 : 0.42);
-      else if (hit === 'T') this.triggerTak(ctx, this.nextNoteTime, 0.34);
-      else if (hit === 'K') this.triggerKa(ctx, this.nextNoteTime, 0.18);
+    let curPoly = -1;
+    if (cfg.polyEnabled && cfg.polyLength >= 2) {
+      curPoly = this.polyStep % cfg.polyLength;
+      this.triggerPoly(ctx, t, curPoly === 0);
+    }
 
-      let curPoly = -1;
-      if (cfg.polyEnabled && cfg.polyLength >= 2) {
-        curPoly = this.polyStep % cfg.polyLength;
-        this.triggerPoly(ctx, this.nextNoteTime, curPoly === 0);
+    const delayMs = Math.max(0, (t - ctx.currentTime) * 1000);
+    const snapMain = curMain;
+    const snapPoly = curPoly;
+    setTimeout(() => {
+      if (this.isPlaying && this.onTick) {
+        this.onTick(snapMain, snapPoly);
       }
+    }, delayMs);
 
-      // Schedule UI LED callback synchronized with audio time
-      const delayMs = Math.max(0, (this.nextNoteTime - ctx.currentTime) * 1000);
-      const snapMain = curMain;
-      const snapPoly = curPoly;
-      setTimeout(() => {
-        if (this.isPlaying && this.onTick) {
-          this.onTick(snapMain, snapPoly);
-        }
-      }, delayMs);
-
-      this.mainStep = (curMain + 1) % steps.length;
-      if (cfg.polyEnabled && cfg.polyLength >= 2) {
-        this.polyStep = (curPoly + 1) % cfg.polyLength;
-      } else {
-        this.polyStep = 0;
-      }
-
-      this.nextNoteTime += stepDur;
+    this.mainStep = (curMain + 1) % steps.length;
+    if (cfg.polyEnabled && cfg.polyLength >= 2) {
+      this.polyStep = (curPoly + 1) % cfg.polyLength;
+    } else {
+      this.polyStep = 0;
     }
   }
 
