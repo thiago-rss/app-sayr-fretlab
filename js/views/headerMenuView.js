@@ -14,12 +14,12 @@ import { isPwaInstallAvailable, triggerPwaInstall } from './mobileNavView.js';
 import { openStudioUtilityModal } from './studioUtilitiesModalView.js';
 
 const FRET_MENU_COPY = {
-  pt: { langSec: 'Idioma', viewSec: 'Visual & Sessão', studioSec: 'Estúdio & Ajuda', assign: 'Criar Tarefa (Professor)', improv: 'Improviso', pedal: 'Pedal MIDI', manual: 'Manual', tutorial: 'Tutorial', shortcuts: 'Atalhos (?)', diag: 'Diagnóstico' },
-  en: { langSec: 'Language', viewSec: 'View & Session', studioSec: 'Studio & Help', assign: 'Create Assignment', improv: 'Improv Coach', pedal: 'MIDI Pedal', manual: 'Manual', tutorial: 'Tutorial', shortcuts: 'Shortcuts (?)', diag: 'Diagnostics' },
-  es: { langSec: 'Idioma', viewSec: 'Vista y Sesión', studioSec: 'Estudio y Ayuda', assign: 'Crear Tarea (Profesor)', improv: 'Improvisación', pedal: 'Pedal MIDI', manual: 'Manual', tutorial: 'Tutorial', shortcuts: 'Atajos (?)', diag: 'Diagnóstico' },
-  fr: { langSec: 'Langue', viewSec: 'Vue et Session', studioSec: 'Studio et Aide', assign: 'Créer un Devoir', improv: 'Improvisation', pedal: 'Pédale MIDI', manual: 'Manuel', tutorial: 'Tutoriel', shortcuts: 'Raccourcis (?)', diag: 'Diagnostic' },
-  ar: { langSec: 'اللغة', viewSec: 'العرض والجلسة', studioSec: 'الاستوديو والمساعدة', assign: 'إنشاء واجب (أستاذ)', improv: 'مدرب التقسيم', pedal: 'دواسة MIDI', manual: 'الدليل', tutorial: 'جولة سريعة', shortcuts: 'الاختصارات (?)', diag: 'التشخيص' },
-  tr: { langSec: 'Dil', viewSec: 'Görünüm ve Oturum', studioSec: 'Stüdyo ve Yardım', assign: 'Ödev Oluştur (Öğretmen)', improv: 'Doğaçlama', pedal: 'MIDI Pedal', manual: 'Kılavuz', tutorial: 'Eğitim', shortcuts: 'Kısayollar (?)', diag: 'Tanılama' }
+  pt: { langSec: 'Idioma', viewSec: 'Visual & Sessão', studioSec: 'Estúdio & Ajuda', assign: 'Criar Tarefa (Professor)', improv: 'Improviso', pedal: 'Pedal MIDI', manual: 'Manual', tutorial: 'Tutorial', shortcuts: 'Atalhos (?)', diag: 'Diagnóstico', colorblind: 'Formas & Daltonismo', panic: 'Panic Stop (Esc)' },
+  en: { langSec: 'Language', viewSec: 'View & Session', studioSec: 'Studio & Help', assign: 'Create Assignment', improv: 'Improv Coach', pedal: 'MIDI Pedal', manual: 'Manual', tutorial: 'Tutorial', shortcuts: 'Shortcuts (?)', diag: 'Diagnostics', colorblind: 'Shapes & Colorblind', panic: 'Panic Stop (Esc)' },
+  es: { langSec: 'Idioma', viewSec: 'Vista y Sesión', studioSec: 'Estudio y Ayuda', assign: 'Crear Tarea (Profesor)', improv: 'Improvisación', pedal: 'Pedal MIDI', manual: 'Manual', tutorial: 'Tutorial', shortcuts: 'Atajos (?)', diag: 'Diagnóstico', colorblind: 'Formas y Daltonismo', panic: 'Panic Stop (Esc)' },
+  fr: { langSec: 'Langue', viewSec: 'Vue et Session', studioSec: 'Studio et Aide', assign: 'Créer un Devoir', improv: 'Improvisation', pedal: 'Pédale MIDI', manual: 'Manuel', tutorial: 'Tutoriel', shortcuts: 'Raccourcis (?)', diag: 'Diagnostic', colorblind: 'Formes & Daltonisme', panic: 'Panic Stop (Esc)' },
+  ar: { langSec: 'اللغة', viewSec: 'العرض والجلسة', studioSec: 'الاستوديو والمساعدة', assign: 'إنشاء واجب (أستاذ)', improv: 'مدرب التقسيم', pedal: 'دواسة MIDI', manual: 'الدليل', tutorial: 'جولة سريعة', shortcuts: 'الاختصارات (?)', diag: 'التشخيص', colorblind: 'الأشكال وعمى الألوان', panic: 'إيقاف الصوت (Esc)' },
+  tr: { langSec: 'Dil', viewSec: 'Görünüm ve Oturum', studioSec: 'Stüdyo ve Yardım', assign: 'Ödev Oluştur (Öğretmen)', improv: 'Doğaçlama', pedal: 'MIDI Pedal', manual: 'Kılavuz', tutorial: 'Eğitim', shortcuts: 'Kısayollar (?)', diag: 'Tanılama', colorblind: 'Şekiller ve Renk Körlüğü', panic: 'Sesi Durdur (Esc)' }
 };
 
 export function renderHeaderMenuDrawer(state) {
@@ -81,6 +81,15 @@ export function renderHeaderMenuDrawer(state) {
           <span class="sayr-row-ico">${iconSvg('search', 15)}</span>
           <span class="sayr-row-label">${t(state.lang, 'cpBtnHeader')}</span>
           <kbd class="sayr-row-kbd">⌘K</kbd>
+        </button>
+        <button type="button" class="sayr-menu-row ${state.colorblindMode ? 'is-active' : ''}" id="btnToggleColorblindMenu" data-hm-action="toggleColorblind" aria-pressed="${Boolean(state.colorblindMode)}">
+          <span class="sayr-row-ico">${iconSvg('spark', 15)}</span>
+          <span class="sayr-row-label">${mc.colorblind}: ${state.colorblindMode ? 'ON' : 'OFF'}</span>
+        </button>
+        <button type="button" class="sayr-menu-row" id="btnPanicStopMenu" data-hm-action="panicStop">
+          <span class="sayr-row-ico">${iconSvg('bolt', 15)}</span>
+          <span class="sayr-row-label">${mc.panic}</span>
+          <kbd class="sayr-row-kbd">Esc</kbd>
         </button>
       </div>
 
@@ -188,6 +197,13 @@ export function renderHeaderMenuDrawer(state) {
       setState({ headerMenuOpen: false, paletteOpen: true, shortcutsOpen: false });
     } else if (act === 'toggleZen') {
       setState({ headerMenuOpen: false, zenMode: !st.zenMode });
+    } else if (act === 'toggleColorblind') {
+      const nextCb = !st.colorblindMode;
+      document.documentElement.dataset.colorblind = nextCb ? '1' : '0';
+      setState({ colorblindMode: nextCb });
+    } else if (act === 'panicStop') {
+      setState({ headerMenuOpen: false });
+      try { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch {}
     } else if (act === 'toggleLang') {
       setState({ lang: st.lang === 'pt' ? 'en' : 'pt' });
     } else if (act === 'openGlossary') {

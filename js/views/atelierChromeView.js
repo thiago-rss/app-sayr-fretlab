@@ -22,6 +22,7 @@ import { CAGED_FORMS } from '../core/fingeringSystems.js';
 import { isRiffRecorderOpen, setRiffRecorderOpen } from './riffRecorderView.js';
 import { setAssignmentModalOpen } from './assignmentView.js';
 import { STUDY_LESSONS } from '../core/studyGuide.js';
+import { exportFretboardPlateSvg } from '../core/plateExporter.js';
 
 const POSITION_PRESETS = Object.freeze([
   { id: 'p1', labelPt: 'I · 1ª Pos (0–5)', labelEn: 'I · Open (0–5)', start: 0, span: 5 },
@@ -276,6 +277,8 @@ export function renderAtelierChrome(state) {
         <button type="button" class="atelier-clarity-chip ${state.fretDisplayMode === 'position' ? 'is-active' : ''}" data-clarity="position">${isEn ? 'Position' : 'Posição'}</button>
         <button type="button" class="atelier-clarity-chip ${state.fretDisplayMode === 'octave' ? 'is-active' : ''}" data-clarity="octave">0–12</button>
         <button type="button" class="atelier-clarity-chip ${state.fretDisplayMode === 'full' ? 'is-active' : ''}" data-clarity="full">0–22</button>
+        <button type="button" class="atelier-clarity-chip ${state.fretWindowOn && state.fretWindowStart > 0 ? 'is-active' : ''}" id="btnCapoBoxCycle" data-dock-act="cycleCapoBox" dir="ltr" title="${isEn ? 'Virtual Capo / Box Filter' : 'Capotraste Virtual / Filtro de Casas'}">Capo: ${state.fretWindowOn && state.fretWindowStart > 0 ? state.fretWindowStart : 'OFF'}</button>
+        <button type="button" class="atelier-clarity-chip" id="btnPocketDiagramSvg" data-dock-act="exportPocketSvg" title="${isEn ? 'Quick Pocket Diagram (.svg)' : 'Exportar Diagrama de Bolso (.svg)'}">${iconSvg('download', 13)} SVG</button>
         <span class="atelier-clarity-sep" aria-hidden="true"></span>
         <button type="button" class="atelier-clarity-chip ${state.notationOpen ? 'is-active' : ''}" data-dock-act="toggleNotation">${iconSvg('staff', 13)} ${isEn ? 'Staff' : 'Pauta'}</button>
         <button type="button" class="atelier-clarity-chip ${isRiffRecorderOpen() ? 'is-active' : ''}" id="btnClarityRiff" data-dock-act="toggleRiff">${iconSvg('note', 13)} ${isEn ? 'Riff Rec' : 'Riffs'}</button>
@@ -375,6 +378,31 @@ export function renderAtelierChrome(state) {
           toolsMenuOpen = false;
           setSetlistDrawerOpen(true);
           renderAtelierChrome(getState());
+        
+        } else if (act === 'cycleCapoBox') {
+          toolsMenuOpen = false;
+          const stops = [0, 2, 5, 7, 9];
+          const cur = st.fretWindowOn ? (Number(st.fretWindowStart) || 0) : 0;
+          const idx = stops.indexOf(cur);
+          const next = stops[(idx + 1) % stops.length];
+          if (next === 0) {
+            setState({ fretDisplayMode: 'octave', fretWindowOn: false, fretWindowStart: 0, fingeringSystem: 'none' });
+          } else {
+            setState({ fretDisplayMode: 'position', fretWindowOn: true, fretWindowStart: next, fretWindowSpan: 5, fingeringSystem: 'none' });
+          }
+        } else if (act === 'exportPocketSvg') {
+          toolsMenuOpen = false;
+          const sc = getActiveScale(st);
+          const tu = getActiveTuning(st);
+          const rName = qToNoteName(st.rootQ || 0);
+          const sName = sc ? (st.lang === 'en' ? (sc.nameEn || sc.namePt || sc.id) : (sc.namePt || sc.id)) : 'Scale';
+          const boxTag = st.fretWindowOn ? (' · Box ' + st.fretWindowStart + '-' + (st.fretWindowStart + (st.fretWindowSpan || 5))) : '';
+          exportFretboardPlateSvg({
+            title: rName + ' ' + sName + boxTag,
+            formula: sc?.formula || '',
+            tuningLabel: tu?.name || '',
+            themeName: st.theme || 'damascus_oud'
+          });
         }
       });
     }
