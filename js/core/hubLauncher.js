@@ -5,7 +5,7 @@
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   const hash = window.location.hash || '';
   if (hash.startsWith('#s=') || hash.startsWith('#sa=')) {
-    ['hubLinkFretlab', 'hubLinkOud', 'hubLinkMelograph', 'hubLinkMicrolab'].forEach((id) => {
+    ['hubLinkFretlab', 'hubLinkOud', 'hubLinkMelograph', 'hubLinkMicrolab', 'hubLinkIqa'].forEach((id) => {
       const a = /** @type {HTMLAnchorElement | null} */ (document.getElementById(id));
       if (a && !a.href.includes('#')) {
         a.href = a.href + hash;

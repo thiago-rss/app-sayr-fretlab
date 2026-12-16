@@ -17,6 +17,7 @@ export const SAYR_HUB_URLS = Object.freeze({
   melograph: 'https://thiago-rss.github.io/app-sayr-melograph/',
   oud: 'https://thiago-rss.github.io/app-oud-visualizer/',
   microlab: 'https://thiago-rss.github.io/app-sayr-microlab/',
+  iqa: 'https://thiago-rss.github.io/app-sayr-iqa/',
   portal: 'https://thiago-rss.github.io/sayr-audio-labs/'
 });
 
@@ -173,6 +174,22 @@ export function buildMicrolabHubUrl(state) {
     lang
   };
   return safeExternalHref(`${SAYR_HUB_URLS.microlab}#s=${toBase64Url(payload)}`);
+}
+
+export function buildIqaHubUrl(state) {
+  const maqam = String(state?.scaleId || 'maqam_rast').replace(/^maqam_/, '');
+  const lang = /^(pt|en|es|fr|ar|tr)$/.test(String(state?.lang || '')) ? state.lang : 'pt';
+  const payload = {
+    v: 1,
+    src: 'fretlab',
+    app: 'iqa',
+    e: maqam,
+    th: String(state?.theme || 'damascus_oud'),
+    arch: String(state?.architectureShape || 'fluid'),
+    l: lang,
+    lang
+  };
+  return safeExternalHref(`${SAYR_HUB_URLS.iqa}#s=${toBase64Url(payload)}`);
 }
 
 export function loadSnapshots() {

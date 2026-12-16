@@ -5,7 +5,7 @@ import { iconSvg } from '../core/uiIcons.js';
  */
 import { getThemeById } from '../core/themes.js';
 import { LANG_META, SUPPORTED_LANGS, t } from '../core/i18n.js';
-import { buildMelographHubUrl, buildOudHubUrl, buildMicrolabHubUrl } from '../core/sessionCodec.js';
+import { buildMelographHubUrl, buildOudHubUrl, buildMicrolabHubUrl, buildIqaHubUrl } from '../core/sessionCodec.js';
 import { escapeHtml } from '../core/securityGuard.js';
 import { setSetlistDrawerOpen } from './stageSetlistView.js';
 import { getState, setState } from '../state/store.js';
@@ -47,6 +47,7 @@ export function renderHeaderMenuDrawer(state) {
   const oudUrl = buildOudHubUrl(state);
   const meloUrl = buildMelographHubUrl(state);
   const microUrl = buildMicrolabHubUrl(state);
+  const iqaUrl = buildIqaHubUrl(state);
 
   drawer.innerHTML = `
     <div class="panel header-menu-panel sayr-unified-menu">
@@ -145,6 +146,10 @@ export function renderHeaderMenuDrawer(state) {
           <a class="sayr-hub-pill" id="hmLinkHubMicrolab" href="${escapeHtml(microUrl)}" target="_blank" rel="noopener noreferrer" title="Sayr MicroLab">
             <span class="sayr-row-ico">${iconSvg('melograph', 14)}</span>
             <span>MicroLab</span>
+          </a>
+          <a class="sayr-hub-pill" id="hmLinkHubIqa" href="${escapeHtml(iqaUrl)}" target="_blank" rel="noopener noreferrer" title="Sayr Iqa' Studio & DrumLab">
+            <span class="sayr-row-ico">${iconSvg('melograph', 14)}</span>
+            <span>Iqa' Studio</span>
           </a>
         ` : ''}
         <a class="sayr-hub-pill" id="hmLinkHubPortal" href="./hub.html" target="_blank" rel="noopener noreferrer" title="Sayr Audio Labs Hub">
