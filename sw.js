@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   './styles/themes.css',
   './styles/mobile.css',
   './styles/atelier.css',
+  './styles/sayrInstrumentarium.css',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -108,6 +109,8 @@ const CORE_ASSETS = [
   './js/audio/workletClockBridge.js',
   './js/audio/sayrDspEngine.js',
   './js/audio/takeLabEngine.js',
+  './js/audio/polyCqtEngine.js',
+  './js/audio/microtonalTranscriber.js',
   './js/views/workbookExporter.js'
 ];
 
