@@ -95,7 +95,8 @@ const CORE_ASSETS = [
   './js/core/improvArcEngine.js',
   './js/core/manualContent.js',
   './js/views/studioUtilitiesModalView.js',
-  './js/views/audioCalibrationPanel.js'
+  './js/views/audioCalibrationPanel.js',
+  './js/core/sayrpackCodec.js'
 ];
 
 self.addEventListener('install', (event) => {
