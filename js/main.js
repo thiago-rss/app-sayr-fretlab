@@ -1,3 +1,4 @@
+import { initSayrTermPopover } from './views/termPopover.js';
 import { createSayrSyncBridge } from './core/sayrSyncBridge.js';
 /**
  * String Atlas — Modal Guitar Lab Bootstrap v8.2
@@ -914,3 +915,5 @@ if (typeof document !== 'undefined') {
   try { if (window.localStorage?.getItem(fretFocusKey) === '1') applyFretFocus(true); } catch {}
   fretFocusBtn?.addEventListener('click', () => applyFretFocus(!document.body.classList.contains('fret-stage-focus')));
 }
+
+initSayrTermPopover();
