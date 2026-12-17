@@ -1,3 +1,4 @@
+import { applyRuntimeProfileToDom } from './views/runtimeProfile.js';
 import { initSayrTermPopover } from './views/termPopover.js';
 import { createSayrSyncBridge } from './core/sayrSyncBridge.js';
 /**
@@ -917,3 +918,5 @@ if (typeof document !== 'undefined') {
 }
 
 initSayrTermPopover();
+
+applyRuntimeProfileToDom();
