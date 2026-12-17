@@ -2027,7 +2027,7 @@ export const DB = {
         "12-TET"
       ],
       "dossier": {
-        "structurePt": "Funde a ♭2 e a ♭6 sombrias do Bhairav com o brilho penetrante do Tivra Ma (♯4), criando um contraste místico de pôr do sol.",
+        "structurePt": "Funde a ♭2 e a ♭6 sombrias do Bhairav com o brilho penetrante do Tivra Ma (♯4), criando um contraste expressivo de pôr do sol.",
         "structureEn": "Merges Bhairav’s dark ♭2 and ♭6 with the piercing brightness of Tivra Ma (♯4), conjuring a mystical twilight tension.",
         "temperamentPt": "12-TET nativo; contrasta o semitom ♯4→5 com a 2ª aumentada ♭2→3.",
         "temperamentEn": "12-TET native; balances the ♯4→5 semitone against the ♭2→3 augmented second.",
