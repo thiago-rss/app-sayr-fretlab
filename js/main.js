@@ -902,3 +902,16 @@ if (typeof window !== 'undefined') {
   }, { passive: true });
   window.addEventListener('pagehide', () => __fretSyncBridge.close(), { once: true });
 }
+
+// Onda 4+5 (v2.14.0): Foco no Braço 24-TET com persistência local
+if (typeof document !== 'undefined') {
+  const fretFocusKey = 'sayr_fret_stage_focus_v1';
+  const fretFocusBtn = document.getElementById('btnFretStageFocus');
+  const applyFretFocus = (on) => {
+    document.body.classList.toggle('fret-stage-focus', Boolean(on));
+    if (fretFocusBtn) fretFocusBtn.setAttribute('aria-pressed', String(Boolean(on)));
+    try { window.localStorage?.setItem(fretFocusKey, on ? '1' : '0'); } catch {}
+  };
+  try { if (window.localStorage?.getItem(fretFocusKey) === '1') applyFretFocus(true); } catch {}
+  fretFocusBtn?.addEventListener('click', () => applyFretFocus(!document.body.classList.contains('fret-stage-focus')));
+}
