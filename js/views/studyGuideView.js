@@ -172,6 +172,7 @@ export function renderStudyGuideView(state) {
   if (currentLesson.suggestEar) suggestedTools.push({ id: 'ear', ico: 'headphones', label: isEn ? 'Ear Trainer' : 'Treino Auditivo' });
 
   // --- Conteúdo das 3 Sub-abas (Guia da Lição | Praticar | Meu Progresso) ---
+  const srsQueue = getSrsReviewQueue(STUDY_LESSONS);
   let subPaneHtml = '';
   if (sgUi.subTab === 'guide') {
     const guideBody = sgUi.readMode === 'mission'
@@ -295,7 +296,6 @@ export function renderStudyGuideView(state) {
   } else {
     // Sub-aba 3: Meu Progresso (barras por nível + histórico sparkline)
     const history = loadStudyHistory();
-    const srsQueue = getSrsReviewQueue(STUDY_LESSONS);
     const earTotal = Number(state.earStats?.total || 0);
     const earAcc = earTotal > 0 ? Math.round((Number(state.earStats.correct || 0) / earTotal) * 100) : 0;
 

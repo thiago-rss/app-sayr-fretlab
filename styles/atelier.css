@@ -3008,34 +3008,286 @@ html:root .workspace-compartments {
 .sayr-phys-hint { margin: 8px 0 0; font-size: 11.5px; opacity: 0.78; line-height: 1.45; }
 /* === /SAYR_PHYSICS_LAB_V3B === */
 
-/* === ONDA FIX-FRETLAB: Bloco Teórico Compacto com Rolagem Contida === */
+/* === SAYR_FRETLAB_THEORY_REDESIGN_V113: Bloco Teórico Compacto, Temas & Mobile === */
+/* Contêiner teórico controlado: sem expansão gigantesca, rolagem limpa e bordas nítidas */
 .tab-section:not([hidden]) {
-  max-height: min(56vh, 520px);
+  max-height: min(46vh, 430px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: var(--radius-lg, 18px);
-  padding: 2px;
+  border-radius: 0 0 22px 22px;
+  padding: 0;
   scrollbar-gutter: stable;
 }
+
 .tab-section:not([hidden]) > .panel,
 .tab-section:not([hidden]) > .sg-atelier-shell,
-#tabDossier:not([hidden]) #dossierPanel,
-#tabDossier:not([hidden]) #obliquePanel {
-  padding: 14px 18px !important;
+#tabDossier:not([hidden]) #dossierPanel {
+  padding: 16px 20px 18px !important;
   margin: 0 !important;
+  border-radius: 0 0 22px 22px !important;
 }
-.tab-section:not([hidden]) .panel-grid,
-.tab-section:not([hidden]) .sg-grid,
-.tab-section:not([hidden]) .card-grid,
-.tab-section:not([hidden]) .bottom-grid {
-  gap: 10px !important;
+
+/* Novo Inspetor Teórico Compacto (dossierView v11.3) */
+.at-theo-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
-.tab-section:not([hidden]) h2,
-.tab-section:not([hidden]) h3 {
-  margin-top: 0;
-  margin-bottom: 8px;
+
+.at-theo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
 }
-.workspace-compartments {
-  margin-top: 4px !important;
-  margin-bottom: 4px !important;
+
+.at-theo-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
 }
+
+.at-theo-title {
+  margin: 0 !important;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.26rem, 1.8vw, 1.56rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.at-theo-root {
+  color: var(--accent-gold);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  margin-inline-start: 4px;
+}
+
+.at-theo-badges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.at-theo-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.at-theo-notes-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-control) 52%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.at-theo-note-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, transform 100ms ease;
+}
+
+.at-theo-note-chip small {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.at-theo-note-chip:hover {
+  border-color: var(--accent-gold);
+  background: color-mix(in srgb, var(--accent-gold) 15%, var(--bg-elevated));
+  transform: translateY(-1px);
+}
+
+.at-theo-note-chip.is-root {
+  border-color: color-mix(in srgb, var(--accent-gold) 65%, transparent);
+  color: var(--accent-gold);
+}
+
+.at-theo-note-chip.is-micro {
+  border-color: color-mix(in srgb, var(--accent-micro, #cca4e8) 58%, transparent);
+  color: var(--accent-micro, #cca4e8);
+}
+
+.at-theo-tabs {
+  margin: 0;
+}
+
+.at-theo-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.at-theo-block,
+.at-theo-oblique {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-control) 46%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.at-theo-block p {
+  margin: 6px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.54;
+  color: var(--text-muted);
+}
+
+.at-theo-iv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 7px;
+}
+
+.at-theo-iv-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-control) 52%, transparent);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.at-theo-iv-cell:hover {
+  border-color: var(--accent-gold);
+  background: color-mix(in srgb, var(--accent-gold) 14%, var(--bg-elevated));
+}
+
+.at-theo-iv-cell.is-root {
+  border-color: color-mix(in srgb, var(--accent-gold) 62%, transparent);
+}
+
+.at-theo-iv-cell.is-micro {
+  border-color: color-mix(in srgb, var(--accent-micro, #cca4e8) 58%, transparent);
+}
+
+.at-theo-iv-deg {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.at-theo-iv-cell strong {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+}
+
+.at-theo-iv-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent-gold);
+}
+
+.at-theo-iv-cell small {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.at-theo-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-control) 40%, transparent);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.at-theo-meta-bar strong {
+  color: var(--text-primary);
+}
+
+/* Guia de Estudos mais compacto (evita empurrar o braço para fora) */
+.sg-atelier-topbar {
+  padding: 9px 12px !important;
+  gap: 8px 12px !important;
+}
+
+.sg-step-pill {
+  min-height: 44px !important;
+  padding: 6px 10px !important;
+}
+
+.sg-workspace-head {
+  padding: 12px 16px !important;
+  gap: 10px 16px !important;
+}
+
+.sg-subpane {
+  padding: 12px 16px 14px !important;
+}
+
+/* Polimento fino de contraste em temas claros (Alabaster / Parchment / Ivory) */
+:root[data-color-scheme="light"] .at-theo-block,
+:root[data-color-scheme="light"] .at-theo-oblique,
+:root[data-color-scheme="light"] .at-theo-notes-row,
+:root[data-color-scheme="light"] .at-theo-iv-cell,
+:root[data-color-scheme="light"] .sg-mission-box {
+  background: color-mix(in srgb, var(--bg-elevated) 84%, transparent) !important;
+  border-color: rgba(45, 32, 18, 0.16) !important;
+}
+
+:root[data-color-scheme="light"] .at-theo-note-chip {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(45, 32, 18, 0.18);
+}
+
+/* Polimento Mobile: alvos de toque confortáveis (>= 40px) e zero overflow horizontal */
+@media (max-width: 768px) {
+  .app-shell {
+    padding: 10px 12px calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .tab-section:not([hidden]) {
+    max-height: min(64dvh, 520px);
+  }
+  .at-theo-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .at-theo-note-chip,
+  .at-sub-pill,
+  .atelier-dock-tab,
+  .atelier-clarity-chip,
+  .atelier-pos-pill {
+    min-height: 36px;
+    touch-action: manipulation;
+  }
+  .atelier-dock-right {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+/* === /SAYR_FRETLAB_THEORY_REDESIGN_V113 === */

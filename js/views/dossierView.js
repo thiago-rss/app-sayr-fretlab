@@ -1,9 +1,8 @@
 // @ts-check
 /**
- * Sobre a Escala — Caderno Editorial Compartimental (v10.3.0 · Padrão Oud Visualizer)
- * - Cabeçalho em 2 colunas: Título serifado + resumo + ponte modal à esquerda;
- *   Notas clicáveis + Graus & Fórmula à direita.
- * - 3 compartimentos limpos sob demanda: Estrutura & Temperamento | Articulação & Repertório | Estratégia Criativa.
+ * Sobre a Escala — Inspetor Teórico Compacto de Estúdio (v11.3.0)
+ * - Cabeçalho enxuto em faixa única: Título + Família Modal + Notas clicáveis + Graus/Fórmula.
+ * - 4 abas focadas sem duplicação de texto: Estrutura | Intervalos (¢) | Técnica & Repertório | Estratégia.
  */
 import { DB } from '../core/database.js';
 import {
@@ -20,7 +19,7 @@ import { escapeHtml } from '../core/securityGuard.js';
 import { getActiveScale, getState, setState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 
-/** @type {'structure' | 'articulation' | 'oblique'} */
+/** @type {'structure' | 'intervals' | 'articulation' | 'oblique'} */
 let activeDossierPane = 'structure';
 let obliqueCardIdx = 0;
 
@@ -66,16 +65,13 @@ function renderDossier(state) {
   const stepFormula = formatStepFormula(scale.intervalsQ);
   const isMicroScale = scale.intervalsQ.some((iv) => iv % 2 !== 0);
 
-  const noteButtonsHtml = scale.intervalsQ.map((iv, idx) => {
+  const noteButtonsHtml = scale.intervalsQ.map((iv) => {
     const absQ = 96 + mod24(state.rootQ + iv);
     const note = qToNoteName(absQ, false);
     const isRoot = iv === 0;
     const isMicro = iv % 2 !== 0;
-    const sep = idx < scale.intervalsQ.length - 1 ? '<span class="at-sep" aria-hidden="true">–</span>' : '';
-    return `<button type="button" class="at-inline-note ${isRoot ? 'is-root' : ''} ${isMicro ? 'is-micro' : ''}" data-play-q="${absQ}" title="${intervalQToLabel(iv)} (${intervalQToCents(iv)}¢)">${escapeHtml(note)}</button>${sep}`;
+    return `<button type="button" class="at-theo-note-chip ${isRoot ? 'is-root' : ''} ${isMicro ? 'is-micro' : ''}" data-play-q="${absQ}" title="${intervalQToLabel(iv)} (${intervalQToCents(iv)}¢)"><span>${escapeHtml(note)}</span><small>${escapeHtml(intervalQToLabel(iv))}</small></button>`;
   }).join('');
-
-  const degreesText = scale.intervalsQ.map((iv) => intervalQToLabel(iv)).join(' · ');
 
   const obliqueList = getObliqueList();
   const curOblique = obliqueList[obliqueCardIdx % obliqueList.length];
@@ -86,37 +82,59 @@ function renderDossier(state) {
   let subPaneHtml = '';
   if (activeDossierPane === 'structure') {
     subPaneHtml = `
-      <div class="at-dossier-cols">
-        <div class="at-dossier-card">
+      <div class="at-theo-grid-2">
+        <div class="at-theo-block">
           <div class="at-card-kicker">${iconSvg('book', 13)} ${escapeHtml(t(state.lang, 'structureTitle'))}</div>
           <p>${escapeHtml(isEn ? scale.dossier.structureEn : scale.dossier.structurePt)}</p>
         </div>
-        <div class="at-dossier-card">
+        <div class="at-theo-block">
           <div class="at-card-kicker">${iconSvg('tuning', 13)} ${escapeHtml(t(state.lang, 'temperamentTitle'))}</div>
           <p>${escapeHtml(isEn ? scale.dossier.temperamentEn : scale.dossier.temperamentPt)}</p>
         </div>
       </div>
     `;
+  } else if (activeDossierPane === 'intervals') {
+    const ivCells = scale.intervalsQ.map((iv, idx) => {
+      const absQ = 96 + mod24(state.rootQ + iv);
+      const note = qToNoteName(absQ, false);
+      const cents = intervalQToCents(iv);
+      const isRoot = iv === 0;
+      const isMicro = iv % 2 !== 0;
+      return `
+        <button type="button" class="at-theo-iv-cell ${isRoot ? 'is-root' : ''} ${isMicro ? 'is-micro' : ''}" data-play-q="${absQ}">
+          <span class="at-theo-iv-deg">${idx + 1}º</span>
+          <strong>${escapeHtml(note)}</strong>
+          <span class="at-theo-iv-lbl">${escapeHtml(intervalQToLabel(iv))}</span>
+          <small dir="ltr">${cents}¢</small>
+        </button>
+      `;
+    }).join('');
+    subPaneHtml = `
+      <div class="at-theo-iv-grid" dir="ltr">${ivCells}</div>
+      <div class="at-theo-meta-bar">
+        <span><strong>${isEn ? 'Step Formula' : 'Fórmula de Passos'}:</strong> <code dir="ltr">${escapeHtml(stepFormula)}</code></span>
+        ${ivVec ? `<span dir="ltr"><strong>IV:</strong> &lt;${ivVec.join('')}&gt;</span>` : `<span><strong>${isEn ? 'Grid' : 'Grade'}:</strong> 24-TET (¼ ${isEn ? 'tone' : 'tom'})</span>`}
+      </div>
+    `;
   } else if (activeDossierPane === 'articulation') {
     subPaneHtml = `
-      <div class="at-dossier-cols">
-        <div class="at-dossier-card">
+      <div class="at-theo-grid-2">
+        <div class="at-theo-block">
           <div class="at-card-kicker">${iconSvg('guitar', 13)} ${escapeHtml(t(state.lang, 'articulationTitle'))}</div>
           <p>${escapeHtml(isEn ? scale.dossier.articulationEn : scale.dossier.articulationPt)}</p>
         </div>
-        <div class="at-dossier-card">
+        <div class="at-theo-block">
           <div class="at-card-kicker">${iconSvg('note', 13)} ${escapeHtml(t(state.lang, 'repertoireTitle'))}</div>
           <p class="at-repertoire-line">${escapeHtml(scale.dossier.repertoire || '—')}</p>
           <div class="at-tag-row">
             ${tags.map((tg) => `<span class="soft-tag">${escapeHtml(tg)}</span>`).join('')}
-            ${ivVec ? `<span class="soft-tag" dir="ltr">IV &lt;${ivVec.join('')}&gt;</span>` : `<span class="soft-tag">24-TET</span>`}
           </div>
         </div>
       </div>
     `;
   } else {
     subPaneHtml = `
-      <div class="at-oblique-card">
+      <div class="at-theo-oblique">
         <div class="at-oblique-head">
           <span class="at-card-kicker">${iconSvg('spark', 13)} ${isEn ? 'Creative Prompt' : 'Estratégia Criativa'}</span>
           <button type="button" class="btn-mini" data-dos-act="nextOblique">${iconSvg('bolt', 13)} ${isEn ? 'New Prompt' : 'Nova Carta'}</button>
@@ -127,53 +145,42 @@ function renderDossier(state) {
   }
 
   el.innerHTML = `
-    <div class="atelier-dossier-sheet">
-      <div class="at-dossier-hero">
-        <div class="at-dossier-lead">
-          <h2 class="at-dossier-title">${escapeHtml(scaleName)} — ${isEn ? 'Root in' : 'Fundamental em'} ${escapeHtml(rootName)}</h2>
-          <p class="at-dossier-lead-desc">${escapeHtml(isEn ? scale.dossier.structureEn : scale.dossier.structurePt)}</p>
-
-          <div class="at-dossier-bridge">
-            <span>
-              <strong>${isEn ? 'Modal Family' : 'Família Modal'}:</strong>
-              ${escapeHtml(subfamily || (isMicroScale ? '24-TET Microtonal' : '12-TET'))} · ${scale.intervalsQ.length} ${escapeHtml(t(state.lang, 'notesUnit'))}
-            </span>
-            <div class="at-bridge-actions">
-              <button type="button" class="btn-mini" data-dos-act="openRadar">${iconSvg('wheel', 13)} ${isEn ? 'Harmonic Wheel' : 'Ver na Roda 360°'}</button>
-              <button type="button" class="btn-mini" data-dos-act="openStudy">${iconSvg('grad', 13)} ${isEn ? 'Study Guide' : 'Guia de Estudos'}</button>
-            </div>
+    <div class="at-theo-sheet">
+      <div class="at-theo-head">
+        <div class="at-theo-identity">
+          <h2 class="at-theo-title">${escapeHtml(scaleName)} <span class="at-theo-root" dir="ltr">${escapeHtml(rootName)}</span></h2>
+          <div class="at-theo-badges">
+            <span class="soft-tag">${escapeHtml(subfamily || (isMicroScale ? '24-TET' : '12-TET'))}</span>
+            <span class="soft-tag" dir="ltr">${scale.intervalsQ.length} ${escapeHtml(t(state.lang, 'notesUnit'))}</span>
+            <span class="mono-tag" dir="ltr">${escapeHtml(stepFormula)}</span>
           </div>
         </div>
-
-        <div class="at-dossier-specs" dir="ltr">
-          <div class="at-spec-row">
-            <span class="at-spec-label">${isEn ? 'Notes:' : 'Notas:'}</span>
-            <div class="at-spec-notes">${noteButtonsHtml}</div>
-          </div>
-          <div class="at-spec-row">
-            <span class="at-spec-label">${isEn ? 'Degrees:' : 'Graus:'}</span>
-            <span class="at-spec-val">${escapeHtml(degreesText)}</span>
-          </div>
-          <div class="at-spec-row">
-            <span class="at-spec-label">${isEn ? 'Steps:' : 'Fórmula:'}</span>
-            <span class="at-spec-val mono-tag">${escapeHtml(stepFormula)}</span>
-          </div>
+        <div class="at-theo-actions">
+          <button type="button" class="btn-mini" data-dos-act="openRadar">${iconSvg('wheel', 13)} ${isEn ? 'Wheel 360°' : 'Roda 360°'}</button>
+          <button type="button" class="btn-mini" data-dos-act="openStudy">${iconSvg('grad', 13)} ${isEn ? 'Study' : 'Estudos'}</button>
         </div>
       </div>
 
-      <div class="at-sub-switch-bar" role="tablist" aria-label="Compartimentos da Escala">
+      <div class="at-theo-notes-row" dir="ltr" aria-label="${isEn ? 'Scale notes (click to audition)' : 'Notas da escala (clique para ouvir)'}">
+        ${noteButtonsHtml}
+      </div>
+
+      <div class="at-sub-switch-bar at-theo-tabs" role="tablist" aria-label="${isEn ? 'Scale Theory Panes' : 'Compartimentos Teóricos da Escala'}">
         <button type="button" class="at-sub-pill ${activeDossierPane === 'structure' ? 'is-active' : ''}" data-dos-pane="structure" role="tab" aria-selected="${activeDossierPane === 'structure'}">
-          ${iconSvg('book', 13)} ${isEn ? 'Structure & Intonation' : 'Estrutura & Temperamento'}
+          ${iconSvg('book', 13)} ${isEn ? 'Structure' : 'Estrutura'}
+        </button>
+        <button type="button" class="at-sub-pill ${activeDossierPane === 'intervals' ? 'is-active' : ''}" data-dos-pane="intervals" role="tab" aria-selected="${activeDossierPane === 'intervals'}">
+          ${iconSvg('tuning', 13)} ${isEn ? 'Intervals (¢)' : 'Intervalos (¢)'}
         </button>
         <button type="button" class="at-sub-pill ${activeDossierPane === 'articulation' ? 'is-active' : ''}" data-dos-pane="articulation" role="tab" aria-selected="${activeDossierPane === 'articulation'}">
           ${iconSvg('guitar', 13)} ${isEn ? 'Technique & Repertoire' : 'Técnica & Repertório'}
         </button>
         <button type="button" class="at-sub-pill ${activeDossierPane === 'oblique' ? 'is-active' : ''}" data-dos-pane="oblique" role="tab" aria-selected="${activeDossierPane === 'oblique'}">
-          ${iconSvg('spark', 13)} ${isEn ? 'Creative Prompt' : 'Estratégia Criativa'}
+          ${iconSvg('spark', 13)} ${isEn ? 'Creative' : 'Criativo'}
         </button>
       </div>
 
-      <div class="at-dossier-pane-body">
+      <div class="at-theo-pane-body">
         ${subPaneHtml}
       </div>
     </div>
@@ -191,7 +198,7 @@ function renderDossier(state) {
 
     const paneBtn = target.closest('button[data-dos-pane]');
     if (paneBtn) {
-      const nextPane = /** @type {'structure' | 'articulation' | 'oblique'} */ (paneBtn.getAttribute('data-dos-pane'));
+      const nextPane = /** @type {'structure' | 'intervals' | 'articulation' | 'oblique'} */ (paneBtn.getAttribute('data-dos-pane'));
       if (nextPane) {
         activeDossierPane = nextPane;
         renderDossier(getState());
