@@ -883,7 +883,35 @@ const __fretSyncBridge = createSayrSyncBridge({
     if (patch.archId) statePatch.architectureShape = patch.archId;
     if (Number.isFinite(patch.a4Hz)) statePatch.refA4Hz = patch.a4Hz;
     if (Number.isFinite(patch.rootQ)) statePatch.rootQ = patch.rootQ;
+    if (Number.isFinite(patch.bpm)) {
+      statePatch.rhythmBpm = patch.bpm;
+      statePatch.vampBpm = patch.bpm;
+    }
     if (Object.keys(statePatch).length) setState(statePatch);
+  },
+  onTransportEvent: (tr) => {
+    if (!tr || typeof setState !== 'function' || typeof getState !== 'function') return;
+    const st = getState();
+    if (Number.isFinite(tr.bpm) && tr.bpm !== st.rhythmBpm) {
+      setState({ rhythmBpm: tr.bpm, vampBpm: tr.bpm });
+    }
+    if (tr.action === 'start' && !st.rhythmPlaying && typeof toggleRhythmPlayback === 'function') {
+      toggleRhythmPlayback();
+    } else if (tr.action === 'stop' && st.rhythmPlaying && typeof toggleRhythmPlayback === 'function') {
+      toggleRhythmPlayback();
+    }
+  },
+  onLiveNote: (note) => {
+    if (!note || typeof setState !== 'function') return;
+    if (note.kind === 'off') {
+      setState({ playingPcQ: null });
+      return;
+    }
+    if (note.kind === 'on' && Number.isFinite(note.midi)) {
+      const qOffset = Math.round((Number(note.centsFrom12Tet) || 0) / 50);
+      const pcQ = (((note.midi * 2 + qOffset) % 24) + 24) % 24;
+      setState({ playingPcQ: pcQ });
+    }
   }
 });
 if (typeof window !== 'undefined') {
