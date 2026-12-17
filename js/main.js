@@ -840,18 +840,17 @@ boot();
 
 // SAYR_FRETLAB_LIFECYCLE_GUARD_V9
 if (typeof window !== 'undefined') {
-  if (window.location.hash && !guardDeepLinkHash(window.location.hash).ok) {
+  if (window.location.hash) {
     try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
   }
   window.addEventListener('hashchange', () => {
     const h = window.location.hash;
     if (!h) return;
-    if (!guardDeepLinkHash(h).ok) {
-      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
-      return;
+    if (guardDeepLinkHash(h).ok) {
+      const decoded = decodeSessionHash(h);
+      if (decoded) applySnapshotPayload(decoded);
     }
-    const decoded = decodeSessionHash(h);
-    if (decoded) applySnapshotPayload(decoded);
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
   });
   // === ONDA M3: RELEASE IOS AUDIO SESSION ON HIDE/FREEZE ===
   const releaseIosSession = () => {

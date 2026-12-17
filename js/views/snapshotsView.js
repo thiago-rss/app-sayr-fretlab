@@ -100,7 +100,6 @@ export function renderSnapshotsDrawer(state) {
     } else if (act === 'copyUrl') {
       const hash = encodeSessionHash(st);
       const url = `${window.location.origin}${window.location.pathname}${hash}`;
-      window.history.replaceState(null, '', hash);
       if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(url).catch(() => {});
       }
