@@ -3007,3 +3007,35 @@ html:root .workspace-compartments {
 .sayr-phys-plomp-svg { width: 100%; max-height: 150px; display: block; color: var(--text-primary, #f4efe6); }
 .sayr-phys-hint { margin: 8px 0 0; font-size: 11.5px; opacity: 0.78; line-height: 1.45; }
 /* === /SAYR_PHYSICS_LAB_V3B === */
+
+/* === ONDA FIX-FRETLAB: Bloco Teórico Compacto com Rolagem Contida === */
+.tab-section:not([hidden]) {
+  max-height: min(56vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-lg, 18px);
+  padding: 2px;
+  scrollbar-gutter: stable;
+}
+.tab-section:not([hidden]) > .panel,
+.tab-section:not([hidden]) > .sg-atelier-shell,
+#tabDossier:not([hidden]) #dossierPanel,
+#tabDossier:not([hidden]) #obliquePanel {
+  padding: 14px 18px !important;
+  margin: 0 !important;
+}
+.tab-section:not([hidden]) .panel-grid,
+.tab-section:not([hidden]) .sg-grid,
+.tab-section:not([hidden]) .card-grid,
+.tab-section:not([hidden]) .bottom-grid {
+  gap: 10px !important;
+}
+.tab-section:not([hidden]) h2,
+.tab-section:not([hidden]) h3 {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+.workspace-compartments {
+  margin-top: 4px !important;
+  margin-bottom: 4px !important;
+}
