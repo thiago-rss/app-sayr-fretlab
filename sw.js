@@ -11,6 +11,7 @@ const CORE_ASSETS = [
   './styles/mobile.css',
   './styles/atelier.css',
   './styles/sayrInstrumentarium.css',
+  './styles/hub.css',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
