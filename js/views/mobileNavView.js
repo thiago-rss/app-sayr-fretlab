@@ -1,6 +1,6 @@
 /**
  * Mobile-First 5-Button Thumb Action Bar & PWA Install Controller (v8.6 — Oud Visualizer Model)
- *   ▶ Tocar  |  🎛 Escala  |  🎙 Mic/Line (1-tap ON/OFF)  |  🧭 Estúdio  |  ☰ Opções
+ *   Tocar  |  Escala  |  Mic/Line (1-tap ON/OFF)  |  Estúdio  |  Opções
  */
 import { iconSvg } from '../core/uiIcons.js';
 import { t } from '../core/i18n.js';

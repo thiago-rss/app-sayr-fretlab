@@ -1522,7 +1522,7 @@ export function renderInspector(state) {
 /**
  * Minimalist Stage Corner Controls:
  * Only shows 1-tap Orientation Flip (↕ / ↔) + active Closed Window stepper if window is ON.
- * All deeper fretboard controls (Zoom, Lefty, Export PNG/SVG, Micro Mode) live cleanly inside `🎸 Braço & Vista`.
+ * All deeper fretboard controls (Zoom, Lefty, Export PNG/SVG, Micro Mode) live cleanly inside `Braço & Vista`.
  */
 function renderMinimalStageControls(state) {
   const bar = document.getElementById('fretWindowControls');
