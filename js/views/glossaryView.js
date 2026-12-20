@@ -10,6 +10,7 @@ import { t } from '../core/i18n.js';
 import { getState, setState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 function getFilteredTerms(state) {
   const q = (state.glossarySearch || '').trim().toLowerCase();
   return GLOSSARY_TERMS.filter((item) => {
@@ -75,7 +76,7 @@ export function refreshGlossaryListInPlace(state) {
   const filtered = getFilteredTerms(state);
   const body = document.getElementById('glossaryListBody');
   if (body) {
-    body.innerHTML = buildGlossaryCardsHtml(filtered, state);
+    setSafeHtml(body, buildGlossaryCardsHtml(filtered, state));
   }
   const countEl = document.getElementById('glossaryMatchCount');
   if (countEl) {
@@ -101,7 +102,7 @@ export function renderGlossaryView(state) {
     `;
   }).join('');
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${t(state.lang, 'glTitle')}</span>
@@ -127,7 +128,7 @@ export function renderGlossaryView(state) {
         ${buildGlossaryCardsHtml(filtered, state)}
       </div>
     </div>
-  `;
+  `);
 
   const searchInp = container.querySelector('#inpGlossarySearch');
   if (searchInp) {

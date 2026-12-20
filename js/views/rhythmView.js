@@ -11,6 +11,7 @@ import { getActiveRhythm, getState, setState } from '../state/store.js';
 import { rhythmEngine } from '../audio/rhythmEngine.js';
 import { createTapTempoTracker, createSpeedTrainer } from '../core/rhythmTransport.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 const tapTracker = createTapTempoTracker({ minBpm: 48, maxBpm: 200 });
 const speedTrainer = createSpeedTrainer({ enabled: false, stepBpm: 4, everyCycles: 2, targetBpm: 140 });
 
@@ -31,7 +32,7 @@ export function renderRhythmView(state) {
   const mainLen = state.rhythmSteps.length;
   const polyConvergence = lcm(mainLen, state.polyLength);
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${t(state.lang, 'rhythmTitle')}</span>
@@ -111,7 +112,7 @@ export function renderRhythmView(state) {
         </div>
       </div>
     </div>
-  `;
+  `);
 
   const selRhythm = container.querySelector('#selRhythm');
   if (selRhythm) {

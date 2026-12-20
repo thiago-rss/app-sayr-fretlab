@@ -24,6 +24,7 @@ import { setAssignmentModalOpen } from './assignmentView.js';
 import { STUDY_LESSONS } from '../core/studyGuide.js';
 import { exportFretboardPlateSvg } from '../core/plateExporter.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 const POSITION_PRESETS = Object.freeze([
   { id: 'p1', labelPt: 'I · 1ª Pos (0–5)', labelEn: 'I · Open (0–5)', start: 0, span: 5 },
   { id: 'p2', labelPt: 'II · 2ª Pos (5–10)', labelEn: 'II · Mid (5–10)', start: 5, span: 5 },
@@ -98,7 +99,7 @@ export function renderAtelierChrome(state) {
   const cmdBar = document.getElementById('atelierCommandBar');
   if (cmdBar) {
     const openComp = state.deckCompartment;
-    cmdBar.innerHTML = `
+    setSafeHtml(cmdBar, `
       <button type="button" class="atelier-cmd-seg ${openComp === 'tuning' ? 'is-active' : ''}" id="cmdSegTuning" data-cmd-seg="tuning" aria-expanded="${openComp === 'tuning'}">
         <span class="atelier-cmd-text">
           <span class="atelier-cmd-kicker">${iconSvg('tuning', 12)} ${isEn ? 'Tuning & Root' : 'Afinação & Tônica'}</span>
@@ -130,7 +131,7 @@ export function renderAtelierChrome(state) {
         </span>
         <span class="atelier-cmd-caret" aria-hidden="true">▾</span>
       </button>
-    `;
+    `);
 
     if (!cmdBar.dataset.bound) {
       cmdBar.dataset.bound = '1';
@@ -182,7 +183,7 @@ export function renderAtelierChrome(state) {
       }).join('');
     }
 
-    posStrip.innerHTML = `
+    setSafeHtml(posStrip, `
       <div class="atelier-sys-switch" role="group" aria-label="Sistema de Digitação">
         <button type="button" class="atelier-sys-btn ${fSys === 'none' ? 'is-active' : ''}" data-fing-sys="none">${isEn ? 'Positions' : 'Posições'}</button>
         <button type="button" class="atelier-sys-btn ${fSys === '3nps' ? 'is-active' : ''}" id="btnSys3nps" data-fing-sys="3nps">3NPS</button>
@@ -190,7 +191,7 @@ export function renderAtelierChrome(state) {
       </div>
       ${shapePillsHtml}
       <button type="button" class="atelier-pos-play" id="btnAtelierPosPlay" title="${isEn ? 'Play Scale' : 'Tocar Escala'}" aria-label="Play Scale">${state.isPlayingScale ? '■' : '▶'}</button>
-    `;
+    `);
 
     if (!posStrip.dataset.bound) {
       posStrip.dataset.bound = '1';
@@ -270,7 +271,7 @@ export function renderAtelierChrome(state) {
       </div>
     ` : '';
 
-    dock.innerHTML = `
+    setSafeHtml(dock, `
       <div class="atelier-dock-clarity" role="group" aria-label="Clareza do Braço">
         <span class="atelier-clarity-label">${isEn ? 'CLARITY' : 'CLAREZA'}</span>
         <button type="button" class="atelier-clarity-chip ${state.fretDisplayMode === 'clean' ? 'is-active' : ''}" data-clarity="clean">${isEn ? 'Free' : 'Livre'}</button>
@@ -314,7 +315,7 @@ export function renderAtelierChrome(state) {
           </button>
         </div>
       </div>
-    `;
+    `);
 
     if (!dock.dataset.bound) {
       dock.dataset.bound = '1';

@@ -36,6 +36,7 @@ import {
 import { synthEngine } from '../audio/synthEngine.js';
 import { showToast } from './toastView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 function ensureSyncedGauges(state) {
   const n = state.customStringsQ.length;
   if (Array.isArray(state.tensionGauges) && state.tensionGauges.length === n) {
@@ -503,7 +504,7 @@ export function renderTensionView(state) {
     `;
   }
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${t(state.lang, 'tensTitle')}</span>
@@ -641,7 +642,7 @@ export function renderTensionView(state) {
 
       <p class="empty-hint" style="margin-top:10px">${t(state.lang, 'tensPhysicsNote')}</p>
     </div>
-  `;
+  `);
 
   // Bind Setup A selects & numeric inputs
   container.querySelector('#selScalePreset').onchange = (e) => {

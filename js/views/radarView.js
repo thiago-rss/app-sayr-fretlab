@@ -18,6 +18,7 @@ import { getActiveScale, getState, setState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 import { createPhysicsLabView } from './physicsLabView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 function polarXY(cx, cy, r, idx24) {
   // 0 (C) at 12 o'clock (-90 deg), clockwise
   const angle = (-Math.PI / 2) + (idx24 / 24) * Math.PI * 2;
@@ -241,7 +242,7 @@ export function renderRadarView(state) {
     `;
   };
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${t(state.lang, 'radarTitle')}</span>
@@ -298,7 +299,7 @@ export function renderRadarView(state) {
       </div>
       <div id="fretPhysicsLabHost" class="sayr-phys-card"></div>
     </div>
-  `;
+  `);
 
   const physHost = container.querySelector('#fretPhysicsLabHost');
   if (physHost instanceof HTMLElement) {

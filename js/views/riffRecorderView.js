@@ -11,6 +11,7 @@ import { getActiveTuning, getState, setState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 import { showToast } from './toastView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 const riffState = {
   open: false,
   recording: false,
@@ -128,7 +129,7 @@ export function renderRiffRecorderDock(state) {
 
   if (!riffState.open) {
     dock.hidden = true;
-    dock.innerHTML = '';
+    dock.replaceChildren();
     return;
   }
 
@@ -150,7 +151,7 @@ export function renderRiffRecorderDock(state) {
         `;
       }).join('');
 
-  dock.innerHTML = `
+  setSafeHtml(dock, `
     <div class="at-riff-head">
       <div class="at-riff-title">
         ${iconSvg('note', 15)}
@@ -178,7 +179,7 @@ export function renderRiffRecorderDock(state) {
       </div>
     </div>
     <div class="at-riff-strip">${stepsHtml}</div>
-  `;
+  `);
 
   const bpmInp = dock.querySelector('#rngRiffBpm');
   if (bpmInp) {

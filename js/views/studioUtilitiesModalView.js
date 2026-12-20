@@ -17,6 +17,7 @@ import { toggleRhythmPlayback } from './rhythmView.js';
 import { toggleScalePlayback } from './deckPanelsView.js';
 import { showToast } from './toastView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 const MODAL_ID = 'sayrUtilitiesModal';
 
 let activeMode = 'manual';
@@ -238,7 +239,7 @@ function renderModal() {
     `;
   }
 
-  wrap.innerHTML = `
+  setSafeHtml(wrap, `
     <div class="panel fl-util-card">
       <div class="compartment-head">
         <span class="control-label">${iconSvg('chart', 14)} ${isEn ? 'Sayr FretLab Utilities' : 'Utilitários do Sayr FretLab'}</span>
@@ -253,7 +254,7 @@ function renderModal() {
       </div>
       ${bodyHtml}
     </div>
-  `;
+  `);
 
   const searchInp = wrap.querySelector('#flManualSearch');
   if (searchInp) {

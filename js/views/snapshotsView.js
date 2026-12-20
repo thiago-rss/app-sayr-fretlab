@@ -28,6 +28,7 @@ import { synthEngine } from '../audio/synthEngine.js';
 import { showToast } from './toastView.js';
 import { toggleVampPlayback, stopVampPlayback } from './vampView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 export function renderSnapshotsDrawer(state) {
   const drawer = document.getElementById('snapshotsDrawer');
   if (!drawer) return;
@@ -60,7 +61,7 @@ export function renderSnapshotsDrawer(state) {
       </div>
     `;
 
-  drawer.innerHTML = `
+  setSafeHtml(drawer, `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${t(state.lang, 'snapTitle')}</span>
@@ -87,7 +88,7 @@ export function renderSnapshotsDrawer(state) {
 
       ${cardsHtml}
     </div>
-  `;
+  `);
 
   drawer.onclick = (e) => {
     const btn = e.target.closest('button[data-sn-action]');
@@ -242,7 +243,7 @@ export function renderZenBar(state) {
     </div>
   ` : '';
 
-  bar.innerHTML = `
+  setSafeHtml(bar, `
     <div class="zen-bar-inner">
       <div class="pill-row">
         <button type="button" class="btn-primary" data-z-action="toggleVamp">
@@ -264,7 +265,7 @@ export function renderZenBar(state) {
       </div>
       <button type="button" class="btn-ghost" data-z-action="exitZen">${t(state.lang, 'zenExit')}</button>
     </div>
-  `;
+  `);
 
   bar.onclick = (e) => {
     const btn = e.target.closest('button[data-z-action]');

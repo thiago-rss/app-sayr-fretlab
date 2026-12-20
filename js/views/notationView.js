@@ -12,6 +12,7 @@ import { parseMusicXml24Tet } from '../core/musicXmlImporter.js';
 import { showToast } from './toastView.js';
 import { highlightFretboardEtudeEvent } from './fretboardView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 function computeNotationSvgH(numStrings) {
   return TAB_TOP_Y + (numStrings - 1) * TAB_GAP + 28;
 }
@@ -287,7 +288,7 @@ export function renderNotationPanel(state) {
     bodyHtml = `<div class="notation-scroll">${svgParts.join('')}</div>`;
   }
 
-  panel.innerHTML = `
+  setSafeHtml(panel, `
     <div class="notation-header">
       <div class="fretboard-title-group">
         <span class="section-heading" style="margin:0">${t(state.lang, 'notationTitle')}</span>
@@ -301,7 +302,7 @@ export function renderNotationPanel(state) {
       ${extraActions}
     </div>
     ${bodyHtml}
-  `;
+  `);
 
   if (mode === 'etude' && state.etudeActiveIdx >= 0) {
     highlightNotationStep(state.etudeActiveIdx);

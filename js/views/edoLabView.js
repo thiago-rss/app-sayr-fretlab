@@ -9,6 +9,7 @@ import { getState, setState } from '../state/store.js';
 import { iconSvg } from '../core/uiIcons.js';
 import { showToast } from './toastView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 const SCALA_ENABLE_KEY = 'scalaOverlayOn';
 let lastRatiosInput = '12/11, 9/8, 11/9, 4/3, 3/2, 7/4, 2/1';
 let activeEdoTag = '';
@@ -32,7 +33,7 @@ export function renderEdoLabSection(state) {
     </button>
   `).join('');
 
-  card.innerHTML = `
+  setSafeHtml(card, `
     <div class="section-heading" style="flex-wrap:wrap">
       <span>${iconSvg('flask', 15)} ${isEn ? 'Experimental EDO & Just Ratios Lab → .scl' : 'Laboratório Experimental EDO & Razões → .scl'}</span>
       <span class="mono-tag">${isEn ? 'Instant fretboard ±¢ projection' : 'Projeção instantânea ±¢ no braço'}</span>
@@ -48,7 +49,7 @@ export function renderEdoLabSection(state) {
         ${isEn ? 'Project Ratios (.scl)' : 'Projetar Razões (.scl)'}
       </button>
     </div>
-  `;
+  `);
 
   card.onclick = (e) => {
     const edoBtn = e.target.closest('button[data-edo-n]');

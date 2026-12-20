@@ -11,6 +11,7 @@ import { recordStudyEvent } from './studyProgressLog.js';
 import { getActiveScale, getActiveTuning, getState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 
+import { setSafeHtml } from './safeDom.js';
 let playing = false;
 let stepTimers = [];
 
@@ -72,7 +73,7 @@ export function toggleListenAndSee() {
 
       const insp = document.getElementById('inspectorStrip');
       if (insp) {
-        insp.innerHTML = `<span class="mono-tag" dir="ltr">▶ Ouvir &amp; Ver (${idx + 1}/${seq.length}): <strong>${noteName}</strong> · ${cents}¢ · ${hz.toFixed(1)} Hz · ${near.ratio.label} (${near.ratio.name})</span>`;
+        setSafeHtml(insp, `<span class="mono-tag" dir="ltr">▶ Ouvir &amp; Ver (${idx + 1}/${seq.length}): <strong>${noteName}</strong> · ${cents}¢ · ${hz.toFixed(1)} Hz · ${near.ratio.label} (${near.ratio.name})</span>`);
       }
     }, idx * stepMs);
     stepTimers.push(id);

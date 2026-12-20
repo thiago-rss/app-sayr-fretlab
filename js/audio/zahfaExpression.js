@@ -7,6 +7,7 @@ import { applyZahfaMagneticSnap } from '../core/acousticBeatEngine.js';
 import { mod24, qToFreq, qToNoteName } from '../core/theory24.js';
 import { getActiveScale, getActiveTuning, getEffectiveOrientation, getState } from '../state/store.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 let zahfaEnabled = false;
 let initialized = false;
 
@@ -113,9 +114,9 @@ function ensureZahfaTogglePill() {
     setZahfaEnabled(!zahfaEnabled);
     const insp = document.getElementById('inspectorStrip');
     if (insp) {
-      insp.innerHTML = zahfaEnabled
+      setSafeHtml(insp, zahfaEnabled
         ? '<span class="mono-tag">〜 Glide Ativo: arraste ao longo do braço (atração tonal ±21¢) e oscile perpendicularmente para Vibrato (LFO).</span>'
-        : '<span class="inspector-hint">Toque em qualquer nota no braço para ouvir e inspecionar.</span>';
+        : '<span class="inspector-hint">Toque em qualquer nota no braço para ouvir e inspecionar.</span>');
     }
   });
   strip.prepend(btn);
@@ -187,7 +188,7 @@ export function initZahfaExpression() {
     const insp = document.getElementById('inspectorStrip');
     if (insp) {
       const approxQ = Math.round(dragState.baseQ + effectiveSpan / 50);
-      insp.innerHTML = `<span class="mono-tag" dir="ltr">〜 Glide: <strong>${qToNoteName(approxQ, true)}</strong> · ${targetHz.toFixed(1)} Hz · Snap ${snapped.deltaCents >= 0 ? '+' : ''}${snapped.deltaCents.toFixed(1)}¢ · Vibrato ±${hazzaCents}¢</span>`;
+      setSafeHtml(insp, `<span class="mono-tag" dir="ltr">〜 Glide: <strong>${qToNoteName(approxQ, true)}</strong> · ${targetHz.toFixed(1)} Hz · Snap ${snapped.deltaCents >= 0 ? '+' : ''}${snapped.deltaCents.toFixed(1)}¢ · Vibrato ±${hazzaCents}¢</span>`);
     }
   });
 

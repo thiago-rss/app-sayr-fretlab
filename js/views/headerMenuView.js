@@ -13,6 +13,7 @@ import { cycleNextTheme } from './themeDrawerView.js';
 import { isPwaInstallAvailable, triggerPwaInstall } from './mobileNavView.js';
 import { openStudioUtilityModal } from './studioUtilitiesModalView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 const FRET_MENU_COPY = {
   pt: { langSec: 'Idioma', viewSec: 'Visual & Sessão', studioSec: 'Estúdio & Ajuda', assign: 'Criar Tarefa (Professor)', improv: 'Improviso', pedal: 'Pedal MIDI', manual: 'Manual', tutorial: 'Tutorial', shortcuts: 'Atalhos (?)', diag: 'Diagnóstico', colorblind: 'Formas & Daltonismo', panic: 'Panic Stop (Esc)' },
   en: { langSec: 'Language', viewSec: 'View & Session', studioSec: 'Studio & Help', assign: 'Create Assignment', improv: 'Improv Coach', pedal: 'MIDI Pedal', manual: 'Manual', tutorial: 'Tutorial', shortcuts: 'Shortcuts (?)', diag: 'Diagnostics', colorblind: 'Shapes & Colorblind', panic: 'Panic Stop (Esc)' },
@@ -26,7 +27,7 @@ export function renderHeaderMenuDrawer(state) {
   const btn = document.getElementById('btnHeaderMenu');
   if (btn) {
     btn.classList.toggle('is-open', Boolean(state.headerMenuOpen || state.themeDrawerOpen || state.snapshotsOpen));
-    btn.innerHTML = `${iconSvg('more', 18)}`;
+    setSafeHtml(btn, `${iconSvg('more', 18)}`);
     btn.title = t(state.lang, 'headerMenuBtn');
   }
 
@@ -49,7 +50,7 @@ export function renderHeaderMenuDrawer(state) {
   const microUrl = buildMicrolabHubUrl(state);
   const iqaUrl = buildIqaHubUrl(state);
 
-  drawer.innerHTML = `
+  setSafeHtml(drawer, `
     <div class="panel header-menu-panel sayr-unified-menu">
       <div class="sayr-pop-top">
         <span class="control-label">${t(state.lang, 'headerMenuTitle')}</span>
@@ -167,7 +168,7 @@ export function renderHeaderMenuDrawer(state) {
         </a>
       </div>
     </div>
-  `;
+  `);
 
   drawer.onclick = (e) => {
     const langBtn = e.target.closest('button[data-hm-lang]');

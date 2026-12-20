@@ -22,6 +22,7 @@ import {
 import { highlightEtudeStep } from './etudeView.js';
 import { highlightNotationStep } from './notationView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 let targetLockStartMs = 0;
 let lastValidatedIdx = -1;
 let strobePhasePx = 0;
@@ -117,7 +118,7 @@ export function renderLiveStageHud(state) {
     `
     : '';
 
-  hud.innerHTML = `
+  setSafeHtml(hud, `
     <div class="stage-hud-top">
       <div class="stage-hud-readout">
         <span class="stage-hud-note" id="stageLiveNote">—</span>
@@ -147,7 +148,7 @@ export function renderLiveStageHud(state) {
       </div>
     </div>
     ${pegsHtml}
-  `;
+  `);
 
   hud.onclick = (e) => {
     const btn = e.target.closest('button[data-sh-action]');
@@ -185,7 +186,7 @@ export function renderLineModeView(state) {
     ? `${targetEv.kind === 'harmonic' ? `${targetEv.partial}º` : qToNoteName(targetEv.q, true)} (S${targetEv.guitarStr}·${targetEv.isMicro ? `${targetEv.fret}↑¼` : targetEv.fret})`
     : '—';
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${t(state.lang, 'lineTitle')}</span>
@@ -327,7 +328,7 @@ export function renderLineModeView(state) {
 
       <p class="empty-hint" style="margin-top:10px">${t(state.lang, 'lineTipFooter')}</p>
     </div>
-  `;
+  `);
 
   container.querySelector('#selAudioInput').onchange = (e) => {
     const devId = e.target.value;

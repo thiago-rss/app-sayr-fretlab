@@ -8,6 +8,7 @@ import { getState, setState } from '../state/store.js';
 import { toggleScalePlayback } from './deckPanelsView.js';
 import { startLineMode, stopLineMode } from './lineModeView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 let deferredInstallPrompt = null;
 let installReady = false;
 
@@ -84,12 +85,12 @@ export function renderMobileBottomNav(state) {
     }
   ];
 
-  nav.innerHTML = items.map((it) => `
+  setSafeHtml(nav, items.map((it) => `
     <button type="button" class="mob-nav-btn ${it.active ? 'is-active' : ''} ${it.live ? 'is-live' : ''}" data-mob-nav="${it.id}">
       <span class="mob-nav-icon">${it.icon}</span>
       <span class="mob-nav-label">${it.label}</span>
     </button>
-  `).join('');
+  `).join(''));
 
   nav.onclick = (e) => {
     const btn = e.target.closest('button[data-mob-nav]');

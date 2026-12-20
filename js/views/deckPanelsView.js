@@ -44,6 +44,7 @@ import { startLineMode } from './lineModeView.js';
 import { toggleRhythmPlayback } from './rhythmView.js';
 import { showToast } from './toastView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 /** Estado local leve dos acordeões secundários (sempre fechados por padrão) */
 const popUi = {
   fineTuneOpen: false,
@@ -144,7 +145,7 @@ function renderScaleCatalogModal(state) {
     document.body.appendChild(backdrop);
   }
 
-  backdrop.innerHTML = `
+  setSafeHtml(backdrop, `
     <div class="sayr-catalog-sheet panel" id="scaleCatalogSheet">
       <div class="sayr-catalog-head">
         <div class="at-popover-title">
@@ -170,7 +171,7 @@ function renderScaleCatalogModal(state) {
         ${buildScaleAtlasBodyHtml(filteredScales, state)}
       </div>
     </div>
-  `;
+  `);
 
   backdrop.onclick = (ev) => {
     if (ev.target === backdrop) {
@@ -336,11 +337,11 @@ function buildTuningOptionsHtml(state) {
 export function refreshScaleBrowserInPlace(state) {
   const filteredScales = getFilteredScales(state);
   const sel = document.getElementById('selScale');
-  if (sel) sel.innerHTML = buildScaleSelectOptionsHtml(filteredScales, state);
+  if (sel) setSafeHtml(sel, buildScaleSelectOptionsHtml(filteredScales, state));
   const countBadge = document.getElementById('scaleMatchCount');
   if (countBadge) countBadge.textContent = `${filteredScales.length} ${t(state.lang, 'scalesUnit')}`;
   const atlasBody = document.getElementById('scaleAtlasBody');
-  if (atlasBody) atlasBody.innerHTML = buildScaleAtlasBodyHtml(filteredScales, state);
+  if (atlasBody) setSafeHtml(atlasBody, buildScaleAtlasBodyHtml(filteredScales, state));
 }
 
 export function renderDeckPanel(state) {
@@ -352,7 +353,7 @@ export function renderDeckPanel(state) {
   const rawComp = state.deckCompartment;
   if (!rawComp) {
     if (shell) shell.hidden = true;
-    panel.innerHTML = '';
+    panel.replaceChildren();
     return;
   }
   if (shell) shell.hidden = false;
@@ -801,7 +802,7 @@ export function renderDeckPanel(state) {
     `;
   }
 
-  panel.innerHTML = `
+  setSafeHtml(panel, `
     <div class="at-popover-header">
       <div class="at-popover-title">
         ${iconSvg(titleIcon, 16)}
@@ -810,7 +811,7 @@ export function renderDeckPanel(state) {
       <button type="button" class="at-popover-close" data-action="closeCompartment" aria-label="Fechar">✕</button>
     </div>
     ${bodyHtml}
-  `;
+  `);
 
   // --- Delegação única de Selects ---
   panel.onchange = (ev) => {

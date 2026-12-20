@@ -8,6 +8,7 @@ import { t } from '../core/i18n.js';
 import { getState, setState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 function ensureQuestion(state) {
   if (state.earQuestion) return state.earQuestion;
   const q = createEarQuestion({
@@ -80,7 +81,7 @@ export function renderEarLabView(state) {
     ? `<button type="button" class="btn-pill active-teal" data-ear-action="inspectAnswer">${t(state.lang, 'earInspectNeck')}</button>`
     : '';
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${t(state.lang, 'earTitle')}</span>
@@ -118,7 +119,7 @@ export function renderEarLabView(state) {
         <div class="ear-choices-grid">${choicesHtml}</div>
       </div>
     </div>
-  `;
+  `);
 
   container.onclick = (e) => {
     const btn = e.target.closest('button[data-ear-action]');

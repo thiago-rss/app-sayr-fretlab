@@ -9,6 +9,7 @@ import { iconSvg } from '../core/uiIcons.js';
 import { escapeHtml } from '../core/securityGuard.js';
 import { getActiveScale, getState, setState } from '../state/store.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 export function renderModalComparatorCard(state) {
   const radarSection = document.getElementById('tabRadar');
   if (!radarSection) return;
@@ -56,7 +57,7 @@ export function renderModalComparatorCard(state) {
       `).join('')
     : `<span class="empty-hint">${isEn ? 'Identical pitch-class set' : 'Mesmo conjunto de notas'}</span>`;
 
-  mount.innerHTML = `
+  setSafeHtml(mount, `
     <div class="at-diff-head">
       <div class="at-card-kicker">${iconSvg('balance', 13)} ${isEn ? 'MODAL COMPARATOR A VS. B' : 'COMPARADOR MODAL A VS. B'}</div>
       <div class="pill-row">
@@ -96,7 +97,7 @@ export function renderModalComparatorCard(state) {
         ${shiftsHtml}
       </div>
     </div>
-  `;
+  `);
 
   const selScaleB = mount.querySelector('#selDiffScaleB');
   const selRootB = mount.querySelector('#selDiffRootB');

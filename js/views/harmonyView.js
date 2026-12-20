@@ -30,6 +30,7 @@ import {
 } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 const builderUi = {
   qualityId: 'min',
   seventhId: 'b7',
@@ -186,7 +187,7 @@ export function renderHarmonyView(state) {
       </div>
     `;
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${escapeHtml(t(state.lang, 'harmonyTitle'))}</span>
@@ -227,7 +228,7 @@ export function renderHarmonyView(state) {
 
       ${voicingsHtml}
     </div>
-  `;
+  `);
 
   const selChord = container.querySelector('#selChord');
   if (selChord) {

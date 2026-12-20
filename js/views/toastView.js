@@ -1,3 +1,4 @@
+import { setSafeHtml } from '../core/safeDom.js';
 /**
  * Global Non-Intrusive Toast Notification System (v8.8)
  * Adapts automatically to all 10 Visual Worlds via theme CSS custom properties.
@@ -19,7 +20,7 @@ export function showToast(message, tone = 'info', durationMs = 2400) {
   el.setAttribute('role', 'status');
 
   const icon = tone === 'success' ? '✔' : (tone === 'warn' ? '⚠' : '✦');
-  el.innerHTML = `<span class="sa-toast-icon" aria-hidden="true">${icon}</span><span class="sa-toast-msg"></span>`;
+  setSafeHtml(el, `<span class="sa-toast-icon" aria-hidden="true">${icon}</span><span class="sa-toast-msg"></span>`);
   el.querySelector('.sa-toast-msg').textContent = String(message);
 
   root.appendChild(el);

@@ -84,6 +84,7 @@ import {
   updatePaletteResultsList
 } from './views/commandPaletteView.js';
 
+import { setSafeHtml } from './core/safeDom.js';
 const WORKSPACE_ZONES = [
   {
     id: 'explore',
@@ -195,14 +196,14 @@ function updateTopbarActionButtons(state) {
     btnMic.classList.toggle('is-active', isLive);
     btnMic.setAttribute('aria-pressed', String(isLive));
     btnMic.title = isLive ? t(state.lang, 'topMicLive') : t(state.lang, 'topMicBtn');
-    btnMic.innerHTML = `${iconSvg('mic', 17)}${isLive ? '<span class="atelier-status-dot" aria-hidden="true"></span>' : ''}`;
+    setSafeHtml(btnMic, `${iconSvg('mic', 17)}${isLive ? '<span class="atelier-status-dot" aria-hidden="true"></span>' : ''}`);
   }
 
   const btnCtrl = document.getElementById('btnTopControls');
   if (btnCtrl) {
     const isOpen = Boolean(state.deckCompartment);
     btnCtrl.classList.toggle('is-open', isOpen);
-    btnCtrl.innerHTML = `${isOpen ? '✕' : iconSvg('sliders', 14)} <span>${t(state.lang, 'topControlsBtn')}</span>`;
+    setSafeHtml(btnCtrl, `${isOpen ? '✕' : iconSvg('sliders', 14)} <span>${t(state.lang, 'topControlsBtn')}</span>`);
   }
 }
 
@@ -248,7 +249,7 @@ function renderLabTabs(state) {
   const anyStudioLive = WORKSPACE_ZONES.some((z) => z.tools.some((tool) => isToolLive(state, tool.id)));
 
   if (!trayOpen) {
-    nav.innerHTML = `
+    setSafeHtml(nav, `
       <div class="studio-tray-collapsed">
         <button type="button" class="studio-tray-trigger" data-tray-open="1">
           <span aria-hidden="true">${iconSvg('compass', 14)}</span>
@@ -258,9 +259,9 @@ function renderLabTabs(state) {
           <span class="studio-tray-caret" aria-hidden="true">▾</span>
         </button>
       </div>
-    `;
+    `);
   } else {
-    nav.innerHTML = `
+    setSafeHtml(nav, `
       <div class="zone-primary-bar">
         <div class="zone-pills-group zone-grid-4">${zoneBtnsHtml}</div>
         <button type="button" class="btn-mini zone-collapse-btn" data-ws-toggle="1" title="${t(state.lang, 'wsCollapse')}">
@@ -268,7 +269,7 @@ function renderLabTabs(state) {
         </button>
       </div>
       ${subToolsHtml}
-    `;
+    `);
   }
 
   nav.onclick = (e) => {

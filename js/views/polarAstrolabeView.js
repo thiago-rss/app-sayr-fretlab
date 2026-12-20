@@ -12,6 +12,7 @@ import { escapeHtml } from '../core/securityGuard.js';
 import { getActiveScale, getState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 const dyadSynth = createDyadSynth();
 
 const uiState = {
@@ -266,7 +267,7 @@ export function renderPolarAstrolabeSection(state) {
     ? `<div class="sayr-astro-readout" id="astroPairReadout" dir="ltr"><strong>${escapeHtml(uiState.lastPair.low.label)} + ${escapeHtml(uiState.lastPair.high.label)}</strong> · ${uiState.lastPair.deltaCents}¢ · <em>${uiState.lastPair.ratioLabel} (${escapeHtml(uiState.lastPair.ratioName)})</em> · ${uiState.lastPair.consonance === 'PURE' ? 'PURO' : `${uiState.lastPair.beatHz.toFixed(1)} Hz`}</div>`
     : `<div class="sayr-astro-readout" id="astroPairReadout">${isEn ? 'Click any orbital degree to audition · Shift+Click (or Dyads) for Just Ratio & Beating (Hz).' : 'Clique em qualquer grau orbital para ouvir · Shift+Clique (ou Intervalos) para Razão Justa e Batimento (Hz).'}</div>`;
 
-  mount.innerHTML = `
+  setSafeHtml(mount, `
     <div class="section-heading" style="flex-wrap:wrap">
       <span>✦ ${isEn ? 'Harmonic Wheel 360°' : 'Roda Harmônica 360°'}</span>
       <div class="pill-row">
@@ -282,7 +283,7 @@ export function renderPolarAstrolabeSection(state) {
       ${svgHtml}
       ${pairBanner}
     </div>
-  `;
+  `);
 
   mount.onclick = (e) => {
     const actBtn = e.target.closest('button[data-astro-act]');

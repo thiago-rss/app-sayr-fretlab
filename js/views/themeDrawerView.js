@@ -16,55 +16,56 @@ import { t } from '../core/i18n.js';
 import { getState, setState } from '../state/store.js';
 import { showToast } from './toastView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 export function updateThemeHeaderButton(state) {
   const th = applyThemeToDocument(state.theme, state.architectureShape);
   const btn = document.getElementById('btnThemeToggle');
   if (btn) {
     const shortName = (state.lang === 'en' ? th.nameEn : th.namePt).split('·')[0].trim();
-    btn.innerHTML = `<span class="theme-btn-dot" style="background:${th.swatches[2]};border-color:${th.swatches[3]}"></span><span>${shortName}</span>`;
+    setSafeHtml(btn, `<span class="theme-btn-dot" style="background:${th.swatches[2]};border-color:${th.swatches[3]}"></span><span>${shortName}</span>`);
     btn.classList.toggle('is-open', Boolean(state.themeDrawerOpen));
   }
 
   // Inject all 6 bespoke abstract inline SVG ornamental layers (zero-thrash cache check per theme)
   const ornBar = document.getElementById('themeOrnamentBar');
   if (ornBar && ornBar.dataset.renderedTheme !== th.id) {
-    ornBar.innerHTML = getThemeHeaderBannerSvg(th.id);
+    setSafeHtml(ornBar, getThemeHeaderBannerSvg(th.id));
     ornBar.dataset.renderedTheme = th.id;
   }
 
   const brandMed = document.getElementById('brandMedallion');
   if (brandMed && brandMed.dataset.renderedTheme !== th.id) {
-    brandMed.innerHTML = getThemeBrandMedallionSvg(th.id);
+    setSafeHtml(brandMed, getThemeBrandMedallionSvg(th.id));
     brandMed.dataset.renderedTheme = th.id;
   }
 
   const footerOrn = document.getElementById('themeFooterOrnament');
   if (footerOrn && footerOrn.dataset.renderedTheme !== th.id) {
-    footerOrn.innerHTML = getThemeFooterOrnamentSvg(th.id);
+    setSafeHtml(footerOrn, getThemeFooterOrnamentSvg(th.id));
     footerOrn.dataset.renderedTheme = th.id;
   }
 
   const fbCrown = document.getElementById('fretboardCrown');
   if (fbCrown && fbCrown.dataset.renderedTheme !== th.id) {
-    fbCrown.innerHTML = getThemePanelCrownSvg(th.id);
+    setSafeHtml(fbCrown, getThemePanelCrownSvg(th.id));
     fbCrown.dataset.renderedTheme = th.id;
   }
 
   const cornerSvg = getThemeCornerFiligreeSvg(th.id);
   document.querySelectorAll('.panel-corners[data-corner-mount]').forEach((mount) => {
     if (mount.dataset.renderedTheme === th.id) return;
-    mount.innerHTML = `
+    setSafeHtml(mount, `
       <span class="corner-finial c-tl">${cornerSvg}</span>
       <span class="corner-finial c-tr">${cornerSvg}</span>
       <span class="corner-finial c-bl">${cornerSvg}</span>
       <span class="corner-finial c-br">${cornerSvg}</span>
-    `;
+    `);
     mount.dataset.renderedTheme = th.id;
   });
 
   const backdrop = document.getElementById('themeStageBackdrop');
   if (backdrop && backdrop.dataset.renderedTheme !== th.id) {
-    backdrop.innerHTML = getThemeBackdropWatermarkSvg(th.id);
+    setSafeHtml(backdrop, getThemeBackdropWatermarkSvg(th.id));
     backdrop.dataset.renderedTheme = th.id;
   }
 }
@@ -120,7 +121,7 @@ export function renderThemeDrawer(state) {
   const darkThemes = THEMES.filter((x) => x.scheme === 'dark');
   const lightThemes = THEMES.filter((x) => x.scheme === 'light');
 
-  drawer.innerHTML = `
+  setSafeHtml(drawer, `
     <div class="panel theme-gallery-panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${t(state.lang, 'themeGalleryTitle')} · 16 Sayr</span>
@@ -139,7 +140,7 @@ export function renderThemeDrawer(state) {
       <div class="sayr-theme-section-label" style="margin-top:12px">${isEn ? 'Light Atmospheres (8)' : 'Atmosferas Claras (8)'}</div>
       <div class="sayr-theme-grid-16">${renderGroup(lightThemes)}</div>
     </div>
-  `;
+  `);
 
   drawer.onclick = (e) => {
     const btn = e.target.closest('button[data-th-action]');

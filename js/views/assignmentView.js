@@ -25,6 +25,7 @@ import {
 } from '../state/store.js';
 import { showToast } from './toastView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 const asgUi = {
   modalOpen: false,
   /** @type {any} */
@@ -87,7 +88,7 @@ function renderAssignmentBanner(state) {
   const asg = asgUi.activeAssignment;
   if (!asg) {
     banner.hidden = true;
-    banner.innerHTML = '';
+    banner.replaceChildren();
     return;
   }
 
@@ -96,7 +97,7 @@ function renderAssignmentBanner(state) {
   const totalSteps = asg.checklist.length;
   const doneSteps = asgUi.checkedSteps.size;
 
-  banner.innerHTML = `
+  setSafeHtml(banner, `
     <div class="at-asg-head">
       <div class="at-asg-title-wrap">
         <span class="at-card-kicker">${iconSvg('grad', 13)} ${isEn ? 'STUDENT ASSIGNMENT' : 'MISSÃO DA TAREFA'}${asg.teacher ? ` · ${escapeHtml(asg.teacher)}` : ''}</span>
@@ -121,7 +122,7 @@ function renderAssignmentBanner(state) {
         `;
       }).join('')}
     </div>
-  `;
+  `);
 
   banner.onclick = (ev) => {
     const btn = ev.target instanceof Element ? ev.target.closest('button[data-asg-act]') : null;
@@ -170,7 +171,7 @@ function renderAssignmentModal(state) {
   if (!root) return;
   if (!asgUi.modalOpen) {
     root.hidden = true;
-    root.innerHTML = '';
+    root.replaceChildren();
     return;
   }
 
@@ -184,7 +185,7 @@ function renderAssignmentModal(state) {
     ? `Study: ${rootName} ${scaleName} (${tuning.short})`
     : `Estudo: ${scaleName} em ${rootName} (${tuning.short})`;
 
-  root.innerHTML = `
+  setSafeHtml(root, `
     <div class="modal-backdrop" data-asg-modal="close"></div>
     <div class="modal-card at-asg-modal-card" role="dialog" aria-modal="true" aria-label="Criar Tarefa">
       <div class="at-popover-header">
@@ -260,7 +261,7 @@ function renderAssignmentModal(state) {
         </div>
       </div>
     </div>
-  `;
+  `);
 
   const readForm = () => {
     const title = (/** @type {HTMLInputElement | null} */ (root.querySelector('#inpAsgTitle'))?.value || defaultTitle).trim();

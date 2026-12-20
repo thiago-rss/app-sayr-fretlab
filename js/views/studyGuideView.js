@@ -24,6 +24,7 @@ import { toggleVampPlayback, stopVampPlayback } from './vampView.js';
 import { startLineMode } from './lineModeView.js';
 import { showToast } from './toastView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 const LEVEL_META = {
   foundation:   { pt: 'Nível 1 · Fundamentos', en: 'Level 1 · Foundation' },
   intermediate: { pt: 'Nível 2 · Intermediário', en: 'Level 2 · Intermediate' },
@@ -336,7 +337,7 @@ export function renderStudyGuideView(state) {
     `;
   }
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <div class="sg-atelier-shell">
       <!-- Nível 1: Topbar de 2 andares (Capítulos & Índice + Progresso | Stepper 3 lições) -->
       <div class="sg-atelier-topbar">
@@ -408,7 +409,7 @@ export function renderStudyGuideView(state) {
         </div>
       </article>
     </div>
-  `;
+  `);
 
   const chapSel = container.querySelector('#selStudyChapter');
   if (chapSel) {

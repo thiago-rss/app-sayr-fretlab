@@ -19,6 +19,7 @@ import { escapeHtml } from '../core/securityGuard.js';
 import { getActiveScale, getState, setState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 /** @type {'structure' | 'intervals' | 'articulation' | 'oblique'} */
 let activeDossierPane = 'structure';
 let obliqueCardIdx = 0;
@@ -125,7 +126,7 @@ export function renderDossierAndOblique(state) {
   const obliqueAside = document.getElementById('obliquePanel');
   if (obliqueAside) {
     obliqueAside.hidden = true;
-    obliqueAside.innerHTML = '';
+    obliqueAside.replaceChildren();
   }
 }
 
@@ -255,7 +256,7 @@ function renderDossier(state) {
     `;
   }
 
-  el.innerHTML = `
+  setSafeHtml(el, `
     <div class="at-theo-sheet">
       <div class="at-theo-head">
         <div class="at-theo-identity">
@@ -295,7 +296,7 @@ function renderDossier(state) {
         ${subPaneHtml}
       </div>
     </div>
-  `;
+  `);
 
   el.onclick = (ev) => {
     const target = ev.target instanceof Element ? ev.target : null;

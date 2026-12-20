@@ -12,6 +12,7 @@ import { applySnapshotPayload } from './snapshotsView.js';
 import { iconSvg } from '../core/uiIcons.js';
 import { showToast } from './toastView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 export const SETLIST_STORAGE_KEY = 'sayr_fretlab_setlist_v9';
 
 let drawerOpen = false;
@@ -156,7 +157,7 @@ export function renderStageSetlistDrawer(state) {
       </div>
     `;
 
-  drawer.innerHTML = `
+  setSafeHtml(drawer, `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${iconSvg('guitar', 15)} ${escapeHtml(t(state.lang, 'setlistTitle'))}</span>
@@ -176,7 +177,7 @@ export function renderStageSetlistDrawer(state) {
 
       ${itemsHtml}
     </div>
-  `;
+  `);
 
   drawer.onclick = (e) => {
     const btn = e.target.closest('[data-sl-act]');

@@ -31,6 +31,7 @@ import {
 } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 const SVG_H_W = 1360;
 const NUT_X_H = 168;
 const RIGHT_PAD_H = 152;
@@ -248,14 +249,14 @@ function renderFreePlayedMarker({ x, y, q, isMicro = false }) {
   const col = isMicro ? 'var(--accent-micro)' : 'var(--accent-root)';
   const ink = isMicro ? 'var(--accent-micro-ink)' : 'var(--accent-root-ink)';
   const lbl = qToNoteName(q, true);
-  layer.innerHTML = `
+  setSafeHtml(layer, `
     <g class="sa-free-active-marker">
       <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15.8" fill="none" stroke="${col}" stroke-width="1.5" stroke-opacity="0.72"/>
       <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12.2" fill="${col}" stroke="#0d1017" stroke-width="1.2"/>
       <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11.8" fill="url(#saJewelGloss)"/>
       <text x="${x.toFixed(1)}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="${lbl.length >= 4 ? 7.8 : (lbl.length === 3 ? 8.8 : 9.8)}" font-weight="800">${lbl}</text>
     </g>
-  `;
+  `);
 }
 
 function buildFretboardDefs(fbSkin, isVertical, themeObj, layout) {
@@ -580,14 +581,14 @@ export function highlightFretboardEtudeEvent(ev, microMode) {
   const layer = document.getElementById('etudePlayheadLayer');
   if (!layer) return;
   if (!ev) {
-    layer.innerHTML = '';
+    layer.replaceChildren();
     return;
   }
 
   const st = getState();
   const layout = getBoardLayout(st, st.customStringsQ.length);
   if (ev.fret > layout.maxFrets) {
-    layer.innerHTML = '';
+    layer.replaceChildren();
     return;
   }
 
@@ -596,12 +597,12 @@ export function highlightFretboardEtudeEvent(ev, microMode) {
     : layout.pointFromStepQ(ev.strIdx, ev.stepQ, microMode);
 
   const badgeText = ev.articulation || '';
-  layer.innerHTML = `
+  setSafeHtml(layer, `
     <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="20" fill="none" stroke="var(--accent-etude)" stroke-width="3" stroke-opacity="0.95" class="etude-cursor-ring"/>
     <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="15" fill="var(--accent-etude)" fill-opacity="0.22"/>
     <rect x="${(pt.x - 14).toFixed(1)}" y="${(pt.y - 31).toFixed(1)}" width="28" height="14" rx="4" fill="var(--accent-etude)"/>
     <text x="${pt.x.toFixed(1)}" y="${(pt.y - 21).toFixed(1)}" text-anchor="middle" fill="#0d1017" font-size="9" font-weight="800" font-family="ui-monospace, monospace">${badgeText}</text>
-  `;
+  `);
 
   triggerFretboardStringPluck({ strIdx: ev.strIdx, x: pt.x, y: pt.y, color: 'var(--accent-etude)' });
 }
@@ -620,7 +621,7 @@ export function highlightFretboardLivePitch(pitch, state) {
   const layer = document.getElementById('livePitchLayer');
   if (!layer) return;
   if (!state.lineShowOnNeck) {
-    layer.innerHTML = '';
+    layer.replaceChildren();
     return;
   }
 
@@ -669,14 +670,14 @@ export function highlightFretboardLivePitch(pitch, state) {
   }
 
   if (!pitch) {
-    layer.innerHTML = parts.join('');
+    setSafeHtml(layer, parts.join(''));
     lastLiveQ = null;
     return;
   }
 
   const hits = findHitsForQ(pitch.nearestQ);
   if (!hits.length) {
-    layer.innerHTML = parts.join('');
+    setSafeHtml(layer, parts.join(''));
     return;
   }
 
@@ -720,7 +721,7 @@ export function highlightFretboardLivePitch(pitch, state) {
     }
   });
 
-  layer.innerHTML = parts.join('');
+  setSafeHtml(layer, parts.join(''));
 }
 
 export function renderFretboard(state) {
@@ -779,11 +780,11 @@ export function renderFretboard(state) {
   const hasCharNotes = (scale.characteristicQ || []).length > 0;
 
   if (isCleanMode && !scalaActive && !activeVoicing && !state.harmonicsOn) {
-    legendEl.innerHTML = '';
+    legendEl.replaceChildren();
     legendEl.hidden = true;
   } else {
     legendEl.hidden = false;
-    legendEl.innerHTML = `
+    setSafeHtml(legendEl, `
       ${scalaActive ? `<span class="legend-item" style="color:var(--accent-micro);font-weight:700">✦ SCALA (${activeScala.periodCents.toFixed(0)}¢)</span>` : ''}
       ${!isCleanMode ? `<span class="legend-item"><span class="legend-dot" style="background:var(--accent-root)"></span>${t(state.lang, 'legendRoot')}</span>` : ''}
       ${!isCleanMode && hasCharNotes ? `<span class="legend-item"><span class="legend-dot" style="background:var(--accent-char)"></span>${t(state.lang, 'legendChar')}</span>` : ''}
@@ -791,7 +792,7 @@ export function renderFretboard(state) {
       ${!isCleanMode ? `<span class="legend-item"><span class="legend-dot is-skel" style="border-color:var(--accent-scale)"></span>${t(state.lang, 'legendScale')}</span>` : ''}
       ${activeVoicing ? `<span class="legend-item"><span class="legend-ring"></span>${t(state.lang, 'legendVoicing')}</span>` : ''}
       ${state.harmonicsOn ? `<span class="legend-item"><span class="legend-dot" style="background:var(--accent-harmonic)"></span>${t(state.lang, 'legendHarm')}</span>` : ''}
-    `;
+    `);
   }
 
   renderMinimalStageControls(state);
@@ -1352,7 +1353,7 @@ export function renderFretboard(state) {
   parts.push('<g id="etudePlayheadLayer" style="pointer-events:none"></g>');
   parts.push('<g id="livePitchLayer" style="pointer-events:none"></g>');
   parts.push('</svg>');
-  container.innerHTML = parts.join('');
+  setSafeHtml(container, parts.join(''));
 
   if (state.etudeActiveIdx >= 0 && state.currentEtude?.events?.[state.etudeActiveIdx]) {
     highlightFretboardEtudeEvent(state.currentEtude.events[state.etudeActiveIdx], state.microMode);
@@ -1463,30 +1464,30 @@ export function renderInspector(state) {
 
   const info = state.inspectedNote;
   if (!info) {
-    strip.innerHTML = `<span class="inspector-hint">${t(state.lang, 'inspectorHint')}</span>`;
+    setSafeHtml(strip, `<span class="inspector-hint">${t(state.lang, 'inspectorHint')}</span>`);
     return;
   }
 
   if (info.kind === 'scala') {
     const sign = info.dev >= 0 ? `+${info.dev.toFixed(1)}` : `${info.dev.toFixed(1)}`;
-    strip.innerHTML = `
+    setSafeHtml(strip, `
       <span class="inspector-kv">Scala: <strong>#${info.deg} (${info.raw})</strong></span>
       <span class="inspector-kv">${t(state.lang, 'inspCents')}: <strong>${info.cents.toFixed(1)}¢</strong></span>
       <span class="inspector-kv">${t(state.lang, 'inspFreq')}: <strong>${info.freq.toFixed(2)} Hz</strong></span>
       <span class="inspector-kv">Δ 12-TET: <strong style="color:var(--accent-micro)">${sign}¢</strong></span>
       <span class="inspector-kv">${t(state.lang, 'inspPos')}: <strong>${t(state.lang, 'inspString')} ${info.stringNum} · ${t(state.lang, 'inspFret')} ${info.fret}</strong></span>
-    `;
+    `);
     return;
   }
 
   if (info.kind === 'harmonic') {
     const sign = info.ji > 0 ? `+${info.ji}` : `${info.ji}`;
-    strip.innerHTML = `
+    setSafeHtml(strip, `
       <span class="inspector-kv">${t(state.lang, 'inspHarmonic')}: <strong>${info.partial}º</strong></span>
       <span class="inspector-kv">${t(state.lang, 'inspFreq')}: <strong>${info.freq.toFixed(2)} Hz</strong></span>
       <span class="inspector-kv">JI vs 12-TET: <strong>${sign}¢</strong></span>
       <span class="inspector-kv">${t(state.lang, 'inspPos')}: <strong>${t(state.lang, 'inspString')} ${info.stringNum} · ${t(state.lang, 'inspFret')} ~${info.fretPos}</strong></span>
-    `;
+    `);
     return;
   }
 
@@ -1509,13 +1510,13 @@ export function renderInspector(state) {
     `
     : '';
 
-  strip.innerHTML = `
+  setSafeHtml(strip, `
     <span class="inspector-kv">${t(state.lang, 'inspNote')}: <strong>${qToNoteName(info.q, true)}</strong></span>
     <span class="inspector-kv">${t(state.lang, 'inspFreq')}: <strong>${info.freq.toFixed(2)} Hz</strong></span>
     ${degreeMetaHtml}
     <span class="inspector-kv">${t(state.lang, 'inspPos')}: <strong>${posText}</strong></span>
     ${microTip}
-  `;
+  `);
 }
 
 /**
@@ -1539,7 +1540,7 @@ function renderMinimalStageControls(state) {
     { id: 'full', key: 'clarityFull' }
   ];
 
-  bar.innerHTML = `
+  setSafeHtml(bar, `
     <div class="fret-window-bar">
       <div class="clarity-seg-group" role="group" aria-label="${t(state.lang, 'clarityLabel')}">
         ${modes.map((m) => `
@@ -1559,7 +1560,7 @@ function renderMinimalStageControls(state) {
         ${isVert ? '↕' : '↔'}
       </button>
     </div>
-  `;
+  `);
 
   bar.onclick = (e) => {
     const btn = e.target.closest('button[data-fw-action]');

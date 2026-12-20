@@ -17,6 +17,7 @@ import { exportEventsToMidi, exportEventsToMusicXML, triggerFileDownload } from 
 import { highlightFretboardEtudeEvent } from './fretboardView.js';
 import { highlightNotationStep } from './notationView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 export function renderEtudeView(state) {
   const container = document.getElementById('tabEtude');
   if (!container) return;
@@ -77,7 +78,7 @@ export function renderEtudeView(state) {
     `;
   }).join('');
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${t(state.lang, 'etudeTitle')}</span>
@@ -166,7 +167,7 @@ export function renderEtudeView(state) {
 
       <p class="mono-tag" style="margin:10px 0 0">${t(state.lang, 'etudeLegendPick')}</p>
     </div>
-  `;
+  `);
 
   // Bind select controls cleanly via direct property handlers (no listener leaks)
   container.querySelector('#selEtudePattern').onchange = (e) => {

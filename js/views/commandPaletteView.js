@@ -23,6 +23,7 @@ import { stopVampPlayback } from './vampView.js';
 import { highlightRhythmStep, updateRhythmBadge } from './rhythmView.js';
 import { stopLineMode } from './lineModeView.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 const TOOL_COMMANDS = [
   { id: 'radar',   key: 'tabRadar',      icon: '' },
   { id: 'scala',   key: 'tabScala',      icon: '∞' },
@@ -320,7 +321,7 @@ export function renderCommandPalette(state) {
   if (paletteHighlightIdx >= matches.length) paletteHighlightIdx = 0;
 
   if (wasHidden || !modal.querySelector('#inpPaletteSearch')) {
-    modal.innerHTML = `
+    setSafeHtml(modal, `
       <div class="modal-backdrop" data-cp-close="1"></div>
       <div class="panel modal-dialog palette-dialog" role="dialog" aria-modal="true" aria-label="${t(state.lang, 'cpTitle')}">
         <div class="palette-input-row">
@@ -340,7 +341,7 @@ export function renderCommandPalette(state) {
           <span class="mono-tag">${t(state.lang, 'cpHint')}</span>
         </div>
       </div>
-    `;
+    `);
 
     const inp = modal.querySelector('#inpPaletteSearch');
     inp.oninput = (e) => {
@@ -391,11 +392,11 @@ export function updatePaletteResultsList(state) {
 
   const matches = getFilteredCommands(state);
   if (!matches.length) {
-    listEl.innerHTML = `<p class="empty-hint" style="padding:14px">${t(state.lang, 'cpNoResults')}</p>`;
+    setSafeHtml(listEl, `<p class="empty-hint" style="padding:14px">${t(state.lang, 'cpNoResults')}</p>`);
     return;
   }
 
-  listEl.innerHTML = matches.map((it, idx) => `
+  setSafeHtml(listEl, matches.map((it, idx) => `
     <button type="button" class="palette-item ${idx === paletteHighlightIdx ? 'is-focused' : ''}" data-cp-idx="${idx}">
       <span class="palette-item-left">
         <span class="palette-item-icon">${it.icon}</span>
@@ -406,7 +407,7 @@ export function updatePaletteResultsList(state) {
       </span>
       <span class="soft-tag">${it.badge}</span>
     </button>
-  `).join('');
+  `).join(''));
 }
 
 /**
@@ -439,7 +440,7 @@ export function renderShortcutsModal(state) {
     ['?', t(state.lang, 'scHelp')]
   ];
 
-  modal.innerHTML = `
+  setSafeHtml(modal, `
     <div class="modal-backdrop" data-sc-close="1"></div>
     <div class="panel modal-dialog shortcuts-dialog" role="dialog" aria-modal="true" aria-label="${t(state.lang, 'scTitle')}">
       <div class="section-heading">
@@ -455,7 +456,7 @@ export function renderShortcutsModal(state) {
         `).join('')}
       </div>
     </div>
-  `;
+  `);
 
   modal.onclick = (e) => {
     if (e.target.closest('[data-sc-close]')) {
@@ -485,7 +486,7 @@ export function renderAudioTransportDock(state) {
   }
   dock.hidden = false;
 
-  dock.innerHTML = `
+  setSafeHtml(dock, `
     <div class="transport-dock-inner">
       <div class="pill-row">
         ${activeEngines.map((eng) => `
@@ -498,7 +499,7 @@ export function renderAudioTransportDock(state) {
         ■ ${t(state.lang, 'tdStopAll')}
       </button>
     </div>
-  `;
+  `);
 
   dock.onclick = (e) => {
     if (e.target.closest('[data-td-all]')) {

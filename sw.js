@@ -34,6 +34,7 @@ const CORE_ASSETS = [
   './js/core/plateExporter.js',
   './js/core/scalaEngine.js',
   './js/core/sessionCodec.js',
+  './js/core/safeDom.js',
   './js/core/securityGuard.js',
   './js/core/sayrSyncBridge.js',
   './js/core/soundPhysicsEngine.js',

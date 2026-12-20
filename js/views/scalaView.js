@@ -14,6 +14,7 @@ import { t } from '../core/i18n.js';
 import { getState, setState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 export function getActiveParsedScala(state) {
   if (state.scalaCustomText) {
     const p = parseSclText(state.scalaCustomText);
@@ -72,7 +73,7 @@ export function renderScalaView(state) {
     ? `${parsed.noteCount} ${t(state.lang, 'notesUnit')} · ${t(state.lang, 'scalaPeriodLabel')}: ${parsed.periodCents.toFixed(1)}¢ (${parsed.isOctave ? t(state.lang, 'scalaOctave') : t(state.lang, 'scalaNonOctave')})`
     : 'Invalid .scl';
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${t(state.lang, 'scalaTitle')}</span>
@@ -125,7 +126,7 @@ export function renderScalaView(state) {
 
       <p class="empty-hint" style="margin-top:10px">${t(state.lang, 'scalaFooterTip')}</p>
     </div>
-  `;
+  `);
 
   container.querySelector('#selScalaPreset').onchange = (e) => {
     setState({

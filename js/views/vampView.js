@@ -12,6 +12,7 @@ import { getActiveScale, getState, setState } from '../state/store.js';
 import { synthEngine } from '../audio/synthEngine.js';
 import { exportVampToMidi, triggerFileDownload } from '../core/exportEngine.js';
 
+import { setSafeHtml } from '../core/safeDom.js';
 export function renderVampView(state) {
   const container = document.getElementById('tabVamp');
   if (!container) return;
@@ -81,7 +82,7 @@ export function renderVampView(state) {
     `;
   }).join('');
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <div class="panel">
       <div class="section-heading" style="flex-wrap:wrap">
         <span>${t(state.lang, 'vampTitle')}</span>
@@ -137,7 +138,7 @@ export function renderVampView(state) {
 
       <div class="vamp-timeline-grid" id="vampTimelineGrid">${timelineHtml}</div>
     </div>
-  `;
+  `);
 
   // Bind preset dropdown
   container.querySelector('#selVampPreset').onchange = (e) => {
@@ -315,7 +316,7 @@ export function highlightVampLive(stepIdx, barInStep, beatInBar) {
     const nxt = steps[(stepIdx + 1) % steps.length];
     const previewEl = document.getElementById('vampNextPreview');
     if (previewEl && nxt) {
-      previewEl.innerHTML = `${t(st.lang, 'vampNextLabel')}: <strong>${nxt.label}</strong> (${barInStep + 1}/${cur?.bars})`;
+      setSafeHtml(previewEl, `${t(st.lang, 'vampNextLabel')}: <strong>${nxt.label}</strong> (${barInStep + 1}/${cur?.bars})`);
     }
     const zenHud = document.getElementById('zenVampHud');
     if (zenHud && cur) {
