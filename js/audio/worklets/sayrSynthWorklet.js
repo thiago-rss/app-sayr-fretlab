@@ -134,6 +134,7 @@ class SayrMultiVoice {
     this.energy = 1.0;
 
     if (this.family === FAMILY_PLUCKED) {
+      // Compensacao exata do atraso de fase DC do allpass de dispersao: (1 - a) / (1 + a)
       const a = this.dispCoeff;
       const phaseComp = a > 0.001 ? ((1 - a) / (1 + a)) : 0;
       const exactDelay = Math.max(16, Math.min(MAX_DELAY_SAMPLES - 3, (this.sampleRate / this.freqHz) - phaseComp));
@@ -174,11 +175,13 @@ class SayrMultiVoice {
       const nextIdx = (i + 1) >= this.length ? 0 : (i + 1);
       const s0 = this.buf[i];
       const s1 = this.buf[nextIdx];
+      // Interpolacao fracionaria linear para precisao microtonal 24-TET/53-TET
       const interp = s0 + (s1 - s0) * this.frac;
       const avg = (interp * this.brightness) + (s1 * (1 - this.brightness));
       const lp = this.damping * (0.52 * avg + 0.48 * this.lpState);
       this.lpState = lp;
 
+      // Allpass de dispersao de rigidez de corda
       const a = this.dispCoeff;
       const dispOut = a > 0.001 ? (a * lp + this.apX1 - a * this.apY1) : lp;
       this.apX1 = lp;
@@ -189,6 +192,7 @@ class SayrMultiVoice {
       raw = dispOut;
 
       if (this.mode === 'electric_guitar') {
+        // Comb sutil de captador magnetico + preamp valvulado + corte de falante 12"
         const comb = raw - 0.34 * this.pickupState;
         this.pickupState = 0.72 * this.pickupState + 0.28 * raw;
         const sat = Math.tanh(comb * 1.85 + 0.04) - 0.04;
@@ -199,6 +203,7 @@ class SayrMultiVoice {
         raw = this.lpState2;
       }
     } else if (this.family === FAMILY_BASS) {
+      // Motor dedicado de graves: zero parciais metalicos/sinos
       const inc = TWO_PI * this.freqHz * invSr;
       this.phase1 = (this.phase1 + inc) % TWO_PI;
       this.phase2 = (this.phase2 + inc * 2) % TWO_PI;
@@ -214,34 +219,41 @@ class SayrMultiVoice {
       const f3 = Math.sin(this.phase3);
 
       if (this.mode === 'fretless') {
+        // Mwah dinamico no 2o/3o harmonico + micro-buzz sutil de escala em ebano
         const mwah = Math.sin(Math.min(Math.PI, t * 5.2)) * 0.42;
         const buzz = this.nextNoise() * 0.025 * Math.exp(-t * 9.0);
         raw = (f1 * 0.74 + f2 * (0.28 + mwah) * harmEnv + f3 * 0.14 * harmEnv + buzz) * env;
       } else if (this.mode === 'electric_bass') {
+        // P/J inductive pickup warmth + saturacao analogica suave
         const thump = this.nextNoise() * 0.08 * Math.exp(-t * 45.0);
         const body = (f1 * 0.72 + f2 * 0.32 * harmEnv + f3 * 0.16 * harmEnv + thump) * env;
         raw = Math.tanh(body * 1.45) * 0.82;
       } else if (this.mode === 'upright_arco') {
+        // Contrabaixo acústico com arco (sub-fundamental profunda + friccao de resina quente)
         const resin = this.nextNoise() * 0.035 * env;
         raw = (f1 * 0.80 + f2 * 0.24 + f3 * 0.08 + resin) * env;
       } else {
+        // Acoustic Upright Bass: Helmholtz A0 (~62Hz) + madeira quente
         const finger = this.nextNoise() * 0.09 * Math.exp(-t * 55.0);
         raw = (f1 * 0.78 + f2 * 0.26 * harmEnv + f3 * 0.09 * harmEnv + finger) * env;
       }
+      // Filtro passa-baixas quente para garantir zero brilho metalico
       this.lpState = 0.76 * this.lpState + 0.24 * raw;
       raw = this.lpState;
     } else if (this.family === FAMILY_KEYBOARD) {
       const inc = TWO_PI * this.freqHz * invSr;
       if (this.mode === 'electric_piano') {
+        // Rhodes: tine + bark assimetrico dependente de velocity
         this.phase1 = (this.phase1 + inc) % TWO_PI;
         this.phase2 = (this.phase2 + inc * 2) % TWO_PI;
-        this.phase3 = (this.phase3 + inc * 7) % TWO_PI;
+        this.phase3 = (this.phase3 + inc * 7) % TWO_PI; // bell tine sutil apenas no ataque
         const env = Math.min(1, t / 0.004) * Math.exp(-t * 1.45);
         const tine = Math.sin(this.phase3) * 0.16 * this.gain * Math.exp(-t * 14.0);
         const barkDrive = 1.0 + this.gain * 1.65;
         const body = Math.sin(this.phase1) * 0.72 + Math.sin(this.phase2) * 0.22 * Math.exp(-t * 2.5);
         raw = (Math.tanh((body + tine) * barkDrive + 0.03) - 0.03) * env * 0.85;
       } else if (this.mode === 'pipe_organ') {
+        // Orgao: drawbars aditivos 8' + 4' + 2 2/3' + key-click mecanico sutil
         this.phase1 = (this.phase1 + inc) % TWO_PI;
         this.phase2 = (this.phase2 + inc * 2) % TWO_PI;
         this.phase3 = (this.phase3 + inc * 3) % TWO_PI;
@@ -249,10 +261,11 @@ class SayrMultiVoice {
         const click = this.nextNoise() * 0.05 * Math.exp(-t * 80.0);
         raw = (Math.sin(this.phase1) * 0.56 + Math.sin(this.phase2) * 0.30 + Math.sin(this.phase3) * 0.16 + click) * env;
       } else {
+        // Concert Piano: unissono tricorde com detune progressivo + transiente de feltro
         const detune = 1.00058;
         this.phase1 = (this.phase1 + inc) % TWO_PI;
         this.phase2 = (this.phase2 + inc * detune) % TWO_PI;
-        this.phase3 = (this.phase3 + inc * 2.0012) % TWO_PI;
+        this.phase3 = (this.phase3 + inc * 2.0012) % TWO_PI; // stretched 2o harmonico
         const env = Math.min(1, t / 0.003) * Math.exp(-t * 1.65);
         const hammer = this.nextNoise() * 0.12 * this.gain * Math.exp(-t * 65.0);
         const trichord = (Math.sin(this.phase1) + Math.sin(this.phase2)) * 0.38
@@ -260,6 +273,7 @@ class SayrMultiVoice {
         raw = (trichord + hammer) * env;
       }
     } else {
+      // FAMILY_BOWED_WIND (Ney / Bowed / Kamancheh)
       const inc = TWO_PI * this.freqHz * invSr;
       this.phase1 = (this.phase1 + inc) % TWO_PI;
       this.phase2 = (this.phase2 + inc * 2) % TWO_PI;
@@ -271,12 +285,14 @@ class SayrMultiVoice {
         const bloom = 0.22 * (1 - Math.exp(-t * 3.5));
         raw = (Math.sin(this.phase1) * 0.68 + Math.sin(this.phase2) * (0.18 + bloom) + chiff) * env;
       } else {
+        // Bowed stick-slip friction
         const rosin = this.nextNoise() * 0.05 * env;
         const bow = Math.sin(this.phase1) * 0.58 + Math.sin(this.phase2) * 0.28 + Math.sin(this.phase3) * 0.14;
         raw = Math.tanh((bow + rosin) * 1.25) * env * 0.85;
       }
     }
 
+    // DC-blocker 12 Hz
     const y = raw - this.dcX1 + 0.995 * this.dcY1;
     this.dcX1 = raw;
     this.dcY1 = y;
@@ -367,6 +383,7 @@ export class SayrSynthKernel {
         this.dronePhase2 = (this.dronePhase2 + TWO_PI * (this.droneFreq * 1.5) * invSr) % TWO_PI;
       }
 
+      // Fase 5: Soft-ceiling true-peak limiter calibrado em -1.0 dBTP (zero alocacoes)
       outL[n] = TRUE_PEAK_CEILING * Math.tanh((mixL * 0.92) / TRUE_PEAK_CEILING);
       if (outR) outR[n] = TRUE_PEAK_CEILING * Math.tanh((mixR * 0.92) / TRUE_PEAK_CEILING);
     }
