@@ -17,6 +17,7 @@ const CORE_ASSETS = [
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png',
   './js/main.js',
+  './js/views/sayrTrailBanner.js',
   './js/state/store.js',
   './js/core/theory24.js',
   './js/core/database.js',
